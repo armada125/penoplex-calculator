@@ -51,11 +51,13 @@ const PRODUCTS=[
 {name:"PLASTIFOIL ART",unit:"м²",th:[{t:"1,5 мм",packs:1,area:20}]}];
 let rowCounter=0,sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getElementById(id);
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
-function findProduct(name){const n=norm(name);return PRODUCTS.find(p=>norm(p.name)===n)}
+const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function key(s){return norm(s).replace(/[а-яё]/g,ch=>TRANSLIT[ch]||ch).replace(/x/g,'ks').replace(/\s+/g,' ')}
+function findProduct(name){const n=key(name);return PRODUCTS.find(p=>key(p.name)===n)}
 function fmt(n,d){return n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function packSize(p,item){if(p.unit==='м²')return item.area;if(item.vol)return item.vol;return p.w*p.h/1e6*(parseFloat(item.t)/1000)*item.packs}
 function addRow(){const i=rowCounter++;const tr=document.createElement('tr');tr.innerHTML='<td><input class="prod" id="p'+i+'" autocomplete="off" spellcheck="false" placeholder="Начните вводить номенклатуру" oninput="onProductInput('+i+')" onfocus="showSuggest('+i+')" onclick="showSuggest('+i+')" onkeydown="handleSuggestKey(event,'+i+')"></td><td><select class="thick" id="t'+i+'" onchange="calculate()"><option value="">Сначала выберите номенклатуру</option></select></td><td><input class="num" id="v'+i+'" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0,000" oninput="calculate()"></td><td class="out" id="op'+i+'">—</td><td class="out" id="ov'+i+'">—</td>';$('rows').appendChild(tr)}
-function filterProducts(q){const n=norm(q);if(!n)return[];return PRODUCTS.filter(p=>norm(p.name).includes(n)).slice(0,8)}
+function filterProducts(q){const n=key(q);if(!n)return[];return PRODUCTS.filter(p=>key(p.name).includes(n)).slice(0,8)}
 function positionSuggest(i){const inp=$('p'+i),box=$('suggest');if(!inp)return;const r=inp.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+4)+'px';box.style.width=Math.max(r.width,280)+'px'}
 function showSuggest(i){const inp=$('p'+i),box=$('suggest');sugRow=i;sugItems=filterProducts(inp.value);sugIndex=-1;if(!inp.value.trim()){hideSuggest();return}box.innerHTML=sugItems.length?sugItems.map((p,k)=>'<div data-k="'+k+'" onmousedown="event.preventDefault()" onclick="chooseProduct('+i+','+k+')">'+p.name+'</div>').join(''):'<div class="no-match">Нет совпадений</div>';positionSuggest(i);box.style.display='block'}
 function hideSuggest(){$('suggest').style.display='none';sugIndex=-1;sugRow=null}
