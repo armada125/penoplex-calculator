@@ -19,6 +19,13 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 .egg-msg.show{display:flex}
 .egg-text{max-width:92vw;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:clamp(20px,5vw,44px);line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.15)}
 .egg-text span{display:inline}
+.egg-sea{position:fixed;right:0;bottom:0;width:min(360px,60vw);height:min(240px,42vh);pointer-events:none;z-index:99998;opacity:0;transform:translateY(110%);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1);overflow:hidden;border-top-left-radius:20px}
+.egg-sea.show{opacity:1;transform:translateY(0)}
+.sea-water{position:absolute;inset:0;background:linear-gradient(180deg,#0a5a8a,#0b79b0 35%,#12a0cf 70%,#3fc6e6)}
+.sea-bubbles{position:absolute;inset:0;overflow:hidden}
+.bubble{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#eaffff,#8fe6ff 60%,#4fc3ea);opacity:.85;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}10%{opacity:.9}100%{transform:translateY(-280px) scale(1.15);opacity:0}}
+.lighthouse{position:absolute;right:18px;bottom:26px;width:84px;height:150px}
 </style>
 </head>
 <body>
@@ -29,14 +36,36 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="menu-btn" href="penoplex.html">Конвертация квадраты/кубы</a>
 <a class="menu-btn" href="convert.html">Расчёт кратно упаковкам для 1С</a>
 </div>
-<div class="footer"><div class="ver">ver. 1.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="eggMsg" class="egg-msg"><div id="eggText" class="egg-text"></div></div>
+<div id="eggSea" class="egg-sea">
+  <div class="sea-water"></div>
+  <div id="eggBubbles" class="sea-bubbles"></div>
+  <div class="lighthouse">
+    <svg viewBox="0 0 100 180" width="100%" height="100%">
+      <defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff7b0" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="50,40 0,92 24,96" fill="url(#beam)"><animate attributeName="opacity" values=".2;.7;.2" dur="3s" repeatCount="indefinite"/></polygon>
+      <polygon points="50,40 100,92 76,96" fill="url(#beam)"><animate attributeName="opacity" values=".7;.2;.7" dur="3s" repeatCount="indefinite"/></polygon>
+      <path d="M18 172 Q34 150 50 152 Q66 150 82 172 Z" fill="#4a5058"/>
+      <path d="M38 152 L42 70 L58 70 L62 152 Z" fill="#f4f4f4"/>
+      <path d="M41 82 L59 82 L59.5 90 L40.5 90 Z" fill="#d23b2f"/>
+      <path d="M39.5 104 L60.5 104 L61 112 L39 112 Z" fill="#d23b2f"/>
+      <path d="M38.5 128 L61.5 128 L62 136 L38 136 Z" fill="#d23b2f"/>
+      <rect x="35" y="65" width="30" height="5" rx="2" fill="#333"/>
+      <rect x="42" y="47" width="16" height="19" rx="2" fill="#ffe27a" stroke="#333" stroke-width="1.4"/>
+      <path d="M39 47 Q50 32 61 47 Z" fill="#d23b2f"/>
+      <circle cx="50" cy="30" r="2.5" fill="#333"/>
+      <circle cx="50" cy="57" r="7" fill="#fff2a0" opacity=".85"><animate attributeName="r" values="6;9;6" dur="2s" repeatCount="indefinite"/></circle>
+    </svg>
+  </div>
+</div>
 <audio id="eggAudio" src="more-vody.mp3" preload="auto"></audio>
 <script>
 (function(){var clicks=0,timer=null;var hdr=document.getElementById('eggHeader');
+function eggSeaShow(){var sea=document.getElementById('eggSea'),bub=document.getElementById('eggBubbles');if(!sea||!bub)return;sea.classList.add('show');bub.innerHTML='';for(var i=0;i<18;i++){var b=document.createElement('div');b.className='bubble';var s=6+Math.random()*14;b.style.width=s+'px';b.style.height=s+'px';b.style.left=(Math.random()*100)+'%';b.style.animationDuration=(2.5+Math.random()*3)+'s';b.style.animationDelay=(Math.random()*2)+'s';bub.appendChild(b);}clearTimeout(sea._t);sea._t=setTimeout(function(){sea.classList.remove('show');},12000);}
 function trigger(){var a=document.getElementById('eggAudio');if(a){try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
-var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show');},9000);}
+var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show');},9000);eggSeaShow();}
 hdr.addEventListener('click',function(){clicks++;clearTimeout(timer);timer=setTimeout(function(){clicks=0;},2500);if(clicks>=6){clicks=0;trigger();}});
 })();
 </script>
