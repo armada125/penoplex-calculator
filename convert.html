@@ -7,12 +7,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23D05F1E'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
 <title>Расчёт кратно упаковкам для 1С</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:16px 12px 34px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7ef,#f7f7f7 42%,#f7f7f7);color:#151515}.wrap{max-width:1250px;margin:auto}header{text-align:center}.brand-img{display:block;margin:0 auto;max-width:250px;max-height:64px;width:auto;height:auto}.calc-title{font-size:20px;font-weight:400;letter-spacing:.02em;color:#151515;margin-top:8px}.card{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:14px;box-shadow:0 7px 22px #0000000b;margin-bottom:14px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.top-title{font-weight:800;color:#111;font-size:16px}.hint{color:#999;font-size:12px}.scroll{overflow-x:auto;border:1px solid #e5e5e5;border-radius:13px}table{border-collapse:collapse;width:100%;min-width:850px}th{background:#f5f5f5;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:10px 8px;text-align:left;white-space:nowrap;border-bottom:2px solid #D05F1E}td{padding:7px 6px;border-bottom:1px solid #ededed;vertical-align:middle}tr:last-child td{border-bottom:0}select,input{width:100%;border:1.5px solid #ddd;background:#fff;border-radius:9px;padding:9px 8px;font-size:13px;color:#151515;outline:none}select:focus,input:focus{border-color:#D05F1E;box-shadow:0 0 0 3px #d05f1e1f}.prod{min-width:250px}.thick{min-width:135px}.num{min-width:125px}.out{min-width:165px;text-align:right;font-weight:700;white-space:nowrap}.add{border:1px dashed #D05F1E;background:#fff7ef;color:#8f3f0e;border-radius:11px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;margin-top:12px}.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.total{background:#111;color:#fff;border-radius:16px;padding:16px;border-bottom:3px solid #D05F1E}.total-label{font-size:12px;opacity:.72;margin:0 0 5px}.total-value{font-size:25px;font-weight:800;margin:0;line-height:1.15}.total-value small{font-size:13px;font-weight:600;opacity:.85}
-.suggest{position:fixed;display:none;z-index:9999;background:#fff;border:1px solid #d9d9d9;border-radius:12px;box-shadow:0 12px 30px #0002;max-height:270px;overflow:auto;padding:5px}.suggest div{padding:10px 12px;font-size:13px;cursor:pointer;border-radius:8px}.suggest div:hover,.suggest div.active{background:#fff1e6}.suggest .no-match{color:#999;cursor:default}.suggest .no-match:hover{background:transparent}
+*{box-sizing:border-box}body{margin:0;padding:16px 12px 34px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7ef,#f7f7f7 42%,#f7f7f7);color:#151515}.wrap{max-width:1250px;margin:auto}header{text-align:center}.brand-img{display:block;margin:0 auto;max-width:250px;max-height:64px;width:auto;height:auto}.calc-title{font-size:20px;font-weight:400;letter-spacing:.02em;color:#151515;margin-top:8px}.card{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:14px;box-shadow:0 7px 22px #0000000b;margin-bottom:14px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.top-title{font-weight:800;color:#111;font-size:16px}.hint{color:#999;font-size:12px}.scroll{overflow-x:auto;border:1px solid #e5e5e5;border-radius:13px}table{border-collapse:collapse;width:100%;min-width:900px}th{background:#f5f5f5;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:10px 8px;text-align:left;white-space:nowrap;border-bottom:2px solid #D05F1E}td{padding:7px 6px;border-bottom:1px solid #ededed;vertical-align:middle}tr:last-child td{border-bottom:0}select,input{width:100%;border:1.5px solid #ddd;background:#fff;border-radius:9px;padding:9px 8px;font-size:13px;color:#151515;outline:none}select:focus,input:focus{border-color:#D05F1E;box-shadow:0 0 0 3px #d05f1e1f}.prod{min-width:330px}.thick{min-width:110px}.num{min-width:110px}.out{min-width:140px;text-align:right;font-weight:700;white-space:nowrap}.add{border:1px dashed #D05F1E;background:#fff7ef;color:#8f3f0e;border-radius:11px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;margin-top:12px}.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.total{background:#111;color:#fff;border-radius:16px;padding:16px;border-bottom:3px solid #D05F1E}.total-label{font-size:12px;opacity:.72;margin:0 0 5px}.total-value{font-size:24px;font-weight:800;margin:0;line-height:1.15}.total-value small{font-size:13px;font-weight:600;opacity:.85}
+.suggest{position:fixed;display:none;z-index:9999;background:#fff;border:1px solid #d9d9d9;border-radius:12px;box-shadow:0 12px 30px #0002;max-height:300px;overflow:auto;padding:5px}.suggest div{padding:10px 12px;font-size:13px;cursor:pointer;border-radius:8px}.suggest div:hover,.suggest div.active{background:#fff1e6}.suggest .no-match{color:#999;cursor:default}.suggest .no-match:hover{background:transparent}
 header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bottom:1px solid #e1e1e1;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
 .footer{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;color:#222;font-size:9px;font-weight:300;line-height:1.5;margin-top:14px}.footer .by{text-align:right}
 .back{display:inline-block;margin:0 0 12px;color:#8f3f0e;font-weight:700;font-size:13px;text-decoration:none}
-@media(max-width:620px){.brand-img{max-width:210px;max-height:54px}.calc-title{font-size:18px}.totals{grid-template-columns:1fr}.total{padding:13px}.total-value{font-size:24px}}
+@media(max-width:900px){.totals{grid-template-columns:1fr 1fr}}@media(max-width:620px){.brand-img{max-width:210px;max-height:54px}.calc-title{font-size:18px}.totals{grid-template-columns:1fr}.total{padding:13px}.total-value{font-size:24px}}
 </style>
 </head>
 <body>
@@ -20,11 +20,11 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <header><a href="index.html" style="display:block;text-decoration:none;color:inherit"><img class="brand-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8oEoSOQZxgQlZJpu9ScEUc5O-AluG2VX89DM4qXMVXg&s" alt="ПЕНОПЛЭКС" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='inline-block'"><div id="brandFallback" style="display:none;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;font-size:28px;color:#111">ПЕНОПЛЭКС</div></a><div class="calc-title">Калькулятор</div></header>
 <a class="back" href="index.html">← Назад</a>
 <div class="card">
-<div class="top"><div class="top-title">Расчёт кратно упаковкам для 1С</div><div class="hint">Плиты — объём в м³, мембраны — площадь в м²</div></div>
-<div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Толщина</th><th>Объём, м³ / площадь, м²</th><th>Упаковок / рулонов</th><th>Кратно упаковкам</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="top"><div class="top-title">Расчёт кратно упаковкам для 1С</div><div class="hint">Плиты — м³, мембраны — м², крепёж — шт., рейки — м.п.</div></div>
+<div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Толщина</th><th>Количество</th><th>Упаковок / рулонов</th><th>Кратно упаковкам</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
-<div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div></div>
+<div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
 <div class="footer"><div class="ver">ver. 1.0</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
@@ -44,28 +44,61 @@ const PRODUCTS=[
 {name:"ПЕНОПЛЭКС Уклон A2",unit:"м³",w:1185,h:585,th:[{t:"30–50 мм",packs:10,vol:0.277}]},
 {name:"ПЕНОПЛЭКС Уклон B1",unit:"м³",w:1185,h:585,th:[{t:"10–30 мм",packs:20,vol:0.278}]},
 {name:"ПЕНОПЛЭКС Уклон B2",unit:"м³",w:1185,h:585,th:[{t:"30–50 мм",packs:10,vol:0.277}]},
-{name:"PLASTIFOIL ECO",unit:"м²",th:[{t:"1,2 мм",packs:1,area:52.5},{t:"1,5 мм",packs:1,area:42},{t:"1,8 мм",packs:1,area:31.5},{t:"2,0 мм",packs:1,area:31.5}]},
-{name:"PLASTIFOIL CLASSIC",unit:"м²",th:[{t:"1,2 мм",packs:1,area:52.5},{t:"1,5 мм",packs:1,area:42},{t:"1,8 мм",packs:1,area:31.5},{t:"2,0 мм",packs:1,area:31.5}]},
-{name:"PLASTIFOIL POLAR",unit:"м²",th:[{t:"1,2 мм",packs:1,area:52.5},{t:"1,5 мм",packs:1,area:42},{t:"1,8 мм",packs:1,area:31.5},{t:"2,0 мм",packs:1,area:31.5}]},
-{name:"PLASTIFOIL GEO",unit:"м²",th:[{t:"1,5 мм",packs:1,area:40},{t:"2,0 мм",packs:1,area:40}]},
-{name:"PLASTIFOIL ART",unit:"м²",th:[{t:"1,5 мм",packs:1,area:20}]}];
+{name:"PLASTIFOIL ECO",unit:"м²",th:[{t:"1,2 мм",area:52.5},{t:"1,5 мм",area:42},{t:"1,8 мм",area:31.5},{t:"2,0 мм",area:31.5}]},
+{name:"PLASTIFOIL CLASSIC",unit:"м²",th:[{t:"1,2 мм",area:52.5},{t:"1,5 мм",area:42},{t:"1,8 мм",area:31.5},{t:"2,0 мм",area:31.5}]},
+{name:"PLASTIFOIL POLAR",unit:"м²",th:[{t:"1,2 мм",area:52.5},{t:"1,5 мм",area:42},{t:"1,8 мм",area:31.5},{t:"2,0 мм",area:31.5}]},
+{name:"PLASTIFOIL GEO",unit:"м²",th:[{t:"1,5 мм",area:40},{t:"2,0 мм",area:40}]},
+{name:"PLASTIFOIL ART",unit:"м²",th:[{t:"1,5 мм",area:20}]}];
+const NA=[{t:'—'}];
+(function(){
+const pk=(n,p)=>PRODUCTS.push({name:n,unit:'шт-уп',th:[{t:'—',pack:p}]});
+const pc=n=>PRODUCTS.push({name:n,unit:'шт',th:NA});
+const rl=(n,a)=>PRODUCTS.push({name:n,unit:'м²',th:[{t:'—',area:a}]});
+const rail=n=>PRODUCTS.push({name:n,unit:'м.п.',len:2,th:NA});
+pk('Саморез PROPLUG, 5.5x35мм (1000 шт/уп)',1000);
+[50,60,70,80].forEach(l=>pk('Саморез для анкер-втулки PROPLUG, 4.8x'+l+'мм св.(250 шт/уп)',250));
+[100,120,140].forEach(l=>pk('Саморез для анкер-втулки PROPLUG, 4.8x'+l+'мм св.(200 шт/уп)',200));
+[160,180,200].forEach(l=>pk('Саморез для анкер-втулки PROPLUG, 4.8x'+l+'мм св.(100 шт/уп)',100));
+pk('Саморез для анкер-втулки PROPLUG, 4.8x240 мм св.(100 шт/уп)',100);
+[60,70,80,100].forEach(l=>pk('Саморез для анкер-втулки PROPLUG, 4.8x'+l+' мм остр. (250 шт/уп)',250));
+[120,140].forEach(l=>pk('Саморез для анкер-втулки PROPLUG, 4.8x'+l+' мм остр. (200 шт/уп)',200));
+pk('Саморез для анкер-втулки PROPLUG, 4.8x160 мм остр. (100 шт/уп)',100);
+pk('Дюбель PROPLUG D 8x40 мм распорный полипропилен (1000 шт/уп)',1000);
+[[30,1600],[50,1000],[80,800],[100,600],[120,500],[150,400],[170,300],[200,250],[220,250],[260,250]].forEach(a=>pk('Анкер-втулка PROPLUG 15X'+a[0]+' ('+a[0]+'мм) ('+a[1]+'шт/уп)',a[1]));
+pc('Клей-пена бытовая в аэрозольной упаковке PENOPLEX FASTFIX');
+pc('Клей-пена в аэрозольной упаковке PENOPLEX FASTFIX');
+pc('Клей-пена в аэрозольной упаковке PENOPLEX FASTFIX STANDARD, 700гр.');
+pc('Утеплитель напыляемый PENOPLEX FASTFIX');
+pc('Клей-герметик универсальный FASTFIX серый, 600 мл');
+rl('Профилированная мембрана PLASTGUARD, Тип 400 (1х20м)',20);
+rl('Профилированная мембрана PLASTGUARD, Тип 400 (2х20м)',40);
+rl('Профилированная мембрана PLASTGUARD, Тип 500 (2х20м)',40);
+rl('Профилированная мембрана PLASTGUARD, Тип Geo (2х20м)',40);
+pc('Односторонняя соединительная лента PLASTGUARD, (0,1х10м)');
+pc('Двусторонняя соединительная лента PLASTGUARD, (0,05х10м)');
+pc('Пешеходные ПВХ дорожки PLASTFOIL STEPWAY 600х600 мм., толщина раб. части 8 мм');
+rail('Прижимные алюминиевые рейки 2000х1,8х25мм');
+rail('Краевые алюминиевые рейки 2000х1,8х25мм');
+pc('Удлинитель стяжки');
+pc('Универсальная стяжка для несъемной опалубки (2 элемента + 2 держателя)');
+})();
 let rowCounter=0,sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getElementById(id);
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
-const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'ks',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 function key(s){return norm(s).replace(/[а-яё]/g,ch=>TRANSLIT[ch]||ch).replace(/x/g,'ks').replace(/\s+/g,' ')}
 function findProduct(name){const n=key(name);return PRODUCTS.find(p=>key(p.name)===n)}
 function fmt(n,d){return n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})}
-function packSize(p,item){if(p.unit==='м²')return item.area;if(item.vol)return item.vol;return p.w*p.h/1e6*(parseFloat(item.t)/1000)*item.packs}
+function packSize(p,item){if(p.unit==='м²')return item.area;if(p.unit==='шт-уп')return item.pack;if(item.vol)return item.vol;return p.w*p.h/1e6*(parseFloat(item.t)/1000)*item.packs}
 function addRow(){const i=rowCounter++;const tr=document.createElement('tr');tr.innerHTML='<td><input class="prod" id="p'+i+'" autocomplete="off" spellcheck="false" placeholder="Начните вводить номенклатуру" oninput="onProductInput('+i+')" onfocus="showSuggest('+i+')" onclick="showSuggest('+i+')" onkeydown="handleSuggestKey(event,'+i+')"></td><td><select class="thick" id="t'+i+'" onchange="calculate()"><option value="">Сначала выберите номенклатуру</option></select></td><td><input class="num" id="v'+i+'" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0,000" oninput="calculate()"></td><td class="out" id="op'+i+'">—</td><td class="out" id="ov'+i+'">—</td>';$('rows').appendChild(tr)}
-function filterProducts(q){const n=key(q);if(!n)return[];return PRODUCTS.filter(p=>key(p.name).includes(n)).slice(0,8)}
-function positionSuggest(i){const inp=$('p'+i),box=$('suggest');if(!inp)return;const r=inp.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+4)+'px';box.style.width=Math.max(r.width,280)+'px'}
+function filterProducts(q){const n=key(q);if(!n)return[];return PRODUCTS.filter(p=>key(p.name).includes(n)).slice(0,12)}
+function positionSuggest(i){const inp=$('p'+i),box=$('suggest');if(!inp)return;const r=inp.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=(r.bottom+4)+'px';box.style.width=Math.max(r.width,360)+'px'}
 function showSuggest(i){const inp=$('p'+i),box=$('suggest');sugRow=i;sugItems=filterProducts(inp.value);sugIndex=-1;if(!inp.value.trim()){hideSuggest();return}box.innerHTML=sugItems.length?sugItems.map((p,k)=>'<div data-k="'+k+'" onmousedown="event.preventDefault()" onclick="chooseProduct('+i+','+k+')">'+p.name+'</div>').join(''):'<div class="no-match">Нет совпадений</div>';positionSuggest(i);box.style.display='block'}
 function hideSuggest(){$('suggest').style.display='none';sugIndex=-1;sugRow=null}
 function chooseProduct(i,k){const p=sugItems[k];if(!p)return;$('p'+i).value=p.name;fillThicknesses(i);hideSuggest()}
-function fillThicknesses(i){const p=findProduct($('p'+i).value),s=$('t'+i),inp=$('v'+i);if(!p){s.innerHTML='<option value="">Нет совпадений</option>';calculate();return}const prev=s.value;s.innerHTML=p.th.map((x,k)=>'<option value="'+k+'">'+x.t+'</option>').join('');if(prev!==''&&prev<p.th.length)s.value=prev;if(p.unit==='м²'){inp.placeholder='0,0';inp.step='0.01';inp.title='Площадь, м²'}else{inp.placeholder='0,000';inp.step='0.001';inp.title='Объём, м³'}calculate()}
+function fillThicknesses(i){const p=findProduct($('p'+i).value),s=$('t'+i),inp=$('v'+i);if(!p){s.innerHTML='<option value="">Нет совпадений</option>';calculate();return}const prev=s.value;s.innerHTML=p.th.map((x,k)=>'<option value="'+k+'">'+x.t+'</option>').join('');if(prev!==''&&prev<p.th.length)s.value=prev;if(p.unit==='м³'){inp.placeholder='0,000';inp.step='0.001';inp.title='Объём, м³'}else if(p.unit==='м²'){inp.placeholder='0,0';inp.step='0.01';inp.title='Площадь, м²'}else if(p.unit==='м.п.'){inp.placeholder='0,0';inp.step='0.1';inp.title='Погонные метры'}else{inp.placeholder='0';inp.step='1';inp.title='Штук'}calculate()}
 function onProductInput(i){fillThicknesses(i);showSuggest(i)}
 function handleSuggestKey(e,i){const box=$('suggest');if(e.key==='Escape'){hideSuggest();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.style.display!=='block')showSuggest(i);if(!sugItems.length)return;e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;sugIndex=(sugIndex+dir+sugItems.length)%sugItems.length;[...box.children].forEach((c,k)=>c.classList.toggle('active',k===sugIndex));return}if(e.key==='Enter'&&box.style.display==='block'&&sugIndex>=0){e.preventDefault();chooseProduct(i,sugIndex)}}
-function calculate(){const rows=[...document.querySelectorAll('#rows tr')];let tp=0,tv=0,ta=0;rows.forEach(tr=>{const i=tr.querySelector('.prod').id.slice(1),p=findProduct($('p'+i).value),item=p?p.th[+$('t'+i).value]:null,val=parseFloat($('v'+i).value);if(!p||!item||!isFinite(val)||val<=0){$('op'+i).textContent='—';$('ov'+i).textContent='—';return}const size=packSize(p,item),packs=Math.ceil(val/size-1e-9),total=packs*size;if(p.unit==='м²'){$('op'+i).textContent=packs+' рул.';$('ov'+i).textContent=fmt(total,2)+' м²';ta+=total}else{$('op'+i).textContent=packs+' уп.';$('ov'+i).textContent=fmt(total,3)+' м³';tv+=total}tp+=packs});$('totalPacks').textContent=tp;$('totalVolume').innerHTML=fmt(tv,3)+' <small>м³</small>';$('totalArea').innerHTML=fmt(ta,2)+' <small>м²</small>'}
+function calculate(){const rows=[...document.querySelectorAll('#rows tr')];let tp=0,tv=0,ta=0,tq=0;rows.forEach(tr=>{const i=tr.querySelector('.prod').id.slice(1),p=findProduct($('p'+i).value),item=p?p.th[+$('t'+i).value]:null,val=parseFloat($('v'+i).value);if(!p||!item||!isFinite(val)||val<=0){$('op'+i).textContent='—';$('ov'+i).textContent='—';return}if(p.unit==='шт'){const q=Math.ceil(val-1e-9);$('op'+i).textContent='—';$('ov'+i).textContent=q+' шт.';tq+=q;return}if(p.unit==='м.п.'){const q=Math.ceil(val/p.len-1e-9);$('op'+i).textContent=q+' шт.';$('ov'+i).textContent=fmt(q*p.len,1)+' м.п.';tq+=q;return}const size=packSize(p,item),packs=Math.ceil(val/size-1e-9),total=packs*size;tp+=packs;if(p.unit==='м²'){$('op'+i).textContent=packs+' рул.';$('ov'+i).textContent=fmt(total,2)+' м²';ta+=total}else if(p.unit==='шт-уп'){$('op'+i).textContent=packs+' уп.';$('ov'+i).textContent=total+' шт.';tq+=total}else{$('op'+i).textContent=packs+' уп.';$('ov'+i).textContent=fmt(total,3)+' м³';tv+=total}});$('totalPacks').textContent=tp;$('totalVolume').innerHTML=fmt(tv,3)+' <small>м³</small>';$('totalArea').innerHTML=fmt(ta,2)+' <small>м²</small>';$('totalPcs').innerHTML=tq+' <small>шт.</small>'}
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.suggest')&&!e.target.classList.contains('prod'))hideSuggest()});window.addEventListener('scroll',()=>{if($('suggest').style.display==='block'&&sugRow!==null)positionSuggest(sugRow)},{passive:true});window.addEventListener('resize',()=>{if($('suggest').style.display==='block'&&sugRow!==null)positionSuggest(sugRow)});
 for(let i=0;i<6;i++)addRow();
 </script>
