@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P5686P8SJP"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-P5686P8SJP');</script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -54,7 +55,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
-<div class="footer"><div class="ver">ver. 2.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 2.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -156,5 +157,6 @@ ocrFileInput.addEventListener('change',e=>{if(e.target.files&&e.target.files[0])
 ocrDrop.addEventListener('drop',e=>{if(e.dataTransfer.files&&e.dataTransfer.files[0])handlePdfFile(e.dataTransfer.files[0])});
 for(let i=0;i<6;i++)addRow();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
