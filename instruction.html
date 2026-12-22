@@ -25,11 +25,6 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 .steps li:last-child{border-bottom:0}
 .steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
 .warn{background:#fff4e5;border:1px solid #f0c48a;color:#8a4b00;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;margin:10px 0;font-weight:600}
-.demo{border:1px solid #e5e5e5;border-radius:12px;background:#fafafa;padding:14px;margin:12px 0;font-size:12px;color:#555}
-.demo .cap{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#999;margin-bottom:10px}
-.demo table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
-.demo th{background:#f5f5f5;font-size:10px;color:#777;padding:6px;text-align:left;border-bottom:2px solid #D05F1E;white-space:nowrap}
-.demo td{padding:6px;border-bottom:1px solid #eee;font-size:11px;white-space:nowrap}
 .os{border:1px solid #e5e5e5;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fafafa}
 .os b{display:block;font-size:14px;margin-bottom:6px;color:#111}
 .os span{font-size:13.5px;line-height:1.6;color:#444}
@@ -46,6 +41,12 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <header><a href="index.html" style="display:block;text-decoration:none;color:inherit"><img class="brand-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8oEoSOQZxgQlZJpu9ScEUc5O-AluG2VX89DM4qXMVXg&s" alt="ПЕНОПЛЭКС"><div class="calc-title">Инструкция</div></a></header>
 <a class="back" href="index.html">← На главную</a>
 <div class="intro">Эта страница объясняет, как пользоваться обоими инструментами по шагам. Ничего устанавливать не нужно — всё работает в браузере телефона или компьютера. Если что-то пошло не так, в конце есть раздел «Частые вопросы».</div>
+
+<div class="section" style="border-left:4px solid #D05F1E">
+<h2>Работа без интернета</h2>
+<p>Инструмент работает и без сети. После первого открытия сайта (при подключении к интернету) страницы и расчёты сохраняются в браузере и открываются офлайн.</p>
+<div class="warn">Важно: без интернета не работает голосовой ввод. При отсутствии сети вводите данные вручную — расчёт, выбор номенклатуры и загрузка PDF работают офлайн.</div>
+</div>
 
 <div class="section">
 <h2><span>1</span>Калькулятор</h2>
@@ -73,11 +74,6 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <li><b>Скопируйте расчёт.</b> Кнопка «Скопировать расчёт» внизу. Текст можно вставить в письмо, мессенджер или 1С.</li>
 </ol>
 
-<div class="demo"><div class="cap">Так выглядит таблица калькулятора</div>
-<table><tr><th>Номенклатура</th><th>Ед.</th><th>Значение</th><th>Толщина</th><th>Объём</th><th>Упаковок</th></tr>
-<tr><td>ПЕНОПЛЭКС Основа</td><td>м²</td><td>120</td><td>50 мм</td><td>6,72 м³</td><td>25</td></tr>
-<tr><td>ПЕНОПЛЭКС Кровля</td><td>м³</td><td>3,5</td><td>100 мм</td><td>3,60 м³</td><td>13</td></tr></table></div>
-
 <h3>Голосовой ввод</h3>
 <p>В каждой строке справа от названия есть кнопка с микрофоном 🎤. Нажмите её, разрешите доступ к микрофону и продиктуйте позицию одной фразой. Кнопка станет оранжевой — значит, идёт запись; для остановки нажмите ещё раз.</p>
 <p>Примеры фраз:</p>
@@ -86,7 +82,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <li>«Фасад сто миллиметров, сорок квадратов».</li>
 <li>«Кровля, сто, три куба».</li>
 </ul>
-<p>После распознавания внизу экрана появится подсказка, что программа поняла. Если ошиблась — просто поправьте поле вручную. Голосовой ввод работает в Chrome, Edge и Safari; в некоторых браузерах он может быть недоступен.</p>
+<p>После распознавания внизу экрана появится подсказка, что программа поняла. Если ошиблась — просто поправьте поле вручную. Голосовой ввод работает в Chrome, Edge и Safari; в некоторых браузерах он может быть недоступен. Без интернета голосовой ввод не работает.</p>
 
 <h3>Полезно знать</h3>
 <ul>
@@ -120,11 +116,6 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <li><b>Добавьте строки.</b> Кнопка «+ Добавить строку». На старте уже открыто шесть пустых строк.</li>
 <li><b>Проверьте итоги.</b> Под таблицей четыре тёмных блока: всего упаковок и рулонов, объём, площадь и штуки.</li>
 </ol>
-
-<div class="demo"><div class="cap">Так выглядит таблица расчёта для 1С</div>
-<table><tr><th>Номенклатура</th><th>Толщина</th><th>Кол-во</th><th>Упаковок</th><th>Кратно</th></tr>
-<tr><td>ПЕНОПЛЭКС Основа</td><td>50</td><td>6,5</td><td>24 уп.</td><td>6,66 м³</td></tr>
-<tr><td>PLASTGUARD Тип 400</td><td>—</td><td>75</td><td>2 рул.</td><td>80,00 м²</td></tr></table></div>
 
 <h3>Загрузка PDF со спецификацией</h3>
 <p>Самый быстрый способ — взять PDF-файл спецификации от технических специалистов ПЕНОПЛЭКС и загрузить его в верхний блок «Загрузить PDF». Программа сама найдёт номенклатуру, количество и толщину и заполнит таблицу.</p>
@@ -168,17 +159,19 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 
 <div class="section">
 <h2>Частые вопросы</h2>
+<div class="faq"><b>Работает ли инструмент без интернета?</b><span>Да. После первого открытия сайта при подключении все страницы и расчёты сохраняются в браузере. Без сети они открываются из кэша. Не работает только голосовой ввод и самое первое открытие сайта.</span></div>
 <div class="faq"><b>Ничего не считается, в колонках «—».</b><span>Проверьте три вещи: выбрана ли номенклатура из подсказок, выбрана ли толщина и введено ли количество больше нуля.</span></div>
 <div class="faq"><b>Не работают подсказки.</b><span>Начните вводить название заново и подождите секунду. Если список не появился, проверьте интернет и обновите страницу.</span></div>
-<div class="faq"><b>Микрофон не включается.</b><span>Разрешите браузеру доступ к микрофону в настройках сайта. Голосовой ввод поддерживают Chrome, Edge и Safari.</span></div>
-<div class="faq"><b>PDF не читается.</b><span>Проверьте, что это именно PDF, а не картинка JPG, и что файл не защищён паролем. Для сканов распознавание занимает больше времени — не закрывайте страницу.</span></div>
+<div class="faq"><b>Микрофон не включается.</b><span>Разрешите браузеру доступ к микрофону в настройках сайта. Голосовой ввод поддерживают Chrome, Edge и Safari, и он требует интернета.</span></div>
+<div class="faq"><b>PDF не читается.</b><span>Проверьте, что это именно PDF, а не картинка JPG, и что файл не защищён паролем. Для сканов распознавание занимает больше времени — не закрывайте страницу. При первом использовании PDF библиотеки загружаются из сети и дальше доступны офлайн.</span></div>
 <div class="faq"><b>Распозналось меньше позиций, чем в документе.</b><span>Посмотрите блок «Не удалось распознать» и добавьте остаток вручную. Помогает, если в документе есть слово «Спецификация» перед таблицей.</span></div>
 <div class="faq"><b>Можно ли работать с телефона?</b><span>Да. Таблицы листаются вбок, кнопки крупные. Для загрузки PDF удобнее компьютер, но телефон тоже подойдёт.</span></div>
-<div class="faq"><b>Нужно ли что-то устанавливать?</b><span>Нет. Достаточно открыть сайт в браузере. Интернет нужен для подсказок, распознавания PDF и голосового ввода.</span></div>
+<div class="faq"><b>Нужно ли что-то устанавливать?</b><span>Нет. Достаточно открыть сайт в браузере. Для офлайн-работы интернет нужен только при первом заходе.</span></div>
 <div class="faq"><b>Не получается добавить ярлык.</b><span>Убедитесь, что сайт открыт в браузере Chrome, Edge или Safari. В некоторых встроенных браузерах (например, в мессенджерах) такого пункта нет — откройте сайт отдельно.</span></div>
 </div>
 
-<div class="footer"><div class="ver">ver. 1.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 2.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
