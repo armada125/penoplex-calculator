@@ -28,6 +28,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 .unrec-row{display:grid;grid-template-columns:2fr 0.9fr 0.9fr auto;gap:6px;margin-bottom:6px;align-items:center}
 .unrec-row input,.unrec-row select{font-size:12px;padding:6px 5px}
 .unrec-add{border:0;border-radius:9px;background:#D05F1E;color:#fff;font-weight:700;font-size:12px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+#ocrUnrecList{max-height:220px;overflow-y:auto;padding-right:4px}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
-<div class="footer"><div class="ver">ver. 1.8</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.9</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
