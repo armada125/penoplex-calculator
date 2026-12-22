@@ -51,7 +51,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
-<div class="footer"><div class="ver">ver. 1.7</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.8</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -133,7 +133,7 @@ const LAT2CYR={a:'а',b:'в',c:'с',e:'е',h:'н',k:'к',m:'м',o:'о',p:'р',t:
 function unify(s){return canon(s).replace(/[a-z]/g,ch=>LAT2CYR[ch]||ch).replace(/\s+/g,'')}
 const BRAND=new Set(['пеноплекс','теплекс','penoplex']);
 function prodTokens(name){return canon(name).split(' ').map(unify).filter(w=>w&&!BRAND.has(w))}
-function matchProductOcr(text){const L=unify(text);if(L.length<3)return null;let best=null,bestScore=0;PRODUCTS.forEach(p=>{const toks=prodTokens(p.name);if(!toks.length)return;let matched=0,totalLen=0,cnt=0;toks.forEach(t=>{totalLen+=t.length;if(L.indexOf(t)!==-1){matched+=t.length;cnt++}});if(cnt===0)return;const frac=matched/Math.max(totalLen,1);if(frac>=0.5){const score=frac+cnt*0.01;if(score>bestScore){bestScore=score;best=p.name}}});return best}
+function matchProductOcr(text){const L=unify(text);if(L.length<3)return null;let best=null,bestScore=0;PRODUCTS.forEach(p=>{const toksAll=canon(p.name).split(' ').map(unify).filter(Boolean);let toks=toksAll.filter(t=>!BRAND.has(t));if(!toks.length)toks=toksAll;const brandPresent=toksAll.some(t=>BRAND.has(t)&&L.indexOf(t)!==-1);let matched=0,totalLen=0,cnt=0;toks.forEach(t=>{totalLen+=t.length;if(L.indexOf(t)!==-1){matched+=t.length;cnt++}});if(cnt===0)return;const frac=matched/Math.max(totalLen,1);const allShort=toks.every(t=>t.length<4);if(allShort&&!brandPresent)return;if(frac>=0.5){const score=frac+cnt*0.01;if(score>bestScore){bestScore=score;best=p.name}}});return best}
 function numsIn(t){return (String(t||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')))}
 function unitOf(t){const low=canon(t);if(/м3|м³|куб/.test(low))return'м³';if(/м2|м²|кв/.test(low))return'м²';if(/м\.?п|пог/.test(low))return'м.п.';if(/шт/.test(low))return'шт';return''}
 function nameOnly(t){return canon(t).replace(/\d+(?:[.,]\d+)?/g,' ').replace(/м3|м³|куб[а-я]*|м2|м²|кв[а-я]*|м\.?п|пог[а-я]*|шт[а-я]*/g,' ').replace(/\s+/g,' ').trim()}
