@@ -19,6 +19,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 @media(max-width:900px){.totals{grid-template-columns:1fr 1fr}}@media(max-width:620px){.brand-img{max-width:210px;max-height:54px}.calc-title{font-size:18px}.totals{grid-template-columns:1fr}.total{padding:13px}.total-value{font-size:24px}}
 .ocr{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:14px;margin-bottom:14px}
 .ocr h3{font-size:15px;color:#111;margin:0 0 10px;border-left:4px solid #D05F1E;padding-left:9px}
+.ocr-warn{background:#fff4e5;border:1px solid #f0c48a;color:#8a4b00;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:10px;font-weight:600}
 .ocr-drop{border:2px dashed #d9d9d9;border-radius:12px;padding:20px 14px;text-align:center;font-size:13px;color:#777;background:#fafafa;line-height:1.6;cursor:pointer}
 .ocr-drop b{color:#8f3f0e}
 .ocr-drop.over{border-color:#D05F1E;background:#fff7ef;color:#8f3f0e}
@@ -37,6 +38,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="back" href="index.html">← Назад</a>
 <div class="ocr">
 <h3>Загрузить PDF</h3>
+<div class="ocr-warn">Проект на стадии альфа-тестирования — расчёт не корректен, не вся номенклатура внесена</div>
 <div class="ocr-drop" id="ocrDrop">Нажмите сюда или перетащите файл PDF<br>Программа прочитает номенклатуру ниже слова «Спецификация» и рассчитает кратно упаковкам</div>
 <input type="file" id="ocrFile" accept="application/pdf,.pdf" style="display:none">
 <div class="ocr-status" id="ocrStatus"></div>
@@ -52,7 +54,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
-<div class="footer"><div class="ver">ver. 2.0</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 2.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
