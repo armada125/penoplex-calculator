@@ -15,22 +15,10 @@
 header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bottom:1px solid #e1e1e1;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
 .menu{display:grid;gap:12px;max-width:560px;margin:0 auto}.menu-btn{display:block;text-decoration:none;text-align:center;background:#fff;border:1px solid #e1e1e1;border-left:4px solid #D05F1E;border-radius:16px;padding:24px 16px;font-size:17px;font-weight:800;color:#111;box-shadow:0 7px 22px #0000000b}.menu-btn:active{background:#fff7ef}
 .footer{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;color:#222;font-size:9px;font-weight:300;line-height:1.5;margin-top:24px}.footer .by{text-align:right}
-.egg-msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:99999;pointer-events:none;padding:24px}
+.egg-msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:99999;pointer-events:none;padding:24px;background:rgba(255,255,255,.75);backdrop-filter:blur(2px)}
 .egg-msg.show{display:flex}
-.egg-text{max-width:92vw;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:clamp(20px,5vw,44px);line-height:1.4;text-shadow:0 0 6px #fff,0 0 12px #fff,0 2px 10px rgba(0,0,0,.35)}
+.egg-text{max-width:92vw;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:clamp(20px,5vw,44px);line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.15)}
 .egg-text span{display:inline}
-.egg-tide{position:fixed;inset:0;display:none;overflow:hidden;z-index:99997;pointer-events:none}
-.egg-tide.run{display:block}
-.tide-layer{position:absolute;left:0;bottom:0;width:100%;height:100%;border-top-right-radius:90% 55%;transform:translate(-110%,60%);will-change:transform}
-.tide-layer::before{content:'';position:absolute;left:0;right:0;top:-16px;height:32px;background:radial-gradient(circle 18px at 18px 100%,var(--c) 98%,transparent 100%) repeat-x;background-size:36px 32px;animation:foam 1.4s linear infinite}
-.tide-layer.l1{--c:#9be7ff;background:linear-gradient(180deg,#9be7ff,#4fc3f0)}
-.tide-layer.l2{--c:#2aa6dc;background:linear-gradient(180deg,#2aa6dc,#0b79b0)}
-.tide-layer.l3{--c:#0b6aa3;background:linear-gradient(180deg,#0b6aa3,#064a7a 60%,#043a63)}
-.egg-tide.run .tide-layer{animation:tideRun 9s cubic-bezier(.3,.7,.3,1) forwards}
-.egg-tide.run .l2{animation-delay:.35s}
-.egg-tide.run .l3{animation-delay:.7s}
-@keyframes tideRun{0%{transform:translate(-110%,60%)}30%{transform:translate(0,0)}72%{transform:translate(0,0)}100%{transform:translate(0,115%)}}
-@keyframes foam{from{background-position:0 0}to{background-position:36px 0}}
 </style>
 </head>
 <body>
@@ -41,16 +29,14 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="menu-btn" href="penoplex.html">Конвертация квадраты/кубы</a>
 <a class="menu-btn" href="convert.html">Расчёт кратно упаковкам для 1С</a>
 </div>
-<div class="footer"><div class="ver">ver. 1.4</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.5</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
-<div id="eggTide" class="egg-tide"><div class="tide-layer l1"></div><div class="tide-layer l2"></div><div class="tide-layer l3"></div></div>
 <div id="eggMsg" class="egg-msg"><div id="eggText" class="egg-text"></div></div>
 <audio id="eggAudio" src="more-vody.mp3" preload="auto"></audio>
 <script>
 (function(){var clicks=0,timer=null;var hdr=document.getElementById('eggHeader');
-function tide(){var t=document.getElementById('eggTide');if(!t)return;t.classList.remove('run');void t.offsetWidth;t.classList.add('run');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('run');},9600);}
 function trigger(){var a=document.getElementById('eggAudio');if(a){try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
-var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show');},9000);tide();}
+var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show');},9000);}
 hdr.addEventListener('click',function(){clicks++;clearTimeout(timer);timer=setTimeout(function(){clicks=0;},2500);if(clicks>=6){clicks=0;trigger();}});
 })();
 </script>
