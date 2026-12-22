@@ -7,6 +7,7 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P5686P8SJP"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-P5686P8SJP');</script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23D05F1E'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
 <title>Расчёт кратно упаковкам для 1С</title>
 <style>
@@ -34,9 +35,9 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <header><a href="index.html" style="display:block;text-decoration:none;color:inherit"><img class="brand-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8oEoSOQZxgQlZJpu9ScEUc5O-AluG2VX89DM4qXMVXg&s" alt="ПЕНОПЛЭКС" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='inline-block'"><div id="brandFallback" style="display:none;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;font-size:28px;color:#111">ПЕНОПЛЭКС</div></a><div class="calc-title">Калькулятор</div></header>
 <a class="back" href="index.html">← Назад</a>
 <div class="ocr">
-<h3>Распознать скриншот</h3>
-<div class="ocr-drop" id="ocrDrop">Нажмите сюда или перетащите скриншот (JPEG, PNG)<br>Либо вставьте картинку через <b>Ctrl+V</b></div>
-<input type="file" id="ocrFile" accept="image/*" style="display:none">
+<h3>Загрузить PDF</h3>
+<div class="ocr-drop" id="ocrDrop">Нажмите сюда или перетащите файл PDF<br>Программа прочитает таблицу и рассчитает кратно упаковкам</div>
+<input type="file" id="ocrFile" accept="application/pdf,.pdf" style="display:none">
 <div class="ocr-status" id="ocrStatus"></div>
 </div>
 <div class="ocr-unrec" id="ocrUnrec" style="display:none">
@@ -50,7 +51,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
-<div class="footer"><div class="ver">ver. 1.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.3</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -108,6 +109,7 @@ pc('Удлинитель стяжки');
 pc('Универсальная стяжка для несъемной опалубки (2 элемента + 2 держателя)');
 })();
 let rowCounter=0,sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getElementById(id);
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'ks',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 function key(s){return norm(s).replace(/[а-яё]/g,ch=>TRANSLIT[ch]||ch).replace(/x/g,'ks').replace(/\s+/g,' ')}
@@ -135,17 +137,17 @@ function unitOf(t){const low=canon(t);if(/м3|м³|куб/.test(low))return'м³
 function nameOnly(t){return canon(t).replace(/\d+(?:[.,]\d+)?/g,' ').replace(/м3|м³|куб[а-я]*|м2|м²|кв[а-я]*|м\.?п|пог[а-я]*|шт[а-я]*/g,' ').replace(/\s+/g,' ').trim()}
 function pickQty(nums,prodName){if(!nums||!nums.length)return null;const p=findProduct(prodName);const ths=p?p.th.map(x=>parseFloat(String(x.t).replace(/[^\d.,-]/g,''))).filter(n=>isFinite(n)):[];let pool=nums.filter(n=>!ths.includes(n));if(!pool.length)pool=nums;return pool[pool.length-1]}
 let ocrWorker=null;
-async function handleOcrFile(file){if(!file)return;const status=$('ocrStatus');if(typeof Tesseract==='undefined'){status.textContent='Движок распознавания не загрузился. Проверьте интернет и обновите страницу.';return}status.textContent='Загрузка движка распознавания…';try{if(!ocrWorker){ocrWorker=await Tesseract.createWorker('rus+eng')}status.textContent='Анализ скриншота…';const res=await ocrWorker.recognize(file);processOcrText(res.data.text)}catch(e){status.textContent='Ошибка распознавания: '+(e&&e.message?e.message:e)}}
-function processOcrText(text){const status=$('ocrStatus');const lines=(text||'').split('\n').map(s=>s.trim()).filter(s=>s.length>1);if(!lines.length){status.textContent='На скриншоте не найден текст. Попробуйте более чёткий скриншот.';return}const seq=lines.map(l=>({line:l,prod:matchProductOcr(l),nums:numsIn(l),used:false}));const collected=[];for(let i=0;i<seq.length;i++){const s=seq[i];if(s.prod){let nums=s.nums.slice();if(!nums.length){for(let j=i+1;j<Math.min(i+3,seq.length);j++){if(seq[j].prod)break;if(seq[j].nums.length&&!seq[j].used){nums=seq[j].nums.slice();seq[j].used=true;break}}}collected.push({prod:s.prod,nums})}}let rec=0;const unrec=[];const seen={};collected.forEach(c=>{const qty=pickQty(c.nums,c.prod);if(qty!=null&&qty>0){const kk=c.prod+'|'+qty;if(!seen[kk]){seen[kk]=1;addRowFromOcr(c.prod,qty);rec++}}else{unrec.push({nameGuess:c.prod,unit:'',qty:qty})}});seq.forEach(s=>{if(!s.prod&&s.nums.length&&!s.used){unrec.push({nameGuess:nameOnly(s.line),unit:unitOf(s.line),qty:s.nums[s.nums.length-1]})}});status.textContent='Готово: распознано '+rec+' поз., требуют проверки '+unrec.length+' поз.';renderUnrecognized(unrec)}
+function textItemsToLines(items){const rows={};items.forEach(it=>{const y=it.transform?Math.round(it.transform[5]/3)*3:0;if(!rows[y])rows[y]=[];rows[y].push({x:it.transform?it.transform[4]:0,s:it.str})});const ys=Object.keys(rows).map(Number).sort((a,b)=>b-a);return ys.map(y=>rows[y].sort((a,b)=>a.x-b.x).map(o=>o.s).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean)}
+async function handlePdfFile(file){if(!file)return;const status=$('ocrStatus');if(!window.pdfjsLib){status.textContent='Библиотека чтения PDF не загрузилась. Проверьте интернет и обновите страницу.';return}try{status.textContent='Чтение PDF…';const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let fullText='';const scanPages=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const tc=await page.getTextContent();const pageText=tc.items.map(i=>i.str).join(' ').trim();if(pageText.length>=20){fullText+=textItemsToLines(tc.items).join('\n')+'\n'}else{scanPages.push(page)}}if(scanPages.length){status.textContent='Распознавание скана (страниц: '+scanPages.length+')…';if(typeof Tesseract==='undefined'){status.textContent='Движок распознавания не загрузился. Проверьте интернет.';return}if(!ocrWorker){ocrWorker=await Tesseract.createWorker('rus+eng')}for(const page of scanPages){const viewport=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;const res=await ocrWorker.recognize(canvas);fullText+=res.data.text+'\n'}}processOcrText(fullText)}catch(e){status.textContent='Ошибка чтения PDF: '+(e&&e.message?e.message:e)}}
+function processOcrText(text){const status=$('ocrStatus');const lines=(text||'').split('\n').map(s=>s.trim()).filter(s=>s.length>1);if(!lines.length){status.textContent='В PDF не найден текст. Возможно, файл защищён или пустой.';return}const seq=lines.map(l=>({line:l,prod:matchProductOcr(l),nums:numsIn(l),used:false}));const collected=[];for(let i=0;i<seq.length;i++){const s=seq[i];if(s.prod){let nums=s.nums.slice();if(!nums.length){for(let j=i+1;j<Math.min(i+3,seq.length);j++){if(seq[j].prod)break;if(seq[j].nums.length&&!seq[j].used){nums=seq[j].nums.slice();seq[j].used=true;break}}}collected.push({prod:s.prod,nums})}}let rec=0;const unrec=[];const seen={};collected.forEach(c=>{const qty=pickQty(c.nums,c.prod);if(qty!=null&&qty>0){const kk=c.prod+'|'+qty;if(!seen[kk]){seen[kk]=1;addRowFromOcr(c.prod,qty);rec++}}else{unrec.push({nameGuess:c.prod,unit:'',qty:qty})}});seq.forEach(s=>{if(!s.prod&&s.nums.length&&!s.used){unrec.push({nameGuess:nameOnly(s.line),unit:unitOf(s.line),qty:s.nums[s.nums.length-1]})}});status.textContent='Готово: распознано '+rec+' поз., требуют проверки '+unrec.length+' поз.';renderUnrecognized(unrec)}
 function renderUnrecognized(list){const box=$('ocrUnrec'),cont=$('ocrUnrecList');cont.innerHTML='';if(!list.length){box.style.display='none';return}box.style.display='block';list.forEach((u,k)=>{const row=document.createElement('div');row.className='unrec-row';row.innerHTML='<input id="uname'+k+'" placeholder="Номенклатура" value="'+(u.nameGuess||'').replace(/"/g,'&quot;')+'"><input id="uunit'+k+'" placeholder="ед." value="'+(u.unit||'')+'"><input id="uqty'+k+'" type="number" step="0.001" placeholder="кол-во" value="'+(u.qty!=null?u.qty:'')+'"><button class="unrec-add" onclick="addUnrecToTable('+k+')">В расчёт</button>';cont.appendChild(row)})}
 function addUnrecToTable(k){const name=$('uname'+k).value.trim();const qty=parseFloat($('uqty'+k).value);if(!name){alert('Впишите номенклатуру');return}const fp=findProduct(name);const prod=fp?fp.name:matchProductOcr(name);if(!prod){alert('Не удалось найти такую номенклатуру в справочнике. Проверьте название.');return}if(!isFinite(qty)||qty<=0){alert('Впишите количество');return}addRowFromOcr(prod,qty);const row=$('uname'+k).closest('.unrec-row');if(row)row.style.opacity='.45'}
 const ocrDrop=$('ocrDrop'),ocrFileInput=$('ocrFile');
 ocrDrop.addEventListener('click',()=>ocrFileInput.click());
-ocrFileInput.addEventListener('change',e=>{if(e.target.files&&e.target.files[0])handleOcrFile(e.target.files[0])});
+ocrFileInput.addEventListener('change',e=>{if(e.target.files&&e.target.files[0])handlePdfFile(e.target.files[0])});
 ['dragover','dragenter'].forEach(ev=>ocrDrop.addEventListener(ev,e=>{e.preventDefault();ocrDrop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>ocrDrop.addEventListener(ev,e=>{e.preventDefault();ocrDrop.classList.remove('over')}));
-ocrDrop.addEventListener('drop',e=>{if(e.dataTransfer.files&&e.dataTransfer.files[0])handleOcrFile(e.dataTransfer.files[0])});
-document.addEventListener('paste',e=>{const items=e.clipboardData&&e.clipboardData.items;if(!items)return;for(let n=0;n<items.length;n++){if(items[n].type&&items[n].type.indexOf('image')===0){const f=items[n].getAsFile();if(f){handleOcrFile(f);e.preventDefault()}break}}});
+ocrDrop.addEventListener('drop',e=>{if(e.dataTransfer.files&&e.dataTransfer.files[0])handlePdfFile(e.dataTransfer.files[0])});
 for(let i=0;i<6;i++)addRow();
 </script>
 </body>
