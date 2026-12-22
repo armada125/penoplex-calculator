@@ -137,6 +137,11 @@ pc('Скотч алюминиевый PLASTFOIL TEST FIX 0,15*40 м');
 pc('Комплект контактного электрода PLASTFOIL TEST Contact');
 pc('Герметик полиуретановый 600мл');
 [[70,500],[90,500],[110,500],[130,400],[150,350],[170,300]].forEach(a=>pk('Дюбель кровельный винтовой РОКС '+a[0]+'В ('+a[1]+' шт/уп.)',a[1]));
+rl('Геотекстиль TERRAISOL Плотность 150 гр/м2',100);
+rl('Геотекстиль TERRAISOL Плотность 300 гр/м2',100);
+rl('Противопожарная ткань Fire Protect PVC, плотность 500+/-25 гр/м2',25);
+rl('Пароизоляционная пленка, рукав 1500мм, 200 мкм',300);
+[[100,200],[150,100],[200,100],[250,100],[300,100],[500,100]].forEach(a=>rl('Геотекстиль TERRAISOL ЭКО Плотность '+a[0]+' гр/м2',a[1]));
 })();
 let rowCounter=0,sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getElementById(id);
 if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}
