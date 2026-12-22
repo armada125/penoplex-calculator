@@ -1,0 +1,9 @@
+{
+  "name": "Калькулятор ПЕНОПЛЭКС",
+  "short_name": "ПЕНОПЛЭКС",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111"
+}
