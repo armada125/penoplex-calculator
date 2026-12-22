@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#111111">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P5686P8SJP"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-P5686P8SJP');</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23D05F1E'/%3E%3Ctext x='32' y='45' font-size='40' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
 <title>Расчёт кратно упаковкам для 1С</title>
 <style>
@@ -15,19 +16,41 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 .footer{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;color:#222;font-size:9px;font-weight:300;line-height:1.5;margin-top:14px}.footer .by{text-align:right}
 .back{display:inline-block;margin:0 0 12px;color:#8f3f0e;font-weight:700;font-size:13px;text-decoration:none}
 @media(max-width:900px){.totals{grid-template-columns:1fr 1fr}}@media(max-width:620px){.brand-img{max-width:210px;max-height:54px}.calc-title{font-size:18px}.totals{grid-template-columns:1fr}.total{padding:13px}.total-value{font-size:24px}}
+.ocr{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:14px;margin-bottom:14px}
+.ocr h3{font-size:15px;color:#111;margin:0 0 10px;border-left:4px solid #D05F1E;padding-left:9px}
+.ocr-drop{border:2px dashed #d9d9d9;border-radius:12px;padding:20px 14px;text-align:center;font-size:13px;color:#777;background:#fafafa;line-height:1.6;cursor:pointer}
+.ocr-drop b{color:#8f3f0e}
+.ocr-drop.over{border-color:#D05F1E;background:#fff7ef;color:#8f3f0e}
+.ocr-status{font-size:12px;color:#8f3f0e;margin-top:8px;min-height:16px}
+.ocr-unrec{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:14px;margin-bottom:14px}
+.ocr-unrec h3{font-size:15px;color:#111;margin:0 0 8px;border-left:4px solid #D05F1E;padding-left:9px}
+.unrec-row{display:grid;grid-template-columns:2fr 0.9fr 0.9fr auto;gap:6px;margin-bottom:6px;align-items:center}
+.unrec-row input,.unrec-row select{font-size:12px;padding:6px 5px}
+.unrec-add{border:0;border-radius:9px;background:#D05F1E;color:#fff;font-weight:700;font-size:12px;padding:8px 10px;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><a href="index.html" style="display:block;text-decoration:none;color:inherit"><img class="brand-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8oEoSOQZxgQlZJpu9ScEUc5O-AluG2VX89DM4qXMVXg&s" alt="ПЕНОПЛЭКС" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='inline-block'"><div id="brandFallback" style="display:none;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-style:italic;font-size:28px;color:#111">ПЕНОПЛЭКС</div></a><div class="calc-title">Калькулятор</div></header>
 <a class="back" href="index.html">← Назад</a>
+<div class="ocr">
+<h3>Распознать скриншот</h3>
+<div class="ocr-drop" id="ocrDrop">Нажмите сюда или перетащите скриншот (JPEG, PNG)<br>Либо вставьте картинку через <b>Ctrl+V</b></div>
+<input type="file" id="ocrFile" accept="image/*" style="display:none">
+<div class="ocr-status" id="ocrStatus"></div>
+</div>
+<div class="ocr-unrec" id="ocrUnrec" style="display:none">
+<h3>Не удалось распознать</h3>
+<div class="hint" style="margin-bottom:8px">Проверьте и впишите вручную: номенклатура, ед. измерения, количество. Затем нажмите «В расчёт».</div>
+<div id="ocrUnrecList"></div>
+</div>
 <div class="card">
 <div class="top"><div class="top-title">Расчёт кратно упаковкам для 1С</div><div class="hint">Плиты — м³, мембраны — м², крепёж — шт., рейки — м.п.</div></div>
 <div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Толщина</th><th>Количество</th><th>Упаковок / рулонов</th><th>Кратно упаковкам</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок и рулонов</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Объём кратно упаковкам</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Площадь кратно рулонам</p><p class="total-value" id="totalArea">0 <small>м²</small></p></div><div class="total"><p class="total-label">Штук (крепёж, рейки и пр.)</p><p class="total-value" id="totalPcs">0 <small>шт.</small></p></div></div>
-<div class="footer"><div class="ver">ver. 1.0</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -102,6 +125,23 @@ function onProductInput(i){fillThicknesses(i);showSuggest(i)}
 function handleSuggestKey(e,i){const box=$('suggest');if(e.key==='Escape'){hideSuggest();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.style.display!=='block')showSuggest(i);if(!sugItems.length)return;e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;sugIndex=(sugIndex+dir+sugItems.length)%sugItems.length;[...box.children].forEach((c,k)=>c.classList.toggle('active',k===sugIndex));return}if(e.key==='Enter'&&box.style.display==='block'&&sugIndex>=0){e.preventDefault();chooseProduct(i,sugIndex)}}
 function calculate(){const rows=[...document.querySelectorAll('#rows tr')];let tp=0,tv=0,ta=0,tq=0;rows.forEach(tr=>{const i=tr.querySelector('.prod').id.slice(1),p=findProduct($('p'+i).value),item=p?p.th[+$('t'+i).value]:null,val=parseFloat($('v'+i).value);if(!p||!item||!isFinite(val)||val<=0){$('op'+i).textContent='—';$('ov'+i).textContent='—';return}if(p.unit==='шт'){const q=Math.ceil(val-1e-9);$('op'+i).textContent='—';$('ov'+i).textContent=q+' шт.';tq+=q;return}if(p.unit==='м.п.'){const q=Math.ceil(val/p.len-1e-9);$('op'+i).textContent=q+' шт.';$('ov'+i).textContent=fmt(q*p.len,1)+' м.п.';tq+=q;return}const size=packSize(p,item),packs=Math.ceil(val/size-1e-9),total=packs*size;tp+=packs;if(p.unit==='м²'){$('op'+i).textContent=packs+' рул.';$('ov'+i).textContent=fmt(total,2)+' м²';ta+=total}else if(p.unit==='шт-уп'){$('op'+i).textContent=packs+' уп.';$('ov'+i).textContent=total+' шт.';tq+=total}else{$('op'+i).textContent=packs+' уп.';$('ov'+i).textContent=fmt(total,3)+' м³';tv+=total}});$('totalPacks').textContent=tp;$('totalVolume').innerHTML=fmt(tv,3)+' <small>м³</small>';$('totalArea').innerHTML=fmt(ta,2)+' <small>м²</small>';$('totalPcs').innerHTML=tq+' <small>шт.</small>'}
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.suggest')&&!e.target.classList.contains('prod'))hideSuggest()});window.addEventListener('scroll',()=>{if($('suggest').style.display==='block'&&sugRow!==null)positionSuggest(sugRow)},{passive:true});window.addEventListener('resize',()=>{if($('suggest').style.display==='block'&&sugRow!==null)positionSuggest(sugRow)});
+function addRowFromOcr(prodName,qty){const i=rowCounter;addRow();const pEl=$('p'+i);if(!pEl)return;pEl.value=prodName;fillThicknesses(i);const vEl=$('v'+i);if(vEl&&qty!=null)vEl.value=qty;calculate()}
+function normOcr(s){return (s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9.,\s]/g,' ').replace(/\s+/g,' ').trim()}
+function matchProductOcr(text){const l=key(text);if(l.length<3)return null;let best=null,bs=0;PRODUCTS.forEach(p=>{const pn=key(p.name);const words=pn.split(' ').filter(w=>w.length>2);let sc=0;words.forEach(w=>{if(l.includes(w))sc+=w.length});if(sc>bs){bs=sc;best=p.name}});return bs>=5?best:null}
+function parseOcrRow(line){const low=normOcr(line);let unit='';if(/м3|м³|куб/.test(low))unit='м³';else if(/м2|м²|кв/.test(low))unit='м²';else if(/м\.?п|пог/.test(low))unit='м.п.';else if(/шт/.test(low))unit='шт';const nums=(low.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(',','.')));let qty=nums.length?nums[nums.length-1]:null;const nameGuess=low.replace(/\d+(?:[.,]\d+)?/g,' ').replace(/м3|м³|куб[а-я]*|м2|м²|кв[а-я]*|м\.?п|пог[а-я]*|шт[а-я]*/g,' ').replace(/\s+/g,' ').trim();return{raw:line,unit,qty,nameGuess}}
+function clearRows(){const tb=$('rows');tb.innerHTML='';rowCounter=0;calculate()}
+let ocrWorker=null;
+async function handleOcrFile(file){if(!file)return;const status=$('ocrStatus');status.textContent='Загрузка движка распознавания…';try{if(!ocrWorker){ocrWorker=await Tesseract.createWorker('rus+eng')}status.textContent='Анализ скриншота…';const res=await ocrWorker.recognize(file);processOcrText(res.data.text)}catch(e){status.textContent='Ошибка распознавания: '+(e&&e.message?e.message:e)}}
+function processOcrText(text){const status=$('ocrStatus');const lines=text.split('\n').map(s=>s.trim()).filter(s=>s.length>2&&/\d/.test(s));let rec=0;const unrec=[];lines.forEach(line=>{const parsed=parseOcrRow(line);const prod=matchProductOcr(parsed.nameGuess||line);if(prod&&parsed.qty!=null&&parsed.qty>0){addRowFromOcr(prod,parsed.qty);rec++}else{unrec.push(parsed)}});status.textContent='Готово: распознано ' + rec + ' поз., требуют проверки ' + unrec.length + ' поз.';renderUnrecognized(unrec)}
+function renderUnrecognized(list){const box=$('ocrUnrec'),cont=$('ocrUnrecList');cont.innerHTML='';if(!list.length){box.style.display='none';return}box.style.display='block';list.forEach((u,k)=>{const row=document.createElement('div');row.className='unrec-row';row.innerHTML='<input id="uname'+k+'" placeholder="Номенклатура" value="'+(u.nameGuess||'').replace(/"/g,'&quot;')+'"><input id="uunit'+k+'" placeholder="ед." value="'+(u.unit||'')+'"><input id="uqty'+k+'" type="number" step="0.001" placeholder="кол-во" value="'+(u.qty!=null?u.qty:'')+'"><button class="unrec-add" onclick="addUnrecToTable('+k+')">В расчёт</button>';cont.appendChild(row)})}
+function addUnrecToTable(k){const name=$('uname'+k).value.trim();const qty=parseFloat($('uqty'+k).value);if(!name){alert('Впишите номенклатуру');return}const prod=matchProductOcr(name)||(findProduct(name)?findProduct(name).name:null);if(!prod){alert('Не удалось найти такую номенклатуру в справочнике. Проверьте название.');return}if(!isFinite(qty)||qty<=0){alert('Впишите количество');return}addRowFromOcr(prod,qty);const row=$('uname'+k).closest('.unrec-row');if(row)row.style.opacity='.45'}
+const ocrDrop=$('ocrDrop'),ocrFileInput=$('ocrFile');
+ocrDrop.addEventListener('click',()=>ocrFileInput.click());
+ocrFileInput.addEventListener('change',e=>{if(e.target.files&&e.target.files[0])handleOcrFile(e.target.files[0])});
+['dragover','dragenter'].forEach(ev=>ocrDrop.addEventListener(ev,e=>{e.preventDefault();ocrDrop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>ocrDrop.addEventListener(ev,e=>{e.preventDefault();ocrDrop.classList.remove('over')}));
+ocrDrop.addEventListener('drop',e=>{if(e.dataTransfer.files&&e.dataTransfer.files[0])handleOcrFile(e.dataTransfer.files[0])});
+document.addEventListener('paste',e=>{const items=e.clipboardData&&e.clipboardData.items;if(!items)return;for(let n=0;n<items.length;n++){if(items[n].type&&items[n].type.indexOf('image')===0){const f=items[n].getAsFile();if(f){handleOcrFile(f);e.preventDefault()}break}}});
 for(let i=0;i<6;i++)addRow();
 </script>
 </body>
