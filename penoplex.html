@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P5686P8SJP"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-P5686P8SJP');</script>
 <title>Калькулятор ПЕНОПЛЭКС</title>
@@ -37,7 +38,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Всего плит</p><p class="total-value" id="totalBoards">0</p></div><div class="total"><p class="total-label">Объём к заказу</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div></div>
 <div class="summary"><h3>Итого по материалам</h3><div id="materialList" class="group"><div class="empty">Пока нет данных</div></div></div>
 <button class="btn" onclick="copyResult()">Скопировать расчёт</button>
-<div class="footer"><div class="ver">ver. 1.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 2.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <div id="voiceToast" class="voice-toast"></div>
@@ -89,5 +90,6 @@ function showVoiceToast(i,text,r){const t=$('voiceToast');const parts=[];const p
 function startVoice(i){if(!SR){alert('Голосовой ввод не поддерживается в этом браузере. Откройте сайт в Chrome, Edge или Safari.');return}if(rec){try{rec.onend=null;rec.stop()}catch(e){}rec=null;document.querySelectorAll('.mic').forEach(b=>b.classList.remove('listening'))}rec=new SR();rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=1;rec.continuous=false;setMicState(i,true);rec.onresult=e=>{const text=e.results[0][0].transcript;applyVoice(i,text)};rec.onerror=e=>{setMicState(i,false);if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Разрешите доступ к микрофону в настройках браузера.');else if(e.error==='no-speech'){}else{alert('Ошибка распознавания речи: '+e.error)}};rec.onend=()=>{setMicState(i,false);rec=null};try{rec.start()}catch(e){alert('Не удалось запустить микрофон: '+e.message)}}
 for(let i=0;i<3;i++)addRow();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
