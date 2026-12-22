@@ -20,6 +20,8 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 @keyframes micpulse{0%{box-shadow:0 0 0 0 #d05f1e66}70%{box-shadow:0 0 0 8px #d05f1e00}100%{box-shadow:0 0 0 0 #d05f1e00}}
 .voice-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;max-width:90vw;box-shadow:0 8px 24px #0003;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9998;text-align:center}
 .voice-toast.show{opacity:1}
+.suggest{position:fixed;display:none;z-index:9999;background:#fff;border:1px solid #d9d9d9;border-radius:12px;box-shadow:0 12px 30px #0002;max-height:300px;overflow:auto;padding:5px}.suggest div{padding:10px 12px;font-size:13px;cursor:pointer;border-radius:8px}.suggest div:hover,.suggest div.active{background:#fff1e6}.suggest .no-match{color:#999;cursor:default}.suggest .no-match:hover{background:transparent}
+.prodtxt{min-width:170px}
 </style>
 </head>
 <body>
@@ -28,15 +30,16 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="back" href="index.html">← Назад</a>
 <div class="card">
 <div class="top"><div class="top-title">Позиции для расчёта</div><div class="chips"><button class="chip active" onclick="setWaste(0,this)">Без запаса</button><button class="chip" onclick="setWaste(5,this)">Запас +5%</button><button class="chip" onclick="setWaste(10,this)">Запас +10%</button></div></div>
-<div class="hint" style="color:#999;font-size:12px;margin-bottom:10px">Совет: нажмите 🎤 в строке и скажите, например: «Пеноплекс основа, толщина пятьдесят, двадцать кубов»</div>
+<div class="hint" style="color:#999;font-size:12px;margin-bottom:10px">Совет: начните вводить название — появятся подсказки. Или нажмите 🎤 в строке и скажите, например: «Пеноплекс основа, толщина пятьдесят, двадцать кубов»</div>
 <div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Ед.</th><th>Значение</th><th>Толщина</th><th>Объём к заказу, м³</th><th>Площадь, м²</th><th>Упаковок</th><th>Плит</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Всего плит</p><p class="total-value" id="totalBoards">0</p></div><div class="total"><p class="total-label">Объём к заказу</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div></div>
 <div class="summary"><h3>Итого по материалам</h3><div id="materialList" class="group"><div class="empty">Пока нет данных</div></div></div>
 <button class="btn" onclick="copyResult()">Скопировать расчёт</button>
-<div class="footer"><div class="ver">ver. 1.0</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
+<div id="suggest" class="suggest"></div>
 <div id="voiceToast" class="voice-toast"></div>
 <script>
 const PRODUCTS=[
@@ -50,11 +53,23 @@ const PRODUCTS=[
 {name:"ПЕНОПЛЭКС Фундамент",thicknesses:[50,100],dims:[1185,585],packs:{50:7,100:4},vols:{50:0.2429,100:0.2772}},
 {name:"ПЕНОПЛЭКС Стена",thicknesses:[50,100],dims:[1185,585],packs:{50:7,100:4},vols:{50:0.2429,100:0.2772}},
 {name:"ТЕПЛЕКС",thicknesses:[50],dims:[1185,585],packs:{50:8}}];
-let waste=0,rowOptions={},rowCounter=0,lastList=[];const $=id=>document.getElementById(id);
+let waste=0,rowOptions={},rowCounter=0,lastList=[],sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getElementById(id);
 function prodOptions(){return PRODUCTS.map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('')}
+function nrm(s){return (s||'').toLowerCase().replace(/ё/g,'е').replace(/э/g,'е')}
+function syncPT(i){const p=PRODUCTS[+$('p'+i).value],e=$('pt'+i);if(e&&p)e.value=p.name}
+function filterP(q){const n=nrm(q).trim();const all=PRODUCTS.map((p,k)=>k);if(!n)return all;const toks=n.split(/\s+/);return all.filter(k=>{const nm=nrm(PRODUCTS[k].name),ws=nm.split(/[\s()×]+/);return toks.every(t=>ws.some(w=>w.startsWith(t))||(t.length>1&&nm.includes(t)))})}
+function posSug(i){const e=$('pt'+i),b=$('suggest');if(!e)return;const r=e.getBoundingClientRect();b.style.left=r.left+'px';b.style.top=(r.bottom+4)+'px';b.style.width=Math.max(r.width,260)+'px'}
+function showSug(i,all){const e=$('pt'+i),b=$('suggest');sugRow=i;const cur=PRODUCTS[+$('p'+i).value];sugItems=(all||(cur&&nrm(e.value)===nrm(cur.name)))?PRODUCTS.map((p,k)=>k):filterP(e.value);sugIndex=-1;b.innerHTML=sugItems.length?sugItems.map((k,n)=>'<div data-n="'+n+'" onmousedown="event.preventDefault()" onclick="pickP('+i+','+n+')">'+PRODUCTS[k].name+'</div>').join(''):'<div class="no-match">Нет совпадений</div>';posSug(i);b.style.display='block'}
+function hideSug(){$('suggest').style.display='none';sugIndex=-1;sugRow=null}
+function onPT(i){showSug(i,false)}
+function focusPT(i){const e=$('pt'+i);e.select();showSug(i,true)}
+function pickP(i,n){const k=sugItems[n];if(k==null)return;$('p'+i).value=String(k);fillThicknesses(i);hideSug()}
+function blurPT(i){const e=$('pt'+i),n=nrm(e.value).trim();const k=PRODUCTS.findIndex(p=>nrm(p.name)===n);if(k>=0&&String(k)!==$('p'+i).value){$('p'+i).value=String(k);fillThicknesses(i)}else syncPT(i);hideSug()}
+function keyPT(e,i){const b=$('suggest');if(e.key==='Escape'){hideSug();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(b.style.display!=='block')showSug(i,true);if(!sugItems.length)return;e.preventDefault();const d=e.key==='ArrowDown'?1:-1;sugIndex=(sugIndex+d+sugItems.length)%sugItems.length;[...b.children].forEach((c,n)=>c.classList.toggle('active',n===sugIndex));const a=b.children[sugIndex];if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'});return}if(e.key==='Enter'&&b.style.display==='block'){e.preventDefault();if(sugIndex>=0)pickP(i,sugIndex);else if(sugItems.length>=1)pickP(i,0)}}
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.suggest')&&!e.target.classList.contains('prodtxt'))hideSug()});window.addEventListener('scroll',()=>{if($('suggest').style.display==='block'&&sugRow!==null)posSug(sugRow)},{passive:true,capture:true});window.addEventListener('resize',()=>{if($('suggest').style.display==='block'&&sugRow!==null)posSug(sugRow)});
 function combosFor(p){const t=p.thicknesses,ex=new Set(t),best=new Map();function add(a){const total=a.reduce((x,y)=>x+y,0);if(total>300||ex.has(total))return;const s=a.slice().sort((x,y)=>y-x),key=s.join('+'),prev=best.get(total);if(!prev||s.length<prev.n)best.set(total,{n:s.length,map:new Map([[key,s]])});else if(s.length===prev.n)prev.map.set(key,s)}for(let i=0;i<t.length;i++)for(let j=i;j<t.length;j++){add([t[i],t[j]]);for(let k=j;k<t.length;k++)add([t[i],t[j],t[k]])}const out=[];[...best.entries()].sort((a,b)=>a[0]-b[0]).forEach(([total,v])=>{[...v.map.values()].sort((x,y)=>y[0]-x[0]).forEach(arr=>out.push({total,arr,single:false}))});return out}
-function addRow(){const i=rowCounter++;const tr=document.createElement('tr');tr.innerHTML='<td><div style="display:flex;gap:6px;align-items:center"><select class="prod" id="p'+i+'" onchange="fillThicknesses('+i+')" style="flex:1;min-width:0">'+prodOptions()+'</select><button type="button" class="mic" id="mic'+i+'" title="Голосовой ввод" onclick="startVoice('+i+')">🎤</button></div></td><td><select id="u'+i+'" onchange="calculate()"><option value="m2">м²</option><option value="m3">м³</option></select></td><td><input class="num" id="v'+i+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="calculate()"></td><td><select class="thick" id="t'+i+'" onchange="calculate()"></select></td><td class="out" id="ov'+i+'">—</td><td class="out" id="oa'+i+'">—</td><td class="out" id="op'+i+'">—</td><td class="out" id="ob'+i+'">—</td>';$('rows').appendChild(tr);fillThicknesses(i);calculate()}
-function fillThicknesses(i){const p=PRODUCTS[+$('p'+i).value],singles=p.thicknesses.slice().sort((a,b)=>a-b),combos=combosFor(p);rowOptions[i]=[...singles.map(v=>({total:v,arr:[v],single:true})),...combos];const s=$('t'+i);s.innerHTML='<optgroup label="Готовые плиты">'+singles.map((v,k)=>'<option value="'+k+'">'+v+' мм</option>').join('')+'</optgroup>';if(combos.length)s.innerHTML+='<optgroup label="Наборная толщина">'+combos.map((x,k)=>'<option value="'+(singles.length+k)+'">'+x.total+' мм — '+x.arr.join(' + ')+'</option>').join('')+'</optgroup>';calculate()}
+function addRow(){const i=rowCounter++;const tr=document.createElement('tr');tr.innerHTML='<td><div style="display:flex;gap:6px;align-items:center"><input type="text" class="prodtxt" id="pt'+i+'" autocomplete="off" spellcheck="false" placeholder="Начните вводить номенклатуру" style="flex:1;min-width:0" oninput="onPT('+i+')" onfocus="focusPT('+i+')" onblur="blurPT('+i+')" onkeydown="keyPT(event,'+i+')"><select class="prod" id="p'+i+'" style="display:none">'+prodOptions()+'</select><button type="button" class="mic" id="mic'+i+'" title="Голосовой ввод" onclick="startVoice('+i+')">🎤</button></div></td><td><select id="u'+i+'" onchange="calculate()"><option value="m2">м²</option><option value="m3">м³</option></select></td><td><input class="num" id="v'+i+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="calculate()"></td><td><select class="thick" id="t'+i+'" onchange="calculate()"></select></td><td class="out" id="ov'+i+'">—</td><td class="out" id="oa'+i+'">—</td><td class="out" id="op'+i+'">—</td><td class="out" id="ob'+i+'">—</td>';$('rows').appendChild(tr);fillThicknesses(i);calculate()}
+function fillThicknesses(i){syncPT(i);const p=PRODUCTS[+$('p'+i).value],singles=p.thicknesses.slice().sort((a,b)=>a-b),combos=combosFor(p);rowOptions[i]=[...singles.map(v=>({total:v,arr:[v],single:true})),...combos];const s=$('t'+i);s.innerHTML='<optgroup label="Готовые плиты">'+singles.map((v,k)=>'<option value="'+k+'">'+v+' мм</option>').join('')+'</optgroup>';if(combos.length)s.innerHTML+='<optgroup label="Наборная толщина">'+combos.map((x,k)=>'<option value="'+(singles.length+k)+'">'+x.total+' мм — '+x.arr.join(' + ')+'</option>').join('')+'</optgroup>';calculate()}
 function setWaste(v,el){waste=v;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');calculate()}
 function fmt(n,d){return n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function thickLabel(g){return g.T+' мм'}
