@@ -14,6 +14,18 @@
   var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
   var NUM_STYLE='text-align:center;padding:4px 2px;color:#999;font-size:12px;font-weight:700';
 
+  /* точные названия мембран из справочника 1С */
+  var CATALOG_1C=[
+    'PLASTFOIL Art 1.5','PLASTFOIL Art 1.8',
+    'PLASTFOIL Classic 1.2','PLASTFOIL Classic 1.5','PLASTFOIL Classic 1.8','PLASTFOIL Classic 2.0',
+    'PLASTFOIL COVER P 1.5',
+    'PLASTFOIL Eco 1.2','PLASTFOIL Eco 1.5','PLASTFOIL Eco 2.0',
+    'PLASTFOIL FL 1.2 1',
+    'PLASTFOIL Geo 1.5','PLASTFOIL Geo 2.0',
+    'PLASTFOIL Lay 1.5',
+    'PLASTFOIL Polar 1.2','PLASTFOIL Polar 1.2, RAL 5015','PLASTFOIL Polar 1.5','PLASTFOIL Polar 2.0'
+  ];
+
   function ready(fn){
     if(document.readyState!=='loading')fn();
     else document.addEventListener('DOMContentLoaded',fn);
@@ -215,24 +227,41 @@
     }
     return false;
   }
+  function thickText(thick){
+    if(thick==null)return '';
+    if(Math.abs(thick-Math.round(thick))<0.001)return String(Math.round(thick));
+    return String(thick).replace('.',',');
+  }
+
+  function pickFromList(list,base,thick){
+    var best=null;
+    for(var i=0;i<list.length;i++){
+      var nm=plainName(list[i]);
+      if(nm.indexOf(base)!==0)continue;
+      if(!hasThick(list[i],thick))continue;
+      if(!best||list[i].length<best.length)best=list[i];
+    }
+    return best;
+  }
 
   function resolveName(ourName,thick){
     if(thick==null)return null;
-    if(typeof PRODUCTS==='undefined'||!PRODUCTS||!PRODUCTS.length)return null;
-    if(hasThick(ourName,thick))return null;
     var base=plainName(ourName);
     if(!base)return null;
-    var best=null;
-    for(var i=0;i<PRODUCTS.length;i++){
-      var p=PRODUCTS[i];
-      if(!p||!p.name)continue;
-      var nm=plainName(p.name);
-      if(nm===base)continue;
-      if(nm.indexOf(base)!==0)continue;
-      if(!hasThick(p.name,thick))continue;
-      if(!best||p.name.length<best.length)best=p.name;
+    var hit=pickFromList(CATALOG_1C,base,thick);
+    if(hit)return hit;
+    if(typeof PRODUCTS!=='undefined'&&PRODUCTS&&PRODUCTS.length){
+      var names=[];
+      for(var i=0;i<PRODUCTS.length;i++){
+        if(PRODUCTS[i]&&PRODUCTS[i].name)names.push(PRODUCTS[i].name);
+      }
+      hit=pickFromList(names,base,thick);
+      if(hit)return hit;
     }
-    return best;
+    if(/^(ПЕНОПЛЭКС|ТЕПЛЕКС)/.test(ourName)){
+      return ourName+' '+thickText(thick);
+    }
+    return null;
   }
 
   function exportCsv(){
