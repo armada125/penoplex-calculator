@@ -3,6 +3,9 @@ if(location.pathname.indexOf('logistics')!==-1){
 var st=document.createElement('style');
 st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
 document.head.appendChild(st);
+var st2=document.createElement('style');
+st2.textContent='@media(max-width:820px){.scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}table{width:auto!important;min-width:1250px!important;table-layout:auto!important}th{white-space:nowrap!important;word-break:normal!important;padding:9px 8px!important;font-size:11px!important}td{word-break:normal!important;padding:6px 6px!important}td.out,td.packout{white-space:nowrap!important}th:nth-child(3),td:nth-child(3){min-width:260px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){min-width:90px!important}input,select{font-size:14px!important}}';
+document.head.appendChild(st2);
 var ofp=window.findProduct;
 if(typeof ofp==='function'){
 window.findProduct=function(name){
