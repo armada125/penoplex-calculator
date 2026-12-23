@@ -1,18 +1,8 @@
 (function(){
-var NL=document.getElementById('newsList');
-if(NL){
-var txt='Распознавание: короткие названия вроде «Гео» больше не путаются с геотекстилем и словом «ГЕОТЕК»';
-var head=NL.firstElementChild;
-if(!head||head.textContent.indexOf('геотекстил')===-1){
-var d=document.createElement('div');d.className='news-item';
-var a=document.createElement('span');a.className='news-date';a.textContent='23.12.2026';
-var b=document.createElement('span');b.className='news-text';b.textContent=txt;
-d.appendChild(a);d.appendChild(b);NL.insertBefore(d,NL.firstChild);
-}
-}
 if(typeof matchProductOcr!=='function')return;
 var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
 var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
+var OTHER_BRANDS=/plastguard|plastfoil|terraisol|мембран|геотекстил|геотек|профилирован|пленк/;
 function headToken(name){var t=canon(name).split(' ').map(unify).filter(function(w){return w&&!BRAND.has(w)&&SKIP.indexOf(w)===-1});return t[0]||''}
 window.matchProductOcr=function(text){
 var L=unify(text);if(L.length<3)return null;
@@ -36,6 +26,8 @@ var score=frac+cnt*0.01+(present(h)?0.4:0);
 if(score>bestScore){bestScore=score;best=p.name}
 }
 });
+if(!best)return null;
+if(/^пеноплекс/.test(unify(best))&&OTHER_BRANDS.test(L))return null;
 return best
 };
 })();
