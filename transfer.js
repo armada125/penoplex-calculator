@@ -1,5 +1,6 @@
 /* Перенос в «Логистику для ЭТрН», выгрузка файла для 1С и сопоставление названий */
 (function(){
+  var SHOW_MAP_BUTTON=false; /* кнопка сопоставления скрыта, код сохранён */
   var MAP_KEY='penoplexMap1c';
   var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
 
@@ -35,8 +36,10 @@
     bar.appendChild(makeButton('Выгрузка файла для 1С',exportCsv,'toCsvBtn'));
     card.appendChild(bar);
 
-    var mapBtn=makeButton('Сопоставить названия с 1С',openMapper,'toMapBtn','width:100%;margin-top:10px;border:1.5px solid #D05F1E;border-radius:13px;padding:12px;font-size:14px;font-weight:750;font-family:inherit;background:#fff7ef;color:#8f3f0e;cursor:pointer');
-    card.appendChild(mapBtn);
+    if(SHOW_MAP_BUTTON){
+      var mapBtn=makeButton('Сопоставить названия с 1С',openMapper,'toMapBtn','width:100%;margin-top:10px;border:1.5px solid #D05F1E;border-radius:13px;padding:12px;font-size:14px;font-weight:750;font-family:inherit;background:#fff7ef;color:#8f3f0e;cursor:pointer');
+      card.appendChild(mapBtn);
+    }
   }
 
   function rowData(){
@@ -124,7 +127,7 @@
     }
   }
 
-  /* ---------- сопоставление ---------- */
+  /* ---------- сопоставление (скрыто, код сохранён) ---------- */
   function norm(s){
     return String(s).toLowerCase()
       .replace(/ё/g,'е')
@@ -176,7 +179,7 @@
     box.style.cssText='background:#fff;border-radius:16px;padding:16px;max-width:760px;width:100%;font-family:inherit;box-shadow:0 20px 50px #0004';
     box.innerHTML='<div style="font-weight:800;font-size:17px;margin-bottom:6px">Сопоставление названий с 1С</div>'+
       '<div style="font-size:13px;color:#777;line-height:1.5;margin-bottom:10px">Скопируйте столбец с названиями номенклатуры из 1С и вставьте ниже — по одному в строке. Программа сама подберёт пары.</div>'+
-      '<textarea id="mapInput" style="width:100%;min-height:130px;border:1.5px solid #ddd;border-radius:11px;padding:10px;font-size:13px;font-family:inherit;resize:vertical" placeholder="ПЕНОПЛЭКС Основа 50 мм\nСаморез для анкер-втулки PROPLUG, 4.8x50мм св.(250 шт/уп)"></textarea>'+
+      '<textarea id="mapInput" style="width:100%;min-height:130px;border:1.5px solid #ddd;border-radius:11px;padding:10px;font-size:13px;font-family:inherit;resize:vertical"></textarea>'+
       '<div style="display:flex;gap:8px;margin:10px 0">'+
       '<button id="mapRun" style="flex:1;border:0;border-radius:11px;padding:12px;font-weight:750;font-size:14px;background:#D05F1E;color:#fff;cursor:pointer">Подобрать пары</button>'+
       '<button id="mapClose" style="border:1.5px solid #ddd;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px;background:#fff;color:#555;cursor:pointer">Закрыть</button>'+
@@ -186,7 +189,7 @@
     document.body.appendChild(ov);
 
     document.getElementById('mapClose').onclick=function(){document.body.removeChild(ov)};
-    document.getElementById('mapRun').onclick=function(){runMatch()}.bind(null);
+    document.getElementById('mapRun').onclick=function(){runMatch()};
   }
 
   var pendingMap={};
@@ -248,17 +251,10 @@
     save.onclick=function(){
       saveMap(pendingMap);
       save.textContent='Сохранено пар: '+Object.keys(pendingMap).length;
-      var mb=document.getElementById('toMapBtn');
-      if(mb)mb.textContent='Сопоставление с 1С ('+Object.keys(pendingMap).length+')';
       setTimeout(function(){save.textContent='Сохранить сопоставление'},2400);
     };
     res.appendChild(save);
   }
 
-  ready(function(){
-    buildButtons();
-    var n=Object.keys(loadMap()).length;
-    var mb=document.getElementById('toMapBtn');
-    if(mb&&n)mb.textContent='Сопоставление с 1С ('+n+')';
-  });
+  ready(buildButtons);
 })();
