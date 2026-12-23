@@ -40,7 +40,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <div class="truck-box"><b>Грузоподъёмность</b><div class="truck-row"><span>Вместимость</span><span id="capWeight">20 000 кг</span></div><div class="truck-row"><span>Занято</span><span id="wUsed">0 кг</span></div><div class="truck-row"><span>Осталось</span><span id="wLeft">20 000 кг</span></div><div class="bar"><i id="wBar"></i></div></div>
 </div>
 </div>
-<div class="footer"><div class="ver">ver. 1.6</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.7</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -85,8 +85,18 @@ const P=[
 {name:"Стеклохолст PLASTFOIL CANVAS 100",kind:"roll",unit:"м²",th:[{t:"100 м²",area:100,rw:10,rd:0.30,len:1.0}]},
 {name:"Противопожарная ткань Fire Protect PVC 500",kind:"roll",unit:"м²",th:[{t:"25 м²",area:25,rw:12.5,rd:0.30,len:1.0}]},
 {name:"Пароизоляционная плёнка 200 мкм, рукав 1500 мм",kind:"roll",unit:"м²",th:[{t:"300 м²",area:300,rw:57,rd:0.45,len:1.5}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×50 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.07}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×60 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.35}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×70 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.57}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×80 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.83}]},
 {name:"Саморез для анкер-втулки PROPLUG 4,8×100 св.",kind:"pcs",unit:"шт",th:[{t:"200 шт/уп",pack:200,dims:[0.39,0.29,0.23],gw:1.8}]},
-{name:"Саморез PROPLUG 5,5×35 (1000 шт/уп)",kind:"pcs",unit:"шт",th:[{t:"1000 шт/уп",pack:1000,dims:[0.40,0.30,0.25],gw:6.2}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×120 св.",kind:"pcs",unit:"шт",th:[{t:"200 шт/уп",pack:200,dims:[0.39,0.29,0.23],gw:2.15}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×140 св.",kind:"pcs",unit:"шт",th:[{t:"200 шт/уп",pack:200,dims:[0.39,0.29,0.23],gw:2.5}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×160 св.",kind:"pcs",unit:"шт",th:[{t:"100 шт/уп",pack:100,dims:[0.39,0.29,0.23],gw:2.9}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×180 св.",kind:"pcs",unit:"шт",th:[{t:"100 шт/уп",pack:100,dims:[0.39,0.29,0.23],gw:3.24}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×200 св.",kind:"pcs",unit:"шт",th:[{t:"100 шт/уп",pack:100,dims:[0.39,0.29,0.23],gw:3.24}]},
+{name:"Саморез для анкер-втулки PROPLUG 4,8×240 св.",kind:"pcs",unit:"шт",th:[{t:"100 шт/уп",pack:100,dims:[0.39,0.29,0.23],gw:3.24}]},
+{name:"Саморез PROPLUG 5,5×35 (1000 шт/уп)",kind:"pcs",unit:"шт",th:[{t:"1000 шт/уп",pack:1000,dims:[0.39,0.28,0.21],gw:4.95}]},
 {name:"Дюбель кровельный винтовой РОКС 110В",kind:"pcs",unit:"шт",th:[{t:"500 шт/уп",pack:500,dims:[0.40,0.30,0.25],gw:9.4}]}
 ];
 function dimsOf(prod,item){if(item.dims)return{L:item.dims[0],W:item.dims[1],H:item.dims[2]};if(item.rd)return{L:item.len,W:item.rd,H:item.rd};const L=(prod.w||1185)/1000,W=(prod.h||585)/1000;let t=typeof item.t==='number'?item.t:(parseFloat(String(item.t).split(/[–-]/).pop())||0);const H=item.p*t/1000;return{L:L,W:W,H:H}}
