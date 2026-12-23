@@ -150,12 +150,12 @@ if(document.getElementById('unsureInfo'))return;
 var scroll=document.querySelector('.card .scroll');if(!scroll)return;
 var mk=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 var s4=document.createElement('style');
-s4.textContent='tr.unsure-row>td{background:#fdecec!important}td.unsure-cell{background:#ef9a9a!important;color:#4a0000!important;font-weight:800!important}.unsure-info{background:#fff;border:1px solid #f0c0c0;border-left:4px solid #d9534f;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:#333}.unsure-info b{display:block;margin-bottom:4px;font-size:13px;color:#111}.unsure-info p{margin:5px 0}.unsure-work{font-weight:700;color:#8a1f1f}.sw{display:inline-block;width:16px;height:11px;border:1px solid #d9a0a0;border-radius:3px;vertical-align:middle;margin-right:6px}.sw1{background:#fdecec}.sw2{background:#ef9a9a}';
+s4.textContent='tr.unsure-row>td{color:#c0392b!important}td.unsure-cell{background:#fdecec!important;color:#a01d1d!important;font-weight:800!important}.unsure-info{background:#fff;border:1px solid #f0c0c0;border-left:4px solid #d9534f;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:#333}.unsure-info b{display:block;margin-bottom:4px;font-size:13px;color:#111}.unsure-info p{margin:5px 0}.unsure-work{font-weight:700;color:#8a1f1f}.sw{display:inline-block;width:16px;height:11px;border:1px solid #d9a0a0;border-radius:3px;vertical-align:middle;margin-right:6px}.sw2{background:#fdecec}';
 document.head.appendChild(s4);
 var info=mk('div','unsure-info');info.id='unsureInfo';
 info.appendChild(mk('b',null,'Как читать цвета в таблице'));
-var p1=mk('p');p1.appendChild(mk('span','sw sw1'));p1.appendChild(document.createTextNode('Светло-красная строка — в этой позиции часть данных не подтверждена: она рассчитана математически или взята приблизительно (например, вес считается по плотности материала, а габариты рулона или коробки оценены).'));
-var p2=mk('p');p2.appendChild(mk('span','sw sw2'));p2.appendChild(document.createTextNode('Тёмно-красная ячейка — конкретный показатель (габариты, объём или вес), в точности которого мы не уверены. Цифра остаётся читаемой, её можно использовать как ориентир.'));
+var p1=mk('p',null,'Красный текст в строке — в этой позиции часть данных рассчитана математически или взята приблизительно, поэтому значения стоит проверить.');
+var p2=mk('p');p2.appendChild(mk('span','sw sw2'));p2.appendChild(document.createTextNode('Светло-красная заливка ячейки — конкретный показатель (габариты, объём или вес), в точности которого мы не уверены. Цифра остаётся читаемой, её можно использовать как ориентир.'));
 var p3=mk('p',null,'Обозначение «н/д» — данных по весу пока нет. Такая позиция не входит в сумму веса, поэтому итоговый вес и загрузка транспорта по массе могут быть занижены.');
 var p4=mk('p','unsure-work','Ведутся работы по выяснению актуальной информации по этим позициям. Пока значения в красных ячейках считайте ориентировочными и проверяйте перед оформлением ЭТрН.');
 info.appendChild(p1);info.appendChild(p2);info.appendChild(p3);info.appendChild(p4);
@@ -174,9 +174,8 @@ var item=(p&&sel)?p.th[+sel.value]:null;if(!item)return;
 var vq=document.getElementById('v'+i);
 if(!vq||!(parseFloat(vq.value)>0))return;
 var f=[];
-if(!p.kind){if(item.w===undefined)f.push('on','og');if(!item.v)f.push('ov')}
-else if(p.kind==='roll'){f.push('ow','oh','ov')}
-else{if(!item.gw)f.push('od','ow','oh','ov','on','og');else if(/пена|клей|герметик|очиститель|баллон/i.test(p.name))f.push('on','og')}
+if(p.kind==='roll'){f.push('ow','oh','ov')}
+else if(p.kind==='pcs'){if(!item.gw)f.push('od','ow','oh','ov','on','og');else if(/пена|клей|герметик|очиститель|баллон/i.test(p.name))f.push('on','og')}
 if(!f.length)return;
 tr.classList.add('unsure-row');
 f.forEach(function(k){var c=document.getElementById(k+i);if(c)c.classList.add('unsure-cell')});
@@ -213,7 +212,7 @@ var nl=document.getElementById('newsList');
 function addNews(mk,t){if(!nl||nl.textContent.indexOf(mk)!==-1)return;var nd=document.createElement('div');nd.className='news-item';var dt=document.createElement('span');dt.className='news-date';dt.textContent='24.12.2026';var tx=document.createElement('span');tx.className='news-text';tx.textContent=t;nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild)}
 addNews('Обновление: в расчёте для 1С','Обновление: в расчёте для 1С убрано предупреждение о бета-тестировании PDF — инструмент в целом работает, возможны мелкие недочёты, поэтому распознанные строки стоит проверять перед заказом. Распознавание PDF: убрано ложное добавление «ПЕНОПЛЭКС Гео С». Логистика: таблица теперь отрисовывается по-разному в зависимости от устройства и ориентации экрана — на компьютере и при горизонтальном экране она занимает всю ширину, на телефоне в вертикальном положении становится шире экрана и прокручивается вбок, а названия столбцов читаются в одну строку. Также исправлено определение дюбелей PROPLUG 8×40 и алюминиевых реек');
 addNews('Загрузка счёта или заказа покупателя в логистике','Загрузка счёта или заказа покупателя в логистике (альфа-тестирование): добавлена загрузка PDF со счётом или заказом покупателя. Инструмент работает некорректно, поэтому результат нужно обязательно проверять. Программа находит таблицу, переносит номенклатуру, количество и единицы измерения в таблицу логистики, а толщина определяется по названию из 1С');
-addNews('Подсветка сомнительных данных в логистике','Подсветка сомнительных данных в логистике: строки, в которых часть данных рассчитана или оценена приблизительно, подсвечиваются светло-красным, а конкретные показатели (габариты, объём, вес), в точности которых нет уверенности, — тёмно-красным. Цифры остаются читаемыми. Над таблицей добавлено пояснение; ведутся работы по выяснению актуальной информации по этим позициям. Если данных по весу нет, показывается «н/д»');
+addNews('Подсветка сомнительных данных в логистике','Подсветка сомнительных данных в логистике: строки, в которых часть данных рассчитана или оценена приблизительно, теперь отмечаются красным текстом, а конкретные показатели (габариты, объём, вес), в точности которых нет уверенности, — светло-красной заливкой. Цифры остаются читаемыми. Над таблицей добавлено пояснение; ведутся работы по выяснению актуальной информации по этим позициям. Если данных по весу нет, показывается «н/д»');
 try{initHomeBtn()}catch(e){}
 addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистика» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
 if(typeof matchProductOcr!=='function')return;

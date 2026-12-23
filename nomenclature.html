@@ -13,7 +13,7 @@
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.btn{border:0;border-radius:11px;padding:11px 18px;font-weight:750;font-size:14px;cursor:pointer;font-family:inherit;background:#eee;color:#111}.btn-main{background:#111;color:#fff}.btn-alt{background:#D05F1E;color:#fff}.btn:disabled{opacity:.5;cursor:default}.chk{font-size:12px;color:#555;display:flex;align-items:center;gap:6px;cursor:pointer}.chk input{width:auto}
 .status{font-size:12px;color:#8f3f0e;min-height:16px;margin-bottom:4px;line-height:1.5}.sum{font-size:12px;color:#333;margin-bottom:10px;font-weight:600}.note{background:#eefaf1;border:1px solid #a8dcb8;color:#186b33;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px;display:none}
 .scroll{overflow-x:auto;border:1px solid #e5e5e5;border-radius:13px;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;min-width:1180px}th{background:#f5f5f5;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.02em;padding:9px 6px;text-align:center;white-space:nowrap;border-bottom:2px solid #D05F1E}td{padding:6px;border-bottom:1px solid #ededed;vertical-align:middle;text-align:center;font-size:12px}td.nm{text-align:left;min-width:300px}td.cm{text-align:left;min-width:300px;line-height:1.45}tr:last-child td{border-bottom:0}
-tr.unsure-row>td{background:#fdecec}tr.closed>td{background:#f1f8f1}td.unsure-cell{background:#ef9a9a!important;color:#4a0000;font-weight:800}td.edited{background:#d8f0d8!important;color:#145214;font-weight:700}.newb{display:inline-block;background:#D05F1E;color:#fff;border-radius:6px;font-size:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+tr.unsure-row>td{color:#c0392b}tr.closed>td{background:#f1f8f1}td.unsure-cell{background:#fdecec!important;color:#a01d1d;font-weight:800}td.edited{background:#d8f0d8!important;color:#145214;font-weight:700}.newb{display:inline-block;background:#D05F1E;color:#fff;border-radius:6px;font-size:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;padding:6px 5px;font-size:12px;font-family:inherit;text-align:center;background:#fff;color:#151515}td textarea{text-align:left;min-height:54px;resize:vertical}
 .ovl{position:fixed;inset:0;background:#000000a6;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}.mbox{background:#fff;border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:0 20px 50px #0004}.mbox b{display:block;font-size:16px;margin-bottom:10px}.mbox input{width:100%;border:1.5px solid #ddd;border-radius:10px;padding:11px;font-size:16px;margin-bottom:8px}.merr{color:#c0392b;font-size:12px;min-height:16px;margin-bottom:8px}.mbtn{display:flex;gap:8px}.mbtn .btn{flex:1}
 .footer{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;color:#222;font-size:9px;font-weight:300;line-height:1.5;margin-top:14px}.footer .by{text-align:right}
@@ -26,7 +26,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <a class='back' href='index.html'>← Назад</a>
 <div class='card'>
 <div class='top-title'>Номенклатура, требующая подтверждения для блока «Логистика»</div>
-<div class='hint'>Здесь собрана номенклатура из 1С, по которой для блока «Логистика» и других блоков не хватает данных или их нужно подтвердить. Светло-красная строка — позиция требует внимания. Тёмно-красная ячейка — показатель, которого нет или в котором мы не уверены. В столбце «Комментарии» написано, что именно нужно внести, чтобы программа заполняла данные корректно. Ведутся работы по выяснению актуальной информации по этим позициям.</div>
+<div class='hint'>Здесь собрана номенклатура из 1С, по которой для блока «Логистика» и других блоков не хватает данных или их нужно подтвердить. Красный текст в строке — позиция требует внимания. Светло-красная заливка ячейки — показатель, которого нет или в котором мы не уверены. В столбце «Комментарии» написано, что именно нужно внести, чтобы программа заполняла данные корректно. Ведутся работы по выяснению актуальной информации по этим позициям.</div>
 <div class='bar'><button class='btn btn-main' id='btnRefresh'>Обновить</button><button class='btn btn-alt' id='btnEdit'>Редактировать</button><label class='chk'><input type='checkbox' id='chkClosed'>Показывать закрытые вручную</label></div>
 <div class='status' id='status'></div>
 <div class='sum' id='sum'></div>
@@ -89,8 +89,6 @@ r.v.L=d.L;r.v.W=d.W;r.v.H=d.H;r.v.vol=vol;
 r.v.net=isFinite(w.n)?w.n:null;r.v.gross=isFinite(w.g)?w.g:null;
 var parts=[],miss=[];
 if(!p.kind){
-if(it.w===undefined&&r.v.net!=null){r.fl.net=1;r.fl.gross=1;parts.push('вес нетто и брутто (сейчас считается по плотности материала)')}
-if(!it.v){r.fl.vol=1;parts.push('объём упаковки (сейчас считается по габаритам)')}
 }else if(p.kind==='roll'){r.fl.W=1;r.fl.H=1;r.fl.vol=1;parts.push('диаметр рулона (Ш, В) и объём — сейчас это оценка')}
 else{
 if(!it.gw){['L','W','H','vol'].forEach(function(f){r.fl[f]=1});if(r.v.net!=null){r.fl.net=1;r.fl.gross=1}parts.push('габариты упаковки'+(r.v.net!=null?' и вес':'')+' (сейчас это оценка)')}
