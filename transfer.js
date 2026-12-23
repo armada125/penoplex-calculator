@@ -16,21 +16,22 @@
 
   /* точные названия мембран из справочника 1С: с форматом рулона */
   var CATALOG_1C=[
+    'PLASTFOIL Art 1.5 (2.0\u044510 м=20 м2/рул)',
+    'PLASTFOIL Art 1.8 (2.0\u044510 м=20 м2/рул)',
     'PLASTFOIL Classic 1.2 (2,1\u044525=52,5 м2/рул.)',
     'PLASTFOIL Classic 1.5 (2.1\u044520 м=42.0 м2/рул)',
     'PLASTFOIL Classic 1.8 (2.1\u044515 м=31,5 м2/рул)',
     'PLASTFOIL Classic 2.0 (2.1\u044515 м=31.5 м2/рул)',
     'PLASTFOIL COVER P 1.5 (2.0\u044520=40 м2/рул.)',
-    'PLASTFOIL Art 1.5 (2.0\u044510=20 м2/рул.)',
-    'PLASTFOIL Art 1.8 (2.0\u044510=20 м2/рул.)',
-    'PLASTFOIL Eco 1.2 (2.1\u044525=52,5 м2/рул.)',
-    'PLASTFOIL Eco 1.5 (2.1\u044520=42 м2/рул.)',
-    'PLASTFOIL Eco 2.0 (2.1\u044515=31,5 м2/рул.)',
-    'PLASTFOIL Geo 1.5 (2.0\u044520=40 м2/рул.)',
-    'PLASTFOIL Geo 2.0 (2.0\u044520=40 м2/рул.)',
-    'PLASTFOIL POLAR 1.2 (2.1\u044525=52,5 м2/рул.)',
-    'PLASTFOIL POLAR 1.5 (2.1\u044520=42 м2/рул.)',
-    'PLASTFOIL POLAR 2.0 (2.1\u044515=31,5 м2/рул.)'
+    'PLASTFOIL Eco 1.2 (2.1\u044525 м=52.5 м2/рул)',
+    'PLASTFOIL Eco 1.5 (2.1\u044520 м=42 м2/рул)',
+    'PLASTFOIL Eco 2.0 (2.1\u044515 м=31.5 м2/рул)',
+    'PLASTFOIL Geo 1.5 (2.0\u044520 м=40 м2/рул)',
+    'PLASTFOIL Geo 2.0 (2.0\u044520 м=40 м2/рул)',
+    'PLASTFOIL Polar 1.2 (2.1\u044525 м=52.5 м2/рул)',
+    'PLASTFOIL Polar 1.2, RAL 5015 (2.1\u044525 м=52.5 м2/рул)',
+    'PLASTFOIL Polar 1.5 (2.1\u044520 м=42 м2/рул)',
+    'PLASTFOIL Polar 2.0 (2.1\u044515 м=31.5 м2/рул)'
   ];
 
   function ready(fn){
@@ -283,7 +284,7 @@
     return null;
   }
 
-  /* мембраны: точное имя из списка 1С, иначе — короткое имя + формат рулона */
+  /* мембраны: точное имя из списка 1С */
   function membraneName(ourName,thick){
     var base=plainName(ourName);
     for(var i=0;i<CATALOG_1C.length;i++){
