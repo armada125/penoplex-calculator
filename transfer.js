@@ -72,6 +72,13 @@
     }
   }
 
+  /* версия страницы расчёта — чтобы было видно, что код обновился */
+  function bumpVersion(){
+    if(location.pathname.indexOf('convert')===-1)return;
+    var v=document.querySelector('.footer .ver');
+    if(v)v.textContent='ver. 2.4';
+  }
+
   function recalc(){
     var names=['calc','calculate','updateTotals','recalc','refreshTotals','update'];
     for(var i=0;i<names.length;i++){
@@ -499,5 +506,6 @@
   ready(function(){
     buildButtons();
     watchRows();
+    bumpVersion();
   });
 })();
