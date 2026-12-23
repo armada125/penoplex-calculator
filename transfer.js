@@ -1,1 +1,323 @@
-PLACEHOLDER2
+/* Перенос в «Логистику для ЭТрН», выгрузка файла для 1С, кнопки удаления строк */
+(function(){
+  var SHOW_MAP_BUTTON=false; /* кнопка сопоставления скрыта, код сохранён */
+  var MAP_KEY='penoplexMap1c';
+  var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
+
+  function ready(fn){
+    if(document.readyState!=='loading')fn();
+    else document.addEventListener('DOMContentLoaded',fn);
+  }
+
+  function loadMap(){
+    try{return JSON.parse(localStorage.getItem(MAP_KEY)||'{}')||{}}catch(e){return {}}
+  }
+  function saveMap(m){
+    try{localStorage.setItem(MAP_KEY,JSON.stringify(m))}catch(e){}
+  }
+
+  function makeButton(text,handler,id,style){
+    var btn=document.createElement('button');
+    btn.id=id;
+    btn.type='button';
+    btn.textContent=text;
+    btn.style.cssText=style||BTN_STYLE;
+    btn.onclick=handler;
+    return btn;
+  }
+
+  function buildButtons(){
+    if(document.getElementById('toLogisticsBtn'))return;
+    var card=document.querySelector('.card');
+    if(!card)return;
+    var bar=document.createElement('div');
+    bar.style.cssText='display:flex;gap:10px;margin-top:10px;align-items:stretch';
+    bar.appendChild(makeButton('Перенос данных в раздел Логистика для ЭТрН',transfer,'toLogisticsBtn'));
+    bar.appendChild(makeButton('Выгрузка файла для 1С',exportCsv,'toCsvBtn'));
+    card.appendChild(bar);
+
+    if(SHOW_MAP_BUTTON){
+      var mapBtn=makeButton('Сопоставить названия с 1С',openMapper,'toMapBtn','width:100%;margin-top:10px;border:1.5px solid #D05F1E;border-radius:13px;padding:12px;font-size:14px;font-weight:750;font-family:inherit;background:#fff7ef;color:#8f3f0e;cursor:pointer');
+      card.appendChild(mapBtn);
+    }
+  }
+
+  /* ---------- удаление строк в расчёте ---------- */
+  function recalc(){
+    var names=['calc','calculate','updateTotals','recalc','refreshTotals','update'];
+    for(var i=0;i<names.length;i++){
+      if(typeof window[names[i]]==='function'){
+        try{window[names[i]]();}catch(e){}
+        return;
+      }
+    }
+    var inp=document.querySelector('#rows .num');
+    if(inp)inp.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+
+  function removeRow(btn){
+    var tr=btn.closest('tr');
+    if(tr)tr.remove();
+    if(!document.querySelector('#rows tr')){
+      if(typeof window.addRow==='function')window.addRow();
+    }
+    recalc();
+  }
+
+  function addDeleteButtons(){
+    var table=document.querySelector('.card table');
+    var body=document.getElementById('rows');
+    if(!table||!body)return;
+    var head=table.querySelector('thead tr');
+    if(head&&!head.querySelector('.delhead')){
+      var th=document.createElement('th');
+      th.className='delhead';
+      th.style.cssText='width:36px';
+      head.appendChild(th);
+    }
+    var rows=body.querySelectorAll('tr');
+    for(var i=0;i<rows.length;i++){
+      var tr=rows[i];
+      if(tr.querySelector('.delbtn'))continue;
+      var td=document.createElement('td');
+      td.style.cssText='text-align:center;padding:4px';
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='delbtn';
+      b.title='Удалить строку';
+      b.textContent='✕';
+      b.style.cssText='border:0;background:#fff1e6;color:#c0392b;border-radius:9px;width:28px;height:28px;font-size:14px;font-weight:700;cursor:pointer;line-height:1';
+      b.onclick=function(){removeRow(this)};
+      td.appendChild(b);
+      tr.appendChild(td);
+    }
+  }
+
+  function watchRows(){
+    var body=document.getElementById('rows');
+    if(!body)return;
+    addDeleteButtons();
+    if(window.MutationObserver){
+      new MutationObserver(function(){addDeleteButtons()}).observe(body,{childList:true});
+    }
+  }
+
+  function rowData(){
+    var out=[];
+    var rows=document.querySelectorAll('#rows tr');
+    for(var k=0;k<rows.length;k++){
+      var tr=rows[k];
+      var nameInput=tr.querySelector('.prodtxt')||tr.querySelector('.prod');
+      if(!nameInput)continue;
+      var name=(nameInput.value||'').trim();
+      if(!name)continue;
+      var thickSel=tr.querySelector('.thick');
+      var thick=null;
+      if(thickSel&&thickSel.selectedIndex>=0){
+        var txt=thickSel.options[thickSel.selectedIndex].text||'';
+        var m=txt.match(/\d+([.,]\d+)?/);
+        if(m)thick=parseFloat(m[0].replace(',','.'));
+      }
+      var qtyInput=tr.querySelector('.num');
+      var qty=qtyInput?parseFloat(String(qtyInput.value).replace(',','.')):NaN;
+      if(!isFinite(qty)||qty<=0)continue;
+      var unitSel=tr.querySelector('select[id^="u"]');
+      var unit=unitSel?unitSel.value:'m3';
+      out.push({name:name,thick:thick,qty:qty,unit:unit});
+    }
+    return out;
+  }
+
+  function transfer(){
+    var data=rowData();
+    var btn=document.getElementById('toLogisticsBtn');
+    if(!data.length){
+      if(btn)btn.textContent='Нет заполненных строк';
+      setTimeout(function(){if(btn)btn.textContent='Перенос данных в раздел Логистика для ЭТрН'},2200);
+      return;
+    }
+    try{localStorage.setItem('penoplexTransfer',JSON.stringify(data))}
+    catch(e){alert('Не удалось сохранить данные для переноса.');return}
+    window.location.href='logistics.html';
+  }
+
+  function unitLabel(u){
+    if(u==='m2')return 'м²';
+    if(u==='pack')return 'уп.';
+    return 'м³';
+  }
+
+  function cell(v){
+    var s=String(v==null?'':v);
+    if(/[";\n\r]/.test(s))s='"'+s.replace(/"/g,'""')+'"';
+    return s;
+  }
+
+  function exportCsv(){
+    var btn=document.getElementById('toCsvBtn');
+    var data=rowData();
+    if(!data.length){
+      if(btn)btn.textContent='Нет строк для выгрузки';
+      setTimeout(function(){if(btn)btn.textContent='Выгрузка файла для 1С'},2200);
+      return;
+    }
+    var map=loadMap();
+    var lines=['Номенклатура;Количество;Ед.;Толщина'];
+    var missing=0;
+    data.forEach(function(d){
+      var nm=map[d.name]||d.name;
+      if(!map[d.name])missing++;
+      lines.push([cell(nm),cell(String(d.qty).replace('.',',')),cell(unitLabel(d.unit)),cell(d.thick==null?'':d.thick)].join(';'));
+    });
+    var csv='\ufeff'+lines.join('\r\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    var now=new Date();
+    var stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    a.href=url;
+    a.download='raschet-1c-'+stamp+'.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url)},1500);
+    if(btn){
+      btn.textContent=missing?'Сохранено, без пары: '+missing:'Сохранено: '+data.length+' строк';
+      setTimeout(function(){btn.textContent='Выгрузка файла для 1С'},2800);
+    }
+  }
+
+  /* ---------- сопоставление (скрыто, код сохранён) ---------- */
+  function norm(s){
+    return String(s).toLowerCase()
+      .replace(/ё/g,'е')
+      .replace(/[х×]/g,'x')
+      .replace(/[,\.]/g,'.')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+  function tokens(s){
+    return (norm(s).match(/[a-zа-я]+|\d+(\.\d+)?/g)||[]);
+  }
+  function numsOf(s){
+    return tokens(s).filter(function(t){return /^\d/.test(t)});
+  }
+  function score(our,c1){
+    var a=tokens(our),b=tokens(c1);
+    var sa={},sb={};
+    a.forEach(function(t){sa[t]=(sa[t]||0)+1});
+    b.forEach(function(t){sb[t]=(sb[t]||0)+1});
+    var hit=0,weight=0;
+    Object.keys(sa).forEach(function(t){
+      var w=/^\d/.test(t)?2:1;
+      weight+=w*sa[t];
+      if(sb[t])hit+=w*Math.min(sa[t],sb[t]);
+    });
+    var numA=numsOf(our),numB=numsOf(c1);
+    if(numA.length&&numB.length){
+      var common=numA.filter(function(t){return numB.indexOf(t)>=0});
+      if(!common.length)hit=hit*0.35;
+    }
+    return weight?hit/weight:0;
+  }
+  function bestMatch(our,list){
+    var best=null,bs=0;
+    for(var i=0;i<list.length;i++){
+      var s=score(our,list[i]);
+      if(s>bs){bs=s;best=list[i]}
+    }
+    return {name:best,score:bs};
+  }
+
+  function openMapper(){
+    if(document.getElementById('mapOverlay'))return;
+    var ov=document.createElement('div');
+    ov.id='mapOverlay';
+    ov.style.cssText='position:fixed;inset:0;background:#000000a6;z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+
+    var box=document.createElement('div');
+    box.style.cssText='background:#fff;border-radius:16px;padding:16px;max-width:760px;width:100%;font-family:inherit;box-shadow:0 20px 50px #0004';
+    box.innerHTML='<div style="font-weight:800;font-size:17px;margin-bottom:6px">Сопоставление названий с 1С</div>'+
+      '<div style="font-size:13px;color:#777;line-height:1.5;margin-bottom:10px">Скопируйте столбец с названиями номенклатуры из 1С и вставьте ниже — по одному в строке. Программа сама подберёт пары.</div>'+
+      '<textarea id="mapInput" style="width:100%;min-height:130px;border:1.5px solid #ddd;border-radius:11px;padding:10px;font-size:13px;font-family:inherit;resize:vertical"></textarea>'+
+      '<div style="display:flex;gap:8px;margin:10px 0">'+
+      '<button id="mapRun" style="flex:1;border:0;border-radius:11px;padding:12px;font-weight:750;font-size:14px;background:#D05F1E;color:#fff;cursor:pointer">Подобрать пары</button>'+
+      '<button id="mapClose" style="border:1.5px solid #ddd;border-radius:11px;padding:12px 16px;font-weight:700;font-size:14px;background:#fff;color:#555;cursor:pointer">Закрыть</button>'+
+      '</div>'+
+      '<div id="mapResult" style="font-size:13px;color:#666"></div>';
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+
+    document.getElementById('mapClose').onclick=function(){document.body.removeChild(ov)};
+    document.getElementById('mapRun').onclick=function(){runMatch()};
+  }
+
+  var pendingMap={};
+
+  function runMatch(){
+    var raw=(document.getElementById('mapInput').value||'').split(/\r?\n/);
+    var list=raw.map(function(s){return s.trim()}).filter(function(s){return s.length>2});
+    var res=document.getElementById('mapResult');
+    if(!list.length){res.textContent='Сначала вставьте список названий из 1С.';return}
+    if(typeof PRODUCTS==='undefined'){res.textContent='Список номенклатуры не загрузился.';return}
+
+    var existing=loadMap();
+    pendingMap={};
+    var pairs=[];
+    PRODUCTS.forEach(function(p){
+      if(existing[p.name]){pendingMap[p.name]=existing[p.name];pairs.push({our:p.name,c1:existing[p.name],sc:1,saved:true});return}
+      var b=bestMatch(p.name,list);
+      if(b.name&&b.score>=0.55){pendingMap[p.name]=b.name;pairs.push({our:p.name,c1:b.name,sc:b.score,saved:false})}
+    });
+    pairs.sort(function(a,b){return b.sc-a.sc});
+
+    res.innerHTML='';
+    var head=document.createElement('div');
+    head.style.cssText='font-weight:700;color:#111;margin:10px 0 8px';
+    head.textContent='Найдено пар: '+pairs.length+' из '+PRODUCTS.length+' позиций';
+    res.appendChild(head);
+
+    var wrap=document.createElement('div');
+    wrap.style.cssText='max-height:44vh;overflow:auto;border:1px solid #eee;border-radius:11px;padding:6px';
+    pairs.forEach(function(pr){
+      var row=document.createElement('div');
+      row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 4px;border-bottom:1px solid #f2f2f2;align-items:center';
+      var left=document.createElement('div');
+      left.style.cssText='font-size:12px;color:#333;line-height:1.4';
+      left.textContent=pr.our;
+      var sel=document.createElement('select');
+      sel.style.cssText='width:100%;border:1px solid #ddd;border-radius:8px;padding:6px;font-size:11px;font-family:inherit';
+      var opt0=document.createElement('option');
+      opt0.value='';opt0.textContent='— не сопоставлено —';
+      sel.appendChild(opt0);
+      [pr.c1].concat(list.filter(function(x){return x!==pr.c1})).forEach(function(nm){
+        var o=document.createElement('option');
+        o.value=nm;o.textContent=nm;
+        sel.appendChild(o);
+      });
+      sel.value=pr.c1;
+      sel.onchange=function(){
+        if(sel.value)pendingMap[pr.our]=sel.value;
+        else delete pendingMap[pr.our];
+      };
+      row.appendChild(left);row.appendChild(sel);
+      wrap.appendChild(row);
+    });
+    res.appendChild(wrap);
+
+    var save=document.createElement('button');
+    save.textContent='Сохранить сопоставление';
+    save.style.cssText='width:100%;margin-top:10px;border:0;border-radius:11px;padding:13px;font-weight:750;font-size:14px;background:#111;color:#fff;cursor:pointer';
+    save.onclick=function(){
+      saveMap(pendingMap);
+      save.textContent='Сохранено пар: '+Object.keys(pendingMap).length;
+      setTimeout(function(){save.textContent='Сохранить сопоставление'},2400);
+    };
+    res.appendChild(save);
+  }
+
+  ready(function(){
+    buildButtons();
+    watchRows();
+  });
+})();
