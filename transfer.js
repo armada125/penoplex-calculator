@@ -1,4 +1,4 @@
-/* Перенос в «Логистику для ЭТрН», выгрузка файла для 1С, кнопки удаления строк */
+/* Перенос в «Логистику для ЭТрН», выгрузка файла для 1С, кнопки удаления, нумерация строк */
 (function(){
   /* исправление написания: PLASTIFOIL -> PLASTFOIL */
   if(typeof PRODUCTS!=='undefined'&&PRODUCTS.length){
@@ -9,9 +9,10 @@
     }
   }
 
-  var SHOW_MAP_BUTTON=false; /* кнопка сопоставления скрыта, код сохранён */
+  var SHOW_MAP_BUTTON=false;
   var MAP_KEY='penoplexMap1c';
   var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
+  var NUM_STYLE='text-align:center;padding:4px 2px;color:#999;font-size:12px;font-weight:700';
 
   function ready(fn){
     if(document.readyState!=='loading')fn();
@@ -51,7 +52,6 @@
     }
   }
 
-  /* ---------- удаление строк в расчёте (кнопка слева) ---------- */
   function recalc(){
     var names=['calc','calculate','updateTotals','recalc','refreshTotals','update'];
     for(var i=0;i<names.length;i++){
@@ -70,44 +70,69 @@
     if(!document.querySelector('#rows tr')){
       if(typeof window.addRow==='function')window.addRow();
     }
+    renumber();
     recalc();
   }
 
-  function addDeleteButtons(){
+  function renumber(){
+    var rows=document.querySelectorAll('#rows tr');
+    for(var i=0;i<rows.length;i++){
+      var cell=rows[i].querySelector('.rownum');
+      if(cell)cell.textContent=(i+1);
+    }
+  }
+
+  function addRowCells(){
     var table=document.querySelector('.card table');
     var body=document.getElementById('rows');
     if(!table||!body)return;
     var head=table.querySelector('thead tr');
-    if(head&&!head.querySelector('.delhead')){
+    if(head&&!head.querySelector('.numhead')){
       var th=document.createElement('th');
-      th.className='delhead';
-      th.style.cssText='width:34px';
+      th.className='numhead';
+      th.style.cssText='width:26px';
       head.insertBefore(th,head.firstChild);
+    }
+    if(head&&!head.querySelector('.delhead')){
+      var th2=document.createElement('th');
+      th2.className='delhead';
+      th2.style.cssText='width:34px';
+      head.insertBefore(th2,head.children[1]||null);
     }
     var rows=body.querySelectorAll('tr');
     for(var i=0;i<rows.length;i++){
       var tr=rows[i];
-      if(tr.querySelector('.delbtn'))continue;
-      var td=document.createElement('td');
-      td.style.cssText='text-align:center;padding:4px 2px';
-      var b=document.createElement('button');
-      b.type='button';
-      b.className='delbtn';
-      b.title='Удалить строку';
-      b.textContent='✕';
-      b.style.cssText='border:0;background:#fff1e6;color:#c0392b;border-radius:9px;width:28px;height:28px;font-size:14px;font-weight:700;cursor:pointer;line-height:1';
-      b.onclick=function(){removeRow(this)};
-      td.appendChild(b);
-      tr.insertBefore(td,tr.firstChild);
+      if(!tr.querySelector('.rownum')){
+        var num=document.createElement('td');
+        num.className='rownum';
+        num.style.cssText=NUM_STYLE;
+        num.textContent=(i+1);
+        tr.insertBefore(num,tr.firstChild);
+      }
+      if(!tr.querySelector('.delbtn')){
+        var td=document.createElement('td');
+        td.style.cssText='text-align:center;padding:4px 2px';
+        var b=document.createElement('button');
+        b.type='button';
+        b.className='delbtn';
+        b.title='Удалить строку';
+        b.textContent='✕';
+        b.style.cssText='border:0;background:#fff1e6;color:#c0392b;border-radius:9px;width:28px;height:28px;font-size:14px;font-weight:700;cursor:pointer;line-height:1';
+        b.onclick=function(){removeRow(this)};
+        td.appendChild(b);
+        var numCell=tr.querySelector('.rownum');
+        tr.insertBefore(td,numCell?numCell.nextSibling:tr.firstChild);
+      }
     }
+    renumber();
   }
 
   function watchRows(){
     var body=document.getElementById('rows');
     if(!body)return;
-    addDeleteButtons();
+    addRowCells();
     if(window.MutationObserver){
-      new MutationObserver(function(){addDeleteButtons()}).observe(body,{childList:true});
+      new MutationObserver(function(){addRowCells()}).observe(body,{childList:true});
     }
   }
 
@@ -145,7 +170,6 @@
       setTimeout(function(){if(btn)btn.textContent='Перенос данных в раздел Логистика для ЭТрН'},2200);
       return;
     }
-    /* мембраны в логистике записаны с приставкой ПЕНОПЛЭКС */
     data=data.map(function(d){
       var n=d.name;
       if(/^PLASTFOIL /.test(n))n='ПЕНОПЛЭКС '+n;
@@ -249,7 +273,6 @@
     var ov=document.createElement('div');
     ov.id='mapOverlay';
     ov.style.cssText='position:fixed;inset:0;background:#000000a6;z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
-
     var box=document.createElement('div');
     box.style.cssText='background:#fff;border-radius:16px;padding:16px;max-width:760px;width:100%;font-family:inherit;box-shadow:0 20px 50px #0004';
     box.innerHTML='<div style="font-weight:800;font-size:17px;margin-bottom:6px">Сопоставление названий с 1С</div>'+
@@ -262,7 +285,6 @@
       '<div id="mapResult" style="font-size:13px;color:#666"></div>';
     ov.appendChild(box);
     document.body.appendChild(ov);
-
     document.getElementById('mapClose').onclick=function(){document.body.removeChild(ov)};
     document.getElementById('mapRun').onclick=function(){runMatch()};
   }
@@ -275,7 +297,6 @@
     var res=document.getElementById('mapResult');
     if(!list.length){res.textContent='Сначала вставьте список названий из 1С.';return}
     if(typeof PRODUCTS==='undefined'){res.textContent='Список номенклатуры не загрузился.';return}
-
     var existing=loadMap();
     pendingMap={};
     var pairs=[];
@@ -285,13 +306,11 @@
       if(b.name&&b.score>=0.55){pendingMap[p.name]=b.name;pairs.push({our:p.name,c1:b.name,sc:b.score,saved:false})}
     });
     pairs.sort(function(a,b){return b.sc-a.sc});
-
     res.innerHTML='';
     var head=document.createElement('div');
     head.style.cssText='font-weight:700;color:#111;margin:10px 0 8px';
     head.textContent='Найдено пар: '+pairs.length+' из '+PRODUCTS.length+' позиций';
     res.appendChild(head);
-
     var wrap=document.createElement('div');
     wrap.style.cssText='max-height:44vh;overflow:auto;border:1px solid #eee;border-radius:11px;padding:6px';
     pairs.forEach(function(pr){
@@ -319,7 +338,6 @@
       wrap.appendChild(row);
     });
     res.appendChild(wrap);
-
     var save=document.createElement('button');
     save.textContent='Сохранить сопоставление';
     save.style.cssText='width:100%;margin-top:10px;border:0;border-radius:11px;padding:13px;font-weight:750;font-size:14px;background:#111;color:#fff;cursor:pointer';
