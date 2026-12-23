@@ -25,9 +25,9 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 .egg-msg.show{display:flex}
 .egg-text{max-width:92vw;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:clamp(20px,5vw,44px);line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.15)}
 .egg-text span{display:inline}
-.snow{position:absolute;top:-8vh;color:#9cc8e8;pointer-events:none;user-select:none;will-change:transform;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite}
-@keyframes snowfall{0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0}10%{opacity:.95}85%{opacity:.85}100%{transform:translate3d(var(--drift,20px),110vh,0) rotate(360deg);opacity:0}}
 #snowLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snowflake{position:absolute;top:0;left:0;color:#a9d3ee;pointer-events:none;user-select:none;opacity:.95;animation-name:snowland;animation-timing-function:ease-in;animation-fill-mode:forwards;text-shadow:0 0 4px rgba(255,255,255,.9)}
+@keyframes snowland{from{transform:translate(var(--x),-40px) rotate(0deg)}to{transform:translate(var(--xend),var(--yend)) rotate(var(--spin))}}
 </style>
 </head>
 <body>
@@ -41,31 +41,32 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="menu-btn" href="instruction.html">Инструкция</a>
 <div class="news"><h3>Что нового:</h3><div class="news-list" id="newsList"></div></div>
 </div>
-<div class="footer"><div class="ver">ver. 3.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 3.2</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="eggMsg" class="egg-msg"><div id="snowLayer"></div><div id="eggText" class="egg-text"></div></div>
 <audio id="eggAudio" src="more-vody.mp3" preload="auto"></audio>
 <script>
 (function(){var C=[
-['23.12.2026','Нумерация строк (ver. 3.1): в расчёте для 1С и в логистике слева от каждой строки появился её номер, а рядом — кнопка ✕. По последнему номеру видно, сколько позиций должно быть после переноса и загрузки в 1С, поэтому потерянную номенклатуру легко найти'],
-['23.12.2026','Удаление строк (ver. 3.0): в логистике и в расчёте для 1С слева от каждой строки появилась кнопка ✕. Нажатие удаляет строку целиком — номенклатуру, толщину, количество и все расчёты. Итоги пересчитываются сразу, а если строк не осталось, появляется одна пустая'],
-['23.12.2026','Выгрузка расчёта в 1С (ver. 2.9): под таблицей расчёта появилась кнопка «Выгрузка файла для 1С». Она сохраняет файл с колонками «Номенклатура», «Количество», «Ед.», «Толщина» — его можно открыть в Excel, сохранить как xlsx и загрузить в «Заказ покупателя» через «Заполнить» → «Заполнить из документа». Так позиции из нашего расчёта попадают в заказы 1С без ручного набора, а названия берутся из справочника вашей базы'],
-['23.12.2026','Две кнопки под расчётом (ver. 2.8–2.9): «Перенос данных в раздел Логистика для ЭТрН» и «Выгрузка файла для 1С» стоят в один ряд, одинакового цвета и шрифта. На узком экране текст переносится внутри кнопок, вёрстка не ломается'],
-['23.12.2026','Перенос расчёта из 1С в логистику (ver. 2.3–2.4): под таблицей на странице расчёта появилась кнопка «Перенос данных в раздел Логистика для ЭТрН». Номенклатура с количеством автоматически заполняет строки логистики с первой строки: подставляются название, толщина, количество, места, объём и вес. Площадь переводится в объём по толщине, упаковки — в объём или штуки. Позиции, которых нет в справочнике логистики, вставляются текстом с пометкой в верхней плашке'],
-['23.12.2026','Конвертация квадраты/кубы (ver. 2.4): в единицах появился вариант «упак.» — введите число упаковок и получите площадь, объём и количество плит в них. Голосовой ввод понимает «три упаковки», «пачку» и подобные фразы'],
-['23.12.2026','Логистика для ЭТрН (ver. 2.2): таблица всегда по ширине экрана — на компьютере больше не нужно прокручивать вправо. Ширина столбцов задана в процентах, на телефоне прокрутка сохранена'],
-['23.12.2026','Логистика для ЭТрН (ver. 1.9–2.0): справа от количества появился столбец «Упаковок». Поля связаны в обе стороны: вводите м², м³ или штуки — упаковки считаются сами, вводите упаковки — количество заполняется точно. Упаковки принимаются только целым числом'],
-['23.12.2026','Логистика для ЭТрН (ver. 1.6–1.8): добавлены крепёж, рулоны и баллоны. Количество крепежа и баллонов вводится в штуках и проверяется на кратность упаковке: 250, 200 или 100 шт. у саморезов, 500 у дюбелей РОКС, 12 баллонов пены, 20 туб клея-герметика. Добавлены саморезы PROPLUG, мембраны PLASTGUARD, геотекстиль, стеклохолст, ткань, плёнка, пена и клей'],
+['23.12.2026','Снег в пасхалке (ver. 3.2): снежинки падают на кнопки меню и на буквы поздравления и остаются лежать на них — по краю кнопок и по верху букв собираются маленькие сугробы'],
+['23.12.2026','Нумерация строк (ver. 3.1): в расчёте для 1С и в логистике слева от каждой строки появился её номер, а рядом — кнопка ✕. По последнему номеру видно, сколько позиций должно быть после переноса и загрузки в 1С'],
+['23.12.2026','Удаление строк (ver. 3.0): в логистике и в расчёте для 1С слева от каждой строки появилась кнопка ✕, удаляет строку целиком. Итоги пересчитываются сразу'],
+['23.12.2026','Выгрузка расчёта в 1С (ver. 2.9): под таблицей расчёта появилась кнопка «Выгрузка файла для 1С». Файл открывается в Excel, сохраняется как xlsx и загружается в «Заказ покупателя» через «Заполнить» → «Заполнить из документа»'],
+['23.12.2026','Две кнопки под расчётом (ver. 2.8–2.9): «Перенос данных в раздел Логистика для ЭТрН» и «Выгрузка файла для 1С» стоят в один ряд, одинакового цвета и шрифта'],
+['23.12.2026','Перенос расчёта из 1С в логистику (ver. 2.3–2.4): под таблицей на странице расчёта появилась кнопка «Перенос данных в раздел Логистика для ЭТрН»'],
+['23.12.2026','Конвертация квадраты/кубы (ver. 2.4): в единицах появился вариант «упак.» — введите число упаковок и получите площадь, объём и количество плит в них'],
+['23.12.2026','Логистика для ЭТрН (ver. 2.2): таблица всегда по ширине экрана — на компьютере больше не нужно прокручивать вправо'],
+['23.12.2026','Логистика для ЭТрН (ver. 1.9–2.0): справа от количества появился столбец «Упаковок». Поля связаны в обе стороны'],
+['23.12.2026','Логистика для ЭТрН (ver. 1.6–1.8): добавлены крепёж, рулоны и баллоны с проверкой на кратность упаковке'],
 ['23.12.2026','Логистика для ЭТрН (ver. 1.5): добавлены ПВХ-мембраны ПЕНОПЛЭКС PLASTFOIL — ECO, CLASSIC, POLAR, GEO и ART'],
 ['23.12.2026','Логистика для ЭТрН (ver. 1.4): в перечне транспорта остались только объёмы в м³'],
-['23.12.2026','Логистика для ЭТрН (ver. 1.3): добавлены автомобили с крытым кузовом 5 т и 10 т с расчётной вместимостью 27 м³ и 47 м³'],
+['23.12.2026','Логистика для ЭТрН (ver. 1.3): добавлены автомобили с крытым кузовом 5 т и 10 т — 27 м³ и 47 м³'],
 ['23.12.2026','Логистика для ЭТрН (ver. 1.2): выбор транспорта — грузовой автомобиль 20 т (82 м³), контейнеры 20 футов (23 м³) и 40 футов (63 м³)'],
 ['23.12.2026','Логистика для ЭТрН (ver. 1.1): в каждой строке добавлены габариты места и объём позиции'],
 ['23.12.2026','Новая страница «Логистика для ЭТрН» (ver. 1.0): расчёт объёма плит ПЕНОПЛЭКС кратно упаковкам, число мест, вес нетто и брутто и загрузка транспорта'],
 ['23.12.2026','Расчёт для 1С: добавлен выбор номенклатуры двумя флажками — «Номенклатура по прайсу» и «Номенклатура с 1с»'],
-['23.12.2026','Расчёт для 1С: добавлено около 200 позиций номенклатуры — крепёж, воронки, аэраторы, трапы, пены, очистители, геотекстиль, мембраны, ленты и герметики'],
+['23.12.2026','Расчёт для 1С: добавлено около 200 позиций номенклатуры'],
 ['23.12.2026','Расчёт для 1С готов к работе, но возможны ошибки: характеристики номенклатуры ещё на проверке'],
-['23.12.2026','Расчёт для 1С: добавлено 41 позиция — воронки и аэраторы PLASTFOIL, дюбели РОКС, геотекстиль, АЦПЛ RoofBase, стеклохолст, ткань, плёнка, очистители и герметик'],
+['23.12.2026','Расчёт для 1С: добавлено 41 позиция — воронки и аэраторы PLASTFOIL, дюбели РОКС, геотекстиль, АЦПЛ RoofBase'],
 ['22.12.2026','Инструмент теперь работает офлайн — без интернета (кроме голосового ввода)'],
 ['22.12.2026','Добавлена страница «Инструкция» с пошаговыми руководствами'],
 ['22.12.2026','Расчёт для 1С: предупреждение «альфа-тестирование» над загрузкой PDF'],
@@ -78,7 +79,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 ['22.12.2026','Распознавание: толщина берётся из числа в названии'],
 ['22.12.2026','Распознавание: позиции заполняют таблицу с первой пустой строки'],
 ['22.12.2026','Распознавание: исправлены уклоны A1/A2/B1/B2'],
-['22.12.2026','Расчёт для 1С: загрузка PDF (pdf.js + OCR сканов) вместо скриншотов'],
+['22.12.2026','Расчёт для 1С: загрузка PDF (pdf.js и OCR сканов) вместо скриншотов'],
 ['22.12.2026','Расчёт для 1С: добавлено распознавание скриншота'],
 ['22.12.2026','Конвертер: голосовой ввод — тысячи, десятичные и толщина'],
 ['22.12.2026','Конвертер: добавлен голосовой ввод'],
@@ -107,11 +108,42 @@ var L=document.getElementById('newsList');if(L){C.forEach(function(r){var d=docu
 <script>
 (function(){var clicks=0,timer=null;var hdr=document.getElementById('eggHeader');
 var FLAKES=['❄','❅','❆','✻','∗'];
-function makeSnow(host){host.innerHTML='';var w=window.innerWidth;var count=w<600?28:52;for(var i=0;i<count;i++){var s=document.createElement('span');s.className='snow';s.textContent=FLAKES[i%FLAKES.length];var size=8+Math.random()*16;s.style.fontSize=size.toFixed(0)+'px';s.style.left=(Math.random()*100).toFixed(2)+'%';s.style.opacity=(0.5+Math.random()*0.5).toFixed(2);s.style.animationDuration=(4+Math.random()*7).toFixed(1)+'s';s.style.animationDelay=(-Math.random()*10).toFixed(1)+'s';s.style.setProperty('--drift',(Math.random()*160-80).toFixed(0)+'px');host.appendChild(s);}}
+function flakeAt(x,y,size,delay,dur,drift){
+  var s=document.createElement('span');
+  s.className='snowflake';
+  s.textContent=FLAKES[Math.floor(Math.random()*FLAKES.length)];
+  s.style.fontSize=size+'px';
+  s.style.setProperty('--x',x+'px');
+  s.style.setProperty('--xend',(x+drift)+'px');
+  s.style.setProperty('--yend',y+'px');
+  s.style.setProperty('--spin',(Math.random()*720-360).toFixed(0)+'deg');
+  s.style.animationDuration=dur+'s';
+  s.style.animationDelay=delay+'s';
+  document.getElementById('snowLayer').appendChild(s);
+}
+function makeSnow(){
+  var host=document.getElementById('snowLayer');
+  host.innerHTML='';
+  var targets=[];
+  document.querySelectorAll('.menu-btn').forEach(function(el){targets.push({el:el,count:5,size:22})});
+  document.querySelectorAll('.egg-text span').forEach(function(el){targets.push({el:el,count:2,size:14})});
+  targets.forEach(function(t){
+    var r=t.el.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    for(var i=0;i<t.count;i++){
+      var x=r.left+Math.random()*r.width;
+      var y=r.top-2-Math.random()*4;
+      var size=Math.round(t.size*(0.6+Math.random()*0.8));
+      flakeAt(x,y,size,(Math.random()*2.2).toFixed(2),(1.8+Math.random()*2.4).toFixed(2),(Math.random()*40-20).toFixed(0));
+    }
+  });
+}
 function trigger(){var a=document.getElementById('eggAudio');if(a){try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
 var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});
-makeSnow(document.getElementById('snowLayer'));box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show')},11000);}
+box.classList.add('show');makeSnow();
+clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show')},12000);}
 hdr.addEventListener('click',function(){clicks++;clearTimeout(timer);timer=setTimeout(function(){clicks=0;},2500);if(clicks>=6){clicks=0;trigger();}});
+window.addEventListener('resize',function(){if(document.getElementById('eggMsg').classList.contains('show'))makeSnow()});
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
