@@ -192,6 +192,49 @@
     return s;
   }
 
+  /* ---------- подбор полного имени из справочника 1С по названию + толщине ---------- */
+  function plainName(s){
+    return String(s||'').toLowerCase()
+      .replace(/ё/g,'е')
+      .replace(/[х×]/g,'x')
+      .replace(/plastifoil/g,'plastfoil')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+  function numbersIn(s){
+    var out=[];
+    var m=String(s||'').match(/\d+(?:[.,]\d+)?/g)||[];
+    for(var i=0;i<m.length;i++)out.push(parseFloat(m[i].replace(',','.')));
+    return out;
+  }
+  function hasThick(name,thick){
+    if(thick==null)return false;
+    var nums=numbersIn(name);
+    for(var i=0;i<nums.length;i++){
+      if(Math.abs(nums[i]-thick)<0.001)return true;
+    }
+    return false;
+  }
+
+  function resolveName(ourName,thick){
+    if(thick==null)return null;
+    if(typeof PRODUCTS==='undefined'||!PRODUCTS||!PRODUCTS.length)return null;
+    if(hasThick(ourName,thick))return null;
+    var base=plainName(ourName);
+    if(!base)return null;
+    var best=null;
+    for(var i=0;i<PRODUCTS.length;i++){
+      var p=PRODUCTS[i];
+      if(!p||!p.name)continue;
+      var nm=plainName(p.name);
+      if(nm===base)continue;
+      if(nm.indexOf(base)!==0)continue;
+      if(!hasThick(p.name,thick))continue;
+      if(!best||p.name.length<best.length)best=p.name;
+    }
+    return best;
+  }
+
   function exportCsv(){
     var btn=document.getElementById('toCsvBtn');
     var data=rowData();
@@ -202,10 +245,11 @@
     }
     var map=loadMap();
     var lines=['Номенклатура;Количество;Ед.;Толщина'];
-    var missing=0;
+    var missing=0,resolved=0;
     data.forEach(function(d){
-      var nm=map[d.name]||d.name;
-      if(!map[d.name])missing++;
+      var nm=map[d.name]||resolveName(d.name,d.thick)||d.name;
+      if(nm!==d.name)resolved++;
+      else missing++;
       lines.push([cell(nm),cell(String(d.qty).replace('.',',')),cell(unitLabel(d.unit)),cell(d.thick==null?'':d.thick)].join(';'));
     });
     var csv='\ufeff'+lines.join('\r\n');
@@ -221,8 +265,8 @@
     document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url)},1500);
     if(btn){
-      btn.textContent=missing?'Сохранено, без пары: '+missing:'Сохранено: '+data.length+' строк';
-      setTimeout(function(){btn.textContent='Выгрузка файла для 1С'},2800);
+      btn.textContent=missing?'Сохранено: '+resolved+', без толщины: '+missing:'Сохранено: '+data.length+' строк';
+      setTimeout(function(){btn.textContent='Выгрузка файла для 1С'},3200);
     }
   }
 
