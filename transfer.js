@@ -14,16 +14,23 @@
   var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
   var NUM_STYLE='text-align:center;padding:4px 2px;color:#999;font-size:12px;font-weight:700';
 
-  /* точные названия мембран из справочника 1С */
+  /* точные названия мембран из справочника 1С: с форматом рулона */
   var CATALOG_1C=[
-    'PLASTFOIL Art 1.5','PLASTFOIL Art 1.8',
-    'PLASTFOIL Classic 1.2','PLASTFOIL Classic 1.5','PLASTFOIL Classic 1.8','PLASTFOIL Classic 2.0',
-    'PLASTFOIL COVER P 1.5',
-    'PLASTFOIL Eco 1.2','PLASTFOIL Eco 1.5','PLASTFOIL Eco 2.0',
-    'PLASTFOIL FL 1.2 1',
-    'PLASTFOIL Geo 1.5','PLASTFOIL Geo 2.0',
-    'PLASTFOIL Lay 1.5',
-    'PLASTFOIL Polar 1.2','PLASTFOIL Polar 1.2, RAL 5015','PLASTFOIL Polar 1.5','PLASTFOIL Polar 2.0'
+    'PLASTFOIL Classic 1.2 (2,1\u044525=52,5 м2/рул.)',
+    'PLASTFOIL Classic 1.5 (2.1\u044520 м=42.0 м2/рул)',
+    'PLASTFOIL Classic 1.8 (2.1\u044515 м=31,5 м2/рул)',
+    'PLASTFOIL Classic 2.0 (2.1\u044515 м=31.5 м2/рул)',
+    'PLASTFOIL COVER P 1.5 (2.0\u044520=40 м2/рул.)',
+    'PLASTFOIL Art 1.5 (2.0\u044510=20 м2/рул.)',
+    'PLASTFOIL Art 1.8 (2.0\u044510=20 м2/рул.)',
+    'PLASTFOIL Eco 1.2 (2.1\u044525=52,5 м2/рул.)',
+    'PLASTFOIL Eco 1.5 (2.1\u044520=42 м2/рул.)',
+    'PLASTFOIL Eco 2.0 (2.1\u044515=31,5 м2/рул.)',
+    'PLASTFOIL Geo 1.5 (2.0\u044520=40 м2/рул.)',
+    'PLASTFOIL Geo 2.0 (2.0\u044520=40 м2/рул.)',
+    'PLASTFOIL POLAR 1.2 (2.1\u044525=52,5 м2/рул.)',
+    'PLASTFOIL POLAR 1.5 (2.1\u044520=42 м2/рул.)',
+    'PLASTFOIL POLAR 2.0 (2.1\u044515=31,5 м2/рул.)'
   ];
 
   function ready(fn){
@@ -276,13 +283,25 @@
     return null;
   }
 
+  /* мембраны: точное имя из списка 1С, иначе — короткое имя + формат рулона */
+  function membraneName(ourName,thick){
+    var base=plainName(ourName);
+    for(var i=0;i<CATALOG_1C.length;i++){
+      var nm=plainName(CATALOG_1C[i]);
+      if(nm.indexOf(base)!==0)continue;
+      if(!hasThick(CATALOG_1C[i],thick))continue;
+      return CATALOG_1C[i];
+    }
+    return null;
+  }
+
   function resolveName(ourName,thick){
     if(thick==null)return null;
     var base=plainName(ourName);
     if(!base)return null;
     var hit=boardName(ourName,thick);
     if(hit)return hit;
-    hit=pickFromList(CATALOG_1C,base,thick);
+    hit=membraneName(ourName,thick);
     if(hit)return hit;
     if(typeof PRODUCTS!=='undefined'&&PRODUCTS&&PRODUCTS.length){
       var names=[];
@@ -307,7 +326,8 @@
     var lines=['Номенклатура;Количество;Ед.;Толщина'];
     var missing=0,resolved=0;
     data.forEach(function(d){
-      var nm=map[d.name]||resolveName(d.name,d.thick)||d.name;
+      var auto=resolveName(d.name,d.thick);
+      var nm=auto||map[d.name]||d.name;
       if(nm!==d.name)resolved++;
       else missing++;
       lines.push([cell(nm),cell(String(d.qty).replace('.',',')),cell(unitLabel(d.unit)),cell(d.thick==null?'':d.thick)].join(';'));
