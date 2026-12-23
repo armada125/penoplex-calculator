@@ -46,7 +46,7 @@ header{background:#fff;margin:-14px -8px 20px;padding:22px 8px 14px;border-botto
 <div class="truck-box"><b>Грузоподъёмность</b><div class="truck-row"><span>Вместимость</span><span id="capWeight">20 000 кг</span></div><div class="truck-row"><span>Занято</span><span id="wUsed">0 кг</span></div><div class="truck-row"><span>Осталось</span><span id="wLeft">20 000 кг</span></div><div class="bar"><i id="wBar"></i></div></div>
 </div>
 </div>
-<div class="footer"><div class="ver">ver. 2.8</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 2.9</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -129,7 +129,7 @@ function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 const TRM={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'ks',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 function key(s){return norm(s).replace(/[а-яё]/g,ch=>TRM[ch]||ch).replace(/x/g,'ks').replace(/\s+/g,' ')}
 const STOPW={'шт':1,'уп':1,'мм':1,'мл':1,'гр':1,'м2':1,'м3':1,'мкм':1,'рул':1,'плотность':1,'св':1,'ост':1,'упак':1};
-function cleanName(s){let t=norm(s).replace(/ё/g,'е');t=t.replace(/\([^)]*\)/g,' ');t=t.replace(/(\d)[.,](\d)/g,'$1,$2');t=t.replace(/(\d)\s*мм/g,'$1 ');t=t.replace(/(\d)\s*[x×]\s*(\d)/g,'$1x$2');t=t.replace(/[^a-zа-я0-9,]+/g,' ');return t.split(' ').filter(w=>w&&!STOPW[w]).join(' ').trim()}
+function cleanName(s){let t=norm(s).replace(/ё/g,'е');t=t.replace(/\([^)]*\)/g,' ');t=t.replace(/(\d)[.,](\d)/g,'$1,$2');t=t.replace(/(\d)\s*мм/g,'$1 ');t=t.replace(/(\d)\s*[x×]\s*(\d)/g,'$1x$2');t=t.replace(/\s+,\s*|,\s+/g,' ');t=t.replace(/[^a-zа-я0-9x]+/g,' ');return t.split(' ').filter(w=>w&&!STOPW[w]).join(' ').trim()}
 const ALIAS=[[/fastfix/,'Клей-герметик полиуретановый 600 мл (20 шт/уп)'],[/пароизоляц/,'Пароизоляционная плёнка 200 мкм, рукав 1500 мм']];
 function findProduct(name){
   const n=key(name);
@@ -144,7 +144,8 @@ function findProduct(name){
   }
   const c=cleanName(name);
   if(!c)return null;
-  const same=P.find(p=>cleanName(p.name)===c);
+  const flat=v=>v.replace(/15x/g,'');
+  const same=P.find(p=>{const q=cleanName(p.name);return q===c||flat(q)===flat(c)});
   if(same)return same;
   const pref=P.filter(p=>{const q=cleanName(p.name);return q&&(c.indexOf(q)===0||q.indexOf(c)===0)});
   if(pref.length===1)return pref[0];
