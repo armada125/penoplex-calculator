@@ -84,7 +84,7 @@ const PRODUCTS=[
 PRODUCTS.forEach(p=>{p.p=true});
 const NA=[{t:'—'}];
 (function(){
-const nk=s=>s.toLowerCase().replace(/\s+/g,' ');
+const nk=s=>s.toLowerCase().replace(/[\s,]+/g,'');
 const seen=new Map(PRODUCTS.map(p=>[nk(p.name),p]));
 let phase='p';
 const add=p=>{const k=nk(p.name);const ex=seen.get(k);if(ex){if(phase==='c')ex.c=true;return}p[phase]=true;seen.set(k,p);PRODUCTS.push(p)};
