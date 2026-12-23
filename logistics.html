@@ -27,28 +27,28 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="back" href="index.html">← Назад</a>
 <div class="card">
 <div class="top"><div class="top-title">Логистика для ЭТрН</div><div class="hint">Плиты ПЕНОПЛЭКС: объём кратно упаковкам, габариты места и вес для ЭЗЗ</div></div>
-<div class="veh"><label for="vehicle">Транспорт:</label><select id="vehicle" onchange="setVehicle(this.value)"><option value="truck5">Грузовой автомобиль 5 т, крытый кузов (фургон) — ~95–100 уп. Основы 50</option><option value="truck10">Грузовой автомобиль 10 т, крытый кузов (фургон) — ~160–180 уп. Основы 50</option><option value="truck" selected>Грузовой автомобиль 20 т, крытый кузов (82 м³)</option><option value="c20">Контейнер 20 футов (23 м³ / 28 т)</option><option value="c40">Контейнер 40 футов (63 м³ / 26,7 т)</option></select></div>
+<div class="veh"><label for="vehicle">Транспорт:</label><select id="vehicle" onchange="setVehicle(this.value)"><option value="truck5">Грузовой автомобиль 5 т, крытый кузов (фургон) — 27 м³</option><option value="truck10">Грузовой автомобиль 10 т, крытый кузов (фургон) — 47 м³</option><option value="truck" selected>Грузовой автомобиль 20 т, крытый кузов (фургон) — 82 м³</option><option value="c20">Контейнер 20 футов (23 м³ / 28 т)</option><option value="c40">Контейнер 40 футов (63 м³ / 26,7 т)</option></select></div>
 <div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Толщина, мм</th><th>Объём, м³</th><th>Упаковок (мест)</th><th>Длина, м</th><th>Ширина, м</th><th>Высота, м</th><th>Объём позиции, м³</th><th>Вес нетто, кг</th><th>Вес брутто, кг</th><th>Вид упаковки</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button class="add" onclick="addRow()">+ Добавить строку</button>
 <div class="hint" style="margin-top:10px;line-height:1.5">Габариты места — длина и ширина плиты (1,185 × 0,585 м для стандарта или 2,385 м для длинной), высота = число плит × толщина. Поддон не учитывается. «Объём позиции» = объём одной упаковки × число упаковок; внизу общий объём суммируется по всем позициям. Вес — по средней плотности марки: Основа, Комфорт, Кровля, Фасад, Уклоны, ТЕПЛЕКС — 30 кг/м³; Фундамент — 31; Гео — 32; Стена — 29; для Основы 20, 30, 40 и 100 мм — по данным дилеров; плёнка — 0,2 кг на упаковку. Объём должен делиться на объём упаковки без остатка.</div>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего мест (упаковок)</p><p class="total-value" id="totalPlaces">0</p></div><div class="total"><p class="total-label">Общий объём</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Вес нетто</p><p class="total-value" id="totalNet">0 <small>кг</small></p></div><div class="total"><p class="total-label">Вес брутто</p><p class="total-value" id="totalGross">0 <small>кг</small></p></div></div>
 <div class="truck">
-<h3 id="truckTitle">Загрузка грузового автомобиля 20 т, крытый кузов (82 м³)</h3>
+<h3 id="truckTitle">Загрузка грузового автомобиля 20 т, крытый кузов (фургон), 82 м³</h3>
 <div class="truck-grid">
 <div class="truck-box"><b>Объём кузова</b><div class="truck-row"><span>Вместимость</span><span id="capVol">82 м³</span></div><div class="truck-row"><span>Занято</span><span id="vUsed">0 м³</span></div><div class="truck-row"><span>Осталось</span><span id="vLeft">82 м³</span></div><div class="bar"><i id="vBar"></i></div></div>
 <div class="truck-box"><b>Грузоподъёмность</b><div class="truck-row"><span>Вместимость</span><span id="capWeight">20 000 кг</span></div><div class="truck-row"><span>Занято</span><span id="wUsed">0 кг</span></div><div class="truck-row"><span>Осталось</span><span id="wLeft">20 000 кг</span></div><div class="bar"><i id="wBar"></i></div></div>
 </div>
 </div>
-<div class="footer"><div class="ver">ver. 1.3</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.4</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
 const FILM=0.2;
 const VEHICLES={
-truck5:{vol:27,w:5000,title:'Загрузка грузового автомобиля 5 т, крытый кузов (фургон), около 95–100 упаковок Основы 50'},
-truck10:{vol:47,w:10000,title:'Загрузка грузового автомобиля 10 т, крытый кузов (фургон), около 160–180 упаковок Основы 50'},
-truck:{vol:82,w:20000,title:'Загрузка грузового автомобиля 20 т, крытый кузов (82 м³)'},
+truck5:{vol:27,w:5000,title:'Загрузка грузового автомобиля 5 т, крытый кузов (фургон), 27 м³'},
+truck10:{vol:47,w:10000,title:'Загрузка грузового автомобиля 10 т, крытый кузов (фургон), 47 м³'},
+truck:{vol:82,w:20000,title:'Загрузка грузового автомобиля 20 т, крытый кузов (фургон), 82 м³'},
 c20:{vol:23,w:28000,title:'Загрузка контейнера 20 футов (23 м³)'},
 c40:{vol:63,w:26700,title:'Загрузка контейнера 40 футов (63 м³)'}
 };
