@@ -140,6 +140,48 @@ drop.ondragover=function(e){e.preventDefault();drop.classList.add('over')};
 drop.ondragleave=function(){drop.classList.remove('over')};
 drop.ondrop=function(e){e.preventDefault();drop.classList.remove('over');var f=e.dataTransfer.files[0];if(f)handle(f)};
 }
+function initUnsure(){
+if(document.getElementById('unsureInfo'))return;
+var scroll=document.querySelector('.card .scroll');if(!scroll)return;
+var mk=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+var s4=document.createElement('style');
+s4.textContent='tr.unsure-row>td{background:#fdecec!important}td.unsure-cell{background:#ef9a9a!important;color:#4a0000!important;font-weight:800!important}.unsure-info{background:#fff;border:1px solid #f0c0c0;border-left:4px solid #d9534f;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.55;color:#333}.unsure-info b{display:block;margin-bottom:4px;font-size:13px;color:#111}.unsure-info p{margin:5px 0}.unsure-work{font-weight:700;color:#8a1f1f}.sw{display:inline-block;width:16px;height:11px;border:1px solid #d9a0a0;border-radius:3px;vertical-align:middle;margin-right:6px}.sw1{background:#fdecec}.sw2{background:#ef9a9a}';
+document.head.appendChild(s4);
+var info=mk('div','unsure-info');info.id='unsureInfo';
+info.appendChild(mk('b',null,'Как читать цвета в таблице'));
+var p1=mk('p');p1.appendChild(mk('span','sw sw1'));p1.appendChild(document.createTextNode('Светло-красная строка — в этой позиции часть данных не подтверждена: она рассчитана математически или взята приблизительно (например, вес считается по плотности материала, а габариты рулона или коробки оценены).'));
+var p2=mk('p');p2.appendChild(mk('span','sw sw2'));p2.appendChild(document.createTextNode('Тёмно-красная ячейка — конкретный показатель (габариты, объём или вес), в точности которого мы не уверены. Цифра остаётся читаемой, её можно использовать как ориентир.'));
+var p3=mk('p',null,'Обозначение «н/д» — данных по весу пока нет. Такая позиция не входит в сумму веса, поэтому итоговый вес и загрузка транспорта по массе могут быть занижены.');
+var p4=mk('p','unsure-work','Ведутся работы по выяснению актуальной информации по этим позициям. Пока значения в красных ячейках считайте ориентировочными и проверяйте перед оформлением ЭТрН.');
+info.appendChild(p1);info.appendChild(p2);info.appendChild(p3);info.appendChild(p4);
+scroll.parentNode.insertBefore(info,scroll);
+var opw=window.packWeights;
+if(typeof opw==='function'){window.packWeights=function(a,b){var r=opw(a,b);if(!isFinite(r.net)||!isFinite(r.gross))return {net:0,gross:0};return r}}
+function mark(){
+var rows=document.querySelectorAll('#rows tr');
+rows.forEach(function(tr){
+tr.classList.remove('unsure-row');
+tr.querySelectorAll('td.unsure-cell').forEach(function(c){c.classList.remove('unsure-cell')});
+var inp=tr.querySelector('.prod');if(!inp)return;
+var i=inp.id.slice(1);
+var p=findProduct(inp.value);var sel=document.getElementById('t'+i);
+var item=(p&&sel)?p.th[+sel.value]:null;if(!item)return;
+var vq=document.getElementById('v'+i);
+if(!vq||!(parseFloat(vq.value)>0))return;
+var f=[];
+if(!p.kind){if(item.w===undefined)f.push('on','og');if(!item.v)f.push('ov')}
+else if(p.kind==='roll'){f.push('ow','oh','ov')}
+else{if(!item.gw)f.push('od','ow','oh','ov','on','og');else if(/пена|клей|герметик|очиститель|баллон/i.test(p.name))f.push('on','og')}
+if(!f.length)return;
+tr.classList.add('unsure-row');
+f.forEach(function(k){var c=document.getElementById(k+i);if(c)c.classList.add('unsure-cell')});
+if(p.kind==='pcs'&&!item.gw&&!p.d){['on','og'].forEach(function(k){var c=document.getElementById(k+i);if(c&&/^\d/.test(c.textContent))c.textContent='н/д'})}
+});
+}
+var oc=window.calculate;
+if(typeof oc==='function'){window.calculate=function(){var r=oc.apply(this,arguments);try{mark()}catch(e){}return r}}
+try{mark()}catch(e){}
+}
 if(location.pathname.indexOf('logistics')!==-1){
 var st=document.createElement('style');
 st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
@@ -148,6 +190,7 @@ var st2=document.createElement('style');
 st2.textContent='@media(max-width:820px){.scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}table{width:auto!important;min-width:1250px!important;table-layout:auto!important}th{white-space:nowrap!important;word-break:normal!important;padding:9px 8px!important;font-size:11px!important}td{word-break:normal!important;padding:6px 6px!important}td.out,td.packout{white-space:nowrap!important}th:nth-child(3),td:nth-child(3){min-width:260px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){min-width:90px!important}input,select{font-size:14px!important}}';
 document.head.appendChild(st2);
 try{initInvoice()}catch(e){}
+try{initUnsure()}catch(e){}
 var ofp=window.findProduct;
 if(typeof ofp==='function'){
 window.findProduct=function(name){
