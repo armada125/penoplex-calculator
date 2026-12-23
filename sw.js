@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v32';
+const CACHE = 'penoplex-v33';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./ocr-patch.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -17,8 +17,8 @@ self.addEventListener('activate', function (e) {
   );
 });
 
-function injectPatches(html) {
-  if (html.indexOf('transfer.js') === -1 && html.indexOf('</body>') !== -1) {
+function injectPatches(html, withTransfer) {
+  if (withTransfer && html.indexOf('transfer.js') === -1 && html.indexOf('</body>') !== -1) {
     html = html.replace('</body>', '<script src="transfer.js?v=2"></script></body>');
   }
   if (html.indexOf('ocr-patch.js') === -1 && html.indexOf('</body>') !== -1) {
@@ -44,7 +44,7 @@ self.addEventListener('fetch', function (e) {
           return res;
         }
         return res.text().then(function (html) {
-          var out = injectPatches(html);
+          var out = injectPatches(html, !isLogistics);
           return new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers });
         });
       }).catch(function () {
