@@ -20,10 +20,10 @@ return ofp(name);
 var bw=document.querySelectorAll('.ocr-warn');
 for(var i=0;i<bw.length;i++){if(/бета-тестирования/i.test(bw[i].textContent))bw[i].parentNode.removeChild(bw[i]);}
 var nl=document.getElementById('newsList');
-if(nl&&!/предупреждение о бета-тестировании убрано/.test(nl.textContent)){
+if(nl&&!/Обновление: в расчёте для 1С/.test(nl.textContent)){
 var nd=document.createElement('div');nd.className='news-item';
 var dt=document.createElement('span');dt.className='news-date';dt.textContent='24.12.2026';
-var tx=document.createElement('span');tx.className='news-text';tx.textContent='Загрузка PDF в расчёте для 1С: предупреждение о бета-тестировании убрано. Инструмент в целом работает, возможны мелкие недочёты — проверяйте распознанные строки перед заказом';
+var tx=document.createElement('span');tx.className='news-text';tx.textContent='Обновление: в расчёте для 1С убрано предупреждение о бета-тестировании PDF — инструмент в целом работает, возможны мелкие недочёты, поэтому распознанные строки стоит проверять перед заказом. Распознавание PDF: убрано ложное добавление «ПЕНОПЛЭКС Гео С». Логистика: таблица теперь отрисовывается по-разному в зависимости от устройства и ориентации экрана — на компьютере и при горизонтальном экране она занимает всю ширину, на телефоне в вертикальном положении становится шире экрана и прокручивается вбок, а названия столбцов читаются в одну строку. Также исправлено определение дюбелей PROPLUG 8×40 и алюминиевых реек';
 nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild);
 }
 if(typeof matchProductOcr!=='function')return;
