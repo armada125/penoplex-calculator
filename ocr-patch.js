@@ -16,17 +16,17 @@ var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
 function headToken(name){var t=canon(name).split(' ').map(unify).filter(function(w){return w&&!BRAND.has(w)&&SKIP.indexOf(w)===-1});return t[0]||''}
 window.matchProductOcr=function(text){
 var L=unify(text);if(L.length<3)return null;
-var words=canon(text).split(' ').map(unify).filter(Boolean);
-function present(h){return h?(h.length<4?words.indexOf(h)!==-1:L.indexOf(h)!==-1):false}
+var words=canon(text).split(' ').map(unify).filter(function(w){return w.length>1});
+function present(h){if(!h)return false;return h.length<4?words.indexOf(h)!==-1:L.indexOf(h)!==-1}
 var best=null,bestScore=0;
 PRODUCTS.forEach(function(p){
-var toksAll=canon(p.name).split(' ').map(unify).filter(Boolean);
+var toksAll=canon(p.name).split(' ').map(unify).filter(function(w){return w&&w.length>1});
 var toks=toksAll.filter(function(t){return !BRAND.has(t)});if(!toks.length)toks=toksAll;
 var brandPresent=toksAll.some(function(t){return BRAND.has(t)&&L.indexOf(t)!==-1});
 var h=headToken(p.name);
 if(h&&ACCESSORY_HEAD.test(h)&&!present(h))return;
 var matched=0,totalLen=0,cnt=0;
-toks.forEach(function(t){totalLen+=t.length;if(L.indexOf(t)!==-1){matched+=t.length;cnt++}});
+toks.forEach(function(t){totalLen+=t.length;if(present(t)){matched+=t.length;cnt++}});
 if(cnt===0)return;
 var frac=matched/Math.max(totalLen,1);
 var allShort=toks.every(function(t){return t.length<4});
