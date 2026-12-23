@@ -145,6 +145,12 @@
       setTimeout(function(){if(btn)btn.textContent='Перенос данных в раздел Логистика для ЭТрН'},2200);
       return;
     }
+    /* мембраны в логистике записаны с приставкой ПЕНОПЛЭКС */
+    data=data.map(function(d){
+      var n=d.name;
+      if(/^PLASTFOIL /.test(n))n='ПЕНОПЛЭКС '+n;
+      return {name:n,thick:d.thick,qty:d.qty,unit:d.unit};
+    });
     try{localStorage.setItem('penoplexTransfer',JSON.stringify(data))}
     catch(e){alert('Не удалось сохранить данные для переноса.');return}
     window.location.href='logistics.html';
