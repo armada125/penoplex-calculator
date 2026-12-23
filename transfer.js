@@ -42,7 +42,7 @@
     }
   }
 
-  /* ---------- удаление строк в расчёте ---------- */
+  /* ---------- удаление строк в расчёте (кнопка слева) ---------- */
   function recalc(){
     var names=['calc','calculate','updateTotals','recalc','refreshTotals','update'];
     for(var i=0;i<names.length;i++){
@@ -72,15 +72,15 @@
     if(head&&!head.querySelector('.delhead')){
       var th=document.createElement('th');
       th.className='delhead';
-      th.style.cssText='width:36px';
-      head.appendChild(th);
+      th.style.cssText='width:34px';
+      head.insertBefore(th,head.firstChild);
     }
     var rows=body.querySelectorAll('tr');
     for(var i=0;i<rows.length;i++){
       var tr=rows[i];
       if(tr.querySelector('.delbtn'))continue;
       var td=document.createElement('td');
-      td.style.cssText='text-align:center;padding:4px';
+      td.style.cssText='text-align:center;padding:4px 2px';
       var b=document.createElement('button');
       b.type='button';
       b.className='delbtn';
@@ -89,7 +89,7 @@
       b.style.cssText='border:0;background:#fff1e6;color:#c0392b;border-radius:9px;width:28px;height:28px;font-size:14px;font-weight:700;cursor:pointer;line-height:1';
       b.onclick=function(){removeRow(this)};
       td.appendChild(b);
-      tr.appendChild(td);
+      tr.insertBefore(td,tr.firstChild);
     }
   }
 
