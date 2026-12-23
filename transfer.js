@@ -204,7 +204,7 @@
     return s;
   }
 
-  /* ---------- подбор полного имени из справочника 1С по названию + толщине ---------- */
+  /* ---------- подбор имени под 1С: название + толщина ---------- */
   function plainName(s){
     return String(s||'').toLowerCase()
       .replace(/ё/g,'е')
@@ -227,12 +227,20 @@
     }
     return false;
   }
-  function thickText(thick){
-    if(thick==null)return '';
-    if(Math.abs(thick-Math.round(thick))<0.001)return String(Math.round(thick));
-    return String(thick).replace('.',',');
+  function fmtNum(v){
+    if(v==null)return '';
+    var s=String(Number(v));
+    if(s.indexOf('e')!==-1)s=Number(v).toFixed(4);
+    if(s.indexOf('.')!==-1)s=s.replace(/0+$/,'').replace(/\.$/,'');
+    return s.replace('.',',');
   }
-
+  function pluralSheets(n){
+    var a=Math.abs(n)%100,b=a%10;
+    if(a>10&&a<20)return 'листов';
+    if(b===1)return 'лист';
+    if(b>=2&&b<=4)return 'листа';
+    return 'листов';
+  }
   function pickFromList(list,base,thick){
     var best=null;
     for(var i=0;i<list.length;i++){
@@ -244,11 +252,37 @@
     return best;
   }
 
+  /* имя плиты по образцу 1С: ПЕНОПЛЭКС ОСНОВА (40х585х1185) 0,277 м3, 10 листов */
+  function boardName(ourName,thick){
+    if(typeof PRODUCTS==='undefined'||!PRODUCTS)return null;
+    var base=plainName(ourName);
+    for(var i=0;i<PRODUCTS.length;i++){
+      var p=PRODUCTS[i];
+      if(!p||!p.name||!p.th)continue;
+      if(plainName(p.name)!==base)continue;
+      for(var j=0;j<p.th.length;j++){
+        var e=p.th[j];
+        var t=e.t;
+        if(typeof t!=='number')continue;
+        if(Math.abs(t-thick)>0.001)continue;
+        var h=p.h||585,w=p.w||1185;
+        var parts=[];
+        if(e.vol)parts.push(fmtNum(e.vol)+' м3');
+        if(e.packs)parts.push(e.packs+' '+pluralSheets(e.packs));
+        var tail=parts.length?', '+parts.join(', '):'';
+        return p.name.toUpperCase()+' ('+t+'\u0445'+h+'\u0445'+w+')'+tail;
+      }
+    }
+    return null;
+  }
+
   function resolveName(ourName,thick){
     if(thick==null)return null;
     var base=plainName(ourName);
     if(!base)return null;
-    var hit=pickFromList(CATALOG_1C,base,thick);
+    var hit=boardName(ourName,thick);
+    if(hit)return hit;
+    hit=pickFromList(CATALOG_1C,base,thick);
     if(hit)return hit;
     if(typeof PRODUCTS!=='undefined'&&PRODUCTS&&PRODUCTS.length){
       var names=[];
@@ -257,9 +291,6 @@
       }
       hit=pickFromList(names,base,thick);
       if(hit)return hit;
-    }
-    if(/^(ПЕНОПЛЭКС|ТЕПЛЕКС)/.test(ourName)){
-      return ourName+' '+thickText(thick);
     }
     return null;
   }

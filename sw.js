@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v21';
+const CACHE = 'penoplex-v22';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./transfer.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -63,7 +63,7 @@ self.addEventListener('fetch', function (e) {
     caches.match(req).then(function (cached) {
       if (cached) return cached;
       return fetch(req).then(function (res) {
-        if (res && (res.status === 200 || res.type === 'opaque')) {
+        if (res && (res.status === 200 || res.status === 304 || res.type === 'opaque')) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
