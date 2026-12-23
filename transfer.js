@@ -1,5 +1,14 @@
 /* Перенос в «Логистику для ЭТрН», выгрузка файла для 1С, кнопки удаления строк */
 (function(){
+  /* исправление написания: PLASTIFOIL -> PLASTFOIL */
+  if(typeof PRODUCTS!=='undefined'&&PRODUCTS.length){
+    for(var pi=0;pi<PRODUCTS.length;pi++){
+      if(PRODUCTS[pi]&&PRODUCTS[pi].name&&PRODUCTS[pi].name.indexOf('PLASTIFOIL')!==-1){
+        PRODUCTS[pi].name=PRODUCTS[pi].name.split('PLASTIFOIL').join('PLASTFOIL');
+      }
+    }
+  }
+
   var SHOW_MAP_BUTTON=false; /* кнопка сопоставления скрыта, код сохранён */
   var MAP_KEY='penoplexMap1c';
   var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
