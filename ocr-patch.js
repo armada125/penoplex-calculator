@@ -3,6 +3,16 @@ if(location.pathname.indexOf('logistics')!==-1){
 var st=document.createElement('style');
 st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
 document.head.appendChild(st);
+var ofp=window.findProduct;
+if(typeof ofp==='function'){
+window.findProduct=function(name){
+var s=String(name||'').toLowerCase().replace(/[х×]/g,'x').replace(/\s+/g,' ');
+if(/дюбель/.test(s)&&/proplug/.test(s)&&/8\s*x\s*40/.test(s))return ofp('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
+if(/прижимн/.test(s)&&/алюминиев/.test(s)&&/рейк/.test(s)&&/2000/.test(s))return ofp('Прижимная алюминиевая рейка 2000×1,8×25 мм');
+if(/краев/.test(s)&&/алюминиев/.test(s)&&/рейк/.test(s)&&/2000/.test(s))return ofp('Краевая алюминиевая рейка 2000×1,8×25 мм');
+return ofp(name);
+};
+}
 }
 var bw=document.querySelectorAll('.ocr-warn');
 for(var i=0;i<bw.length;i++){if(/бета-тестирования/i.test(bw[i].textContent))bw[i].parentNode.removeChild(bw[i]);}
