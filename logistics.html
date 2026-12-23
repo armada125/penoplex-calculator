@@ -46,7 +46,7 @@ header{background:#fff;margin:-14px -8px 20px;padding:22px 8px 14px;border-botto
 <div class="truck-box"><b>Грузоподъёмность</b><div class="truck-row"><span>Вместимость</span><span id="capWeight">20 000 кг</span></div><div class="truck-row"><span>Занято</span><span id="wUsed">0 кг</span></div><div class="truck-row"><span>Осталось</span><span id="wLeft">20 000 кг</span></div><div class="bar"><i id="wBar"></i></div></div>
 </div>
 </div>
-<div class="footer"><div class="ver">ver. 2.6</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 2.7</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -105,7 +105,17 @@ const P=[
 {name:"Саморез для анкер-втулки PROPLUG 4,8×200 св.",kind:"pcs",unit:"шт",th:[{t:"100 шт/уп",pack:100,dims:[0.39,0.29,0.23],gw:3.24}]},
 {name:"Саморез для анкер-втулки PROPLUG 4,8×240 св.",kind:"pcs",unit:"шт",th:[{t:"100 шт/уп",pack:100,dims:[0.39,0.29,0.23],gw:3.24}]},
 {name:"Саморез PROPLUG 5,5×35 (1000 шт/уп)",kind:"pcs",unit:"шт",th:[{t:"1000 шт/уп",pack:1000,dims:[0.39,0.28,0.21],gw:4.95}]},
-{name:"Дюбель кровельный винтовой РОКС 110В",kind:"pcs",unit:"шт",th:[{t:"500 шт/уп",pack:500,dims:[0.40,0.30,0.25],gw:9.4}]}
+{name:"Дюбель кровельный винтовой РОКС 110В",kind:"pcs",unit:"шт",th:[{t:"500 шт/уп",pack:500,dims:[0.40,0.30,0.25],gw:9.4}]},
+{name:"Анкер-втулка PROPLUG 15×30 (30 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"1600 шт/уп",pack:1600,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×50 (50 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"1000 шт/уп",pack:1000,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×80 (80 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"800 шт/уп",pack:800,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×100 (100 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"600 шт/уп",pack:600,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×120 (120 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"500 шт/уп",pack:500,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×150 (150 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"400 шт/уп",pack:400,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×170 (170 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"300 шт/уп",pack:300,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×200 (200 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"250 шт/уп",pack:250,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×220 (220 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"250 шт/уп",pack:250,dims:[0.40,0.30,0.25]}]},
+{name:"Анкер-втулка PROPLUG 15×260 (260 мм)",kind:"pcs",unit:"шт",d:150,th:[{t:"250 шт/уп",pack:250,dims:[0.40,0.30,0.25]}]}
 ];
 function dimsOf(prod,item){if(item.dims)return{L:item.dims[0],W:item.dims[1],H:item.dims[2]};if(item.rd)return{L:item.len,W:item.rd,H:item.rd};const L=(prod.w||1185)/1000,W=(prod.h||585)/1000;let t=typeof item.t==='number'?item.t:(parseFloat(String(item.t).split(/[–-]/).pop())||0);const H=item.p*t/1000;return{L:L,W:W,H:H}}
 function volOf(prod,item){if(item.dims)return item.dims[0]*item.dims[1]*item.dims[2];if(item.rd)return Math.PI/4*item.rd*item.rd*item.len;if(item.v)return item.v;const d=dimsOf(prod,item);return d.L*d.W*d.H}
@@ -115,7 +125,28 @@ let rowCounter=0,sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getEle
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 const TRM={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'ks',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 function key(s){return norm(s).replace(/[а-яё]/g,ch=>TRM[ch]||ch).replace(/x/g,'ks').replace(/\s+/g,' ')}
-function findProduct(name){const n=key(name);return P.find(p=>key(p.name)===n)}
+const STOPW={'шт':1,'уп':1,'мм':1,'мл':1,'гр':1,'м2':1,'м3':1,'рул':1,'плотность':1,'св':1,'ост':1};
+function cleanName(s){let t=norm(s).replace(/ё/g,'е');t=t.replace(/\([^)]*\)/g,' ');t=t.replace(/(\d)[.,](\d)/g,'$1,$2');t=t.replace(/(\d)\s*мм/g,'$1 ');t=t.replace(/(\d)\s*[x×]\s*(\d)/g,'$1x$2');t=t.replace(/[^a-zа-я0-9,]+/g,' ');return t.split(' ').filter(w=>w&&!STOPW[w]).join(' ').trim()}
+const ALIAS=[[/fastfix/,'Клей-герметик полиуретановый 600 мл (20 шт/уп)']];
+function findProduct(name){
+  const n=key(name);
+  const direct=P.find(p=>key(p.name)===n);
+  if(direct)return direct;
+  const raw=norm(name);
+  for(let i=0;i<ALIAS.length;i++){
+    if(ALIAS[i][0].test(raw)){
+      const hit=P.find(p=>p.name===ALIAS[i][1]);
+      if(hit)return hit;
+    }
+  }
+  const c=cleanName(name);
+  if(!c)return null;
+  const same=P.find(p=>cleanName(p.name)===c);
+  if(same)return same;
+  const pref=P.filter(p=>{const q=cleanName(p.name);return q&&(c.indexOf(q)===0||q.indexOf(c)===0)});
+  if(pref.length===1)return pref[0];
+  return null;
+}
 function fmt(n,d){return n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function addRow(){const i=rowCounter++;const tr=document.createElement('tr');const n=(document.querySelectorAll('#rows tr').length+1);tr.innerHTML='<td class="rownum">'+n+'</td><td style="text-align:center;padding:4px 2px"><button type="button" class="delrow" title="Удалить строку" onclick="deleteRow('+i+')">✕</button></td><td><input class="prod" id="p'+i+'" autocomplete="off" spellcheck="false" placeholder="Плита или крепёж" oninput="onProductInput('+i+')" onfocus="showSuggest('+i+')" onclick="showSuggest('+i+')" onkeydown="handleSuggestKey(event,'+i+')"></td><td><select class="thick" id="t'+i+'" onchange="calculate()"><option value="">—</option></select></td><td><input id="v'+i+'" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0" oninput="fromQty('+i+')"></td><td><input class="pk" id="k'+i+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" oninput="fromPacks('+i+')"></td><td class="out" id="op'+i+'">—</td><td class="out" id="od'+i+'">—</td><td class="out" id="ow'+i+'">—</td><td class="out dimh" id="oh'+i+'">—</td><td class="out" id="ov'+i+'">—</td><td class="out" id="on'+i+'">—</td><td class="out" id="og'+i+'">—</td><td class="packout" id="ou'+i+'">—</td>';$('rows').appendChild(tr);return i}
 function renumber(){const rows=document.querySelectorAll('#rows tr');rows.forEach((tr,k)=>{const c=tr.querySelector('.rownum');if(c)c.textContent=k+1})}
