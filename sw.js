@@ -1,5 +1,5 @@
-const CACHE = 'penoplex-v1';
-const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./more-vody.mp3'];
+const CACHE = 'penoplex-v2';
+const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./transfer.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -17,17 +17,30 @@ self.addEventListener('activate', function (e) {
   );
 });
 
+function injectTransfer(html) {
+  if (html.indexOf('transfer.js') !== -1) return html;
+  if (html.indexOf('</body>') === -1) return html;
+  return html.replace('</body>', '<script src="transfer.js"></script></body>');
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (req.url.indexOf('googletagmanager') !== -1 || req.url.indexOf('google-analytics') !== -1) return;
 
   if (req.mode === 'navigate') {
+    var isConvert = /convert\.html(\?|$)/.test(req.url);
     e.respondWith(
       fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
+        if (!isConvert || !res || !res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          return res;
+        }
+        return res.text().then(function (html) {
+          var out = injectTransfer(html);
+          return new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers });
+        });
       }).catch(function () {
         return caches.match(req).then(function (r) { return r || caches.match('./index.html'); });
       })
