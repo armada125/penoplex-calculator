@@ -2,7 +2,7 @@
 function initHomeBtn(){
 var nw=document.querySelector('.menu .news');
 if(!nw||document.getElementById('nomBtn'))return;
-var a=document.createElement('a');a.id='nomBtn';a.className='menu-btn';a.href='nomenclature.html';a.textContent='Номенклатура требующая подтверждения для блока логистика';
+var a=document.createElement('a');a.id='nomBtn';a.className='menu-btn';a.href='nomenclature.html';a.textContent='Номенклатура требующая подтверждения для блока логистики';
 nw.parentNode.insertBefore(a,nw.nextSibling)}
 function initInvoice(){
 if(document.getElementById('invBox'))return;
@@ -28,14 +28,29 @@ var STOP={};'для и с по на из мм шт уп упак св тип л�
 var BR={'пеноплекс':1,'пеноплэкс':1};
 function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');s=s.replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x');s=s.replace(/(^|[^\d.,])15x(?=\d)/g,'$1');s=s.replace(/([a-zа-я])-(?=\d)/g,'$1');return s.replace(/[a-z]/g,function(c){return LK[c]||c})}
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
+function byName(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return P[z]}return null}
 function matchP(text){
+var lo=String(text||'').toLowerCase().replace(/[х×]/g,'x').replace(/ё/g,'е');
+if(/дюбель/.test(lo)&&/proplug/.test(lo)&&/8\s*x\s*40/.test(lo))return byName('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
+if(/прижимн/.test(lo)&&/рейк/.test(lo))return byName('Прижимная алюминиевая рейка 2000×1,8×25 мм');
+if(/краев/.test(lo)&&/рейк/.test(lo))return byName('Краевая алюминиевая рейка 2000×1,8×25 мм');
+if(/шайб/.test(lo))return byName('Шайба кровельная D=50 мм, толщина 0,65 мм (800 шт/уп)');
+if(/воронк/.test(lo)&&/110/.test(lo))return byName('Воронка кровельная PLASTFOIL VORTEX D=110 мм, длина 350-450 мм');
+if(/очистител/.test(lo)&&/пвх/.test(lo))return byName('Очиститель для ПВХ мембран, 1 л (6 шт/уп)');
+if(/клей/.test(lo)&&/герметик/.test(lo))return byName('Клей-герметик полиуретановый 600 мл (20 шт/уп)');
+if(/стеклохолст/.test(lo)&&/canvas/.test(lo))return byName('Стеклохолст PLASTFOIL CANVAS 100');
+if(/лента/.test(lo)&&/plastguard/.test(lo))return byName('Соединительная лента PLASTGUARD двусторонняя');
+if(/ferroplast/.test(lo))return byName('ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м');
 var set={};toks(text).forEach(function(w){set[w]=1});
+var inv=nz(text);
+function numHas(w){return set[w]||new RegExp('(^|[^0-9])'+w+'([^0-9]|$)').test(inv)}
 var best=null,bs=0,bn=0;
 P.forEach(function(p){
-var pt=toks(p.name).filter(function(w){return !STOP[w]&&!BR[w]});
+var nm=String(p.name).replace(/\([^)]*\)/g,' ');
+var pt=toks(nm).filter(function(w){return !STOP[w]&&!BR[w]});
 if(!pt.length)return;
 var tw=0,mw=0,n=0,numOk=true;
-pt.forEach(function(w){var num=/\d/.test(w);var wt=num?2:1;tw+=wt;if(set[w]){mw+=wt;n++}else if(num)numOk=false});
+pt.forEach(function(w){var num=/\d/.test(w);var wt=num?2:1;tw+=wt;if(num?numHas(w):set[w]){mw+=wt;n++}else if(num)numOk=false});
 if(!numOk)return;
 var sc=mw/tw;if(sc<0.6)return;
 if(sc>bs+1e-9||(Math.abs(sc-bs)<1e-9&&n>bn)){bs=sc;bn=n;best=p}
@@ -187,6 +202,7 @@ if(typeof oc==='function'){window.calculate=function(){var r=oc.apply(this,argum
 try{mark()}catch(e){}
 }
 if(location.pathname.indexOf('logistics')!==-1){
+try{if(typeof P!=='undefined'){var hp=function(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return true}return false};if(!hp('Соединительная лента PLASTGUARD двусторонняя'))P.push({name:'Соединительная лента PLASTGUARD двусторонняя',kind:'pcs',unit:'шт',th:[{t:'1 пог.м',pack:1,dims:[0.10,0.10,0.02]}]});if(!hp('ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м'))P.push({name:'ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м',kind:'pcs',unit:'шт',th:[{t:'1 шт',pack:1,dims:[1.00,0.10,0.10]}]})}}catch(e){}
 var st=document.createElement('style');
 st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
 document.head.appendChild(st);
@@ -214,7 +230,8 @@ addNews('Обновление: в расчёте для 1С','Обновлени
 addNews('Загрузка счёта или заказа покупателя в логистике','Загрузка счёта или заказа покупателя в логистике (альфа-тестирование): добавлена загрузка PDF со счётом или заказом покупателя. Инструмент работает некорректно, поэтому результат нужно обязательно проверять. Программа находит таблицу, переносит номенклатуру, количество и единицы измерения в таблицу логистики, а толщина определяется по названию из 1С');
 addNews('Подсветка сомнительных данных в логистике','Подсветка сомнительных данных в логистике: строки, в которых часть данных рассчитана или оценена приблизительно, теперь отмечаются красным текстом, а конкретные показатели (габариты, объём, вес), в точности которых нет уверенности, — светло-красной заливкой. Цифры остаются читаемыми. Над таблицей добавлено пояснение; ведутся работы по выяснению актуальной информации по этим позициям. Если данных по весу нет, показывается «н/д»');
 try{initHomeBtn()}catch(e){}
-addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистика» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
+addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистики» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
+addNews('Распознавание счёта в логистике','Распознавание счёта в логистике: строки из PDF теперь лучше сопоставляются с номенклатурой — числа упаковки в скобках и числа, приклеенные к единицам (гр/м2, мм), больше не мешают. Добавлены рейки, шайба, дюбель PROPLUG 8×40, воронка VORTEX 110, очиститель ПВХ, клей-герметик и стеклохолст CANVAS. В справочник добавлены соединительная лента PLASTGUARD и ПВХ металл FERROPLAST (габариты и вес — оценки, требуют подтверждения)');
 if(typeof matchProductOcr!=='function')return;
 var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
 var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
