@@ -29,11 +29,11 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <div class="top"><div class="top-title">Логистика для ЭТрН</div><div class="hint">Плиты ПЕНОПЛЭКС: объём в м³ кратно упаковкам, места и вес для ЭЗЗ</div></div>
 <div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Толщина, мм</th><th>Объём, м³</th><th>Упаковок (мест)</th><th>Вес нетто, кг</th><th>Вес брутто, кг</th><th>Вид упаковки</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button class="add" onclick="addRow()">+ Добавить строку</button>
-<div class="hint" style="margin-top:10px">Плотность для веса — 30 кг/м³, вес плёнки — 0,5 кг на упаковку. Объём должен делиться на объём упаковки без остатка.</div>
+<div class="hint" style="margin-top:10px;line-height:1.5">Вес упаковки — ориентировочный. Расчёт идёт по средней плотности марки (Основа, Комфорт, Кровля, Фасад, Уклоны, ТЕПЛЕКС — 30 кг/м³; Фундамент — 31; Гео — 32; Стена — 29), для Основы 20, 30, 40 и 100 мм — по данным дилеров. Вес плёнки — 0,2 кг на упаковку. Точный вес указан в товарных документах поставки. Объём должен делиться на объём упаковки без остатка.</div>
 </div>
 <div class="totals"><div class="total"><p class="total-label">Всего мест (упаковок)</p><p class="total-value" id="totalPlaces">0</p></div><div class="total"><p class="total-label">Общий объём</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Вес нетто</p><p class="total-value" id="totalNet">0 <small>кг</small></p></div><div class="total"><p class="total-label">Вес брутто</p><p class="total-value" id="totalGross">0 <small>кг</small></p></div></div>
 <div class="truck">
-<h3>Загрузка автомобиля — крытый кузов «бабочка»</h3>
+<h3>Загрузка автомобиля — крытый кузов «бабочка» (типовая машина)</h3>
 <div class="truck-grid">
 <div class="truck-box"><b>Объём кузова</b><div class="truck-row"><span>Вместимость</span><span>82 м³</span></div><div class="truck-row"><span>Занято</span><span id="vUsed">0 м³</span></div><div class="truck-row"><span>Осталось</span><span id="vLeft">82 м³</span></div><div class="bar"><i id="vBar"></i></div></div>
 <div class="truck-box"><b>Грузоподъёмность</b><div class="truck-row"><span>Вместимость</span><span>20 000 кг</span></div><div class="truck-row"><span>Занято</span><span id="wUsed">0 кг</span></div><div class="truck-row"><span>Осталось</span><span id="wLeft">20 000 кг</span></div><div class="bar"><i id="wBar"></i></div></div>
@@ -43,24 +43,25 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
-const DENSITY=30, PACK_EXTRA=0.5, TRUCK_VOL=82, TRUCK_W=20000;
+const FILM=0.2, TRUCK_VOL=82, TRUCK_W=20000;
 const P=[
-{name:"ПЕНОПЛЭКС Основа",th:[{t:20,p:20,v:0.2780},{t:30,p:13,v:0.2704},{t:40,p:10,v:0.2770},{t:50,p:8,v:0.2776},{t:60,p:5,v:0.2080},{t:80,p:5,v:0.2775},{t:100,p:4,v:0.2772},{t:120,p:3,v:0.2496},{t:150,p:2,v:0.2080}]},
-{name:"ПЕНОПЛЭКС Фасад",th:[{t:50,p:8,v:0.2776},{t:100,p:4,v:0.2772},{t:120,p:3,v:0.2496}]},
-{name:"ПЕНОПЛЭКС Гео",th:[{t:40,p:10,v:0.277},{t:50,p:8,v:0.2776},{t:60,p:5,v:0.208},{t:80,p:5,v:0.2775},{t:100,p:4,v:0.2772}]},
-{name:"ПЕНОПЛЭКС Гео С",th:[{t:40,p:10},{t:50,p:8},{t:100,p:4}]},
-{name:"ПЕНОПЛЭКС Кровля",th:[{t:30,p:13,v:0.2704},{t:40,p:10,v:0.277},{t:50,p:8,v:0.2776},{t:100,p:4,v:0.2772}]},
-{name:"ПЕНОПЛЭКС Комфорт",th:[{t:20,p:20,v:0.278},{t:30,p:13,v:0.2704},{t:40,p:10,v:0.277},{t:50,p:7,v:0.2429},{t:100,p:4,v:0.2772}]},
-{name:"ПЕНОПЛЭКС Комфорт (2385×585)",w:2385,h:585,th:[{t:30,p:13},{t:50,p:8}]},
-{name:"ПЕНОПЛЭКС Фундамент",th:[{t:50,p:7,v:0.2429},{t:100,p:4,v:0.2772}]},
-{name:"ПЕНОПЛЭКС Стена",th:[{t:50,p:7,v:0.2429},{t:100,p:4,v:0.2772}]},
-{name:"ТЕПЛЕКС",th:[{t:50,p:8}]},
-{name:"ПЕНОПЛЭКС Уклон A1",th:[{t:"10–30",p:20,v:0.278}]},
-{name:"ПЕНОПЛЭКС Уклон A2",th:[{t:"30–50",p:10,v:0.277}]},
-{name:"ПЕНОПЛЭКС Уклон B1",th:[{t:"10–30",p:20,v:0.278}]},
-{name:"ПЕНОПЛЭКС Уклон B2",th:[{t:"30–50",p:10,v:0.277}]}
+{name:"ПЕНОПЛЭКС Основа",d:30,th:[{t:20,p:20,v:0.2780,w:8.4},{t:30,p:13,v:0.2704,w:8.2},{t:40,p:10,v:0.2770,w:8.4},{t:50,p:8,v:0.2776},{t:60,p:5,v:0.2080},{t:80,p:5,v:0.2775},{t:100,p:4,v:0.2772,w:8.6},{t:120,p:3,v:0.2496},{t:150,p:2,v:0.2080}]},
+{name:"ПЕНОПЛЭКС Фасад",d:30,th:[{t:50,p:8,v:0.2776},{t:100,p:4,v:0.2772},{t:120,p:3,v:0.2496}]},
+{name:"ПЕНОПЛЭКС Гео",d:32,th:[{t:40,p:10,v:0.277},{t:50,p:8,v:0.2776},{t:60,p:5,v:0.208},{t:80,p:5,v:0.2775},{t:100,p:4,v:0.2772}]},
+{name:"ПЕНОПЛЭКС Гео С",d:32,th:[{t:40,p:10},{t:50,p:8},{t:100,p:4}]},
+{name:"ПЕНОПЛЭКС Кровля",d:30,th:[{t:30,p:13,v:0.2704},{t:40,p:10,v:0.277},{t:50,p:8,v:0.2776},{t:100,p:4,v:0.2772}]},
+{name:"ПЕНОПЛЭКС Комфорт",d:30,th:[{t:20,p:20,v:0.278},{t:30,p:13,v:0.2704},{t:40,p:10,v:0.277},{t:50,p:7,v:0.2429},{t:100,p:4,v:0.2772}]},
+{name:"ПЕНОПЛЭКС Комфорт (2385×585)",d:30,w:2385,h:585,th:[{t:30,p:13},{t:50,p:8}]},
+{name:"ПЕНОПЛЭКС Фундамент",d:31,th:[{t:50,p:7,v:0.2429},{t:100,p:4,v:0.2772}]},
+{name:"ПЕНОПЛЭКС Стена",d:29,th:[{t:50,p:7,v:0.2429},{t:100,p:4,v:0.2772}]},
+{name:"ТЕПЛЕКС",d:30,th:[{t:50,p:8}]},
+{name:"ПЕНОПЛЭКС Уклон A1",d:30,th:[{t:"10–30",p:20,v:0.278}]},
+{name:"ПЕНОПЛЭКС Уклон A2",d:30,th:[{t:"30–50",p:10,v:0.277}]},
+{name:"ПЕНОПЛЭКС Уклон B1",d:30,th:[{t:"10–30",p:20,v:0.278}]},
+{name:"ПЕНОПЛЭКС Уклон B2",d:30,th:[{t:"30–50",p:10,v:0.277}]}
 ];
 function volOf(prod,item){if(item.v)return item.v;const w=prod.w||1185,h=prod.h||585;return w*h*item.t/1e9*item.p}
+function packWeights(prod,item){const pv=volOf(prod,item);if(item.w)return{net:item.w-FILM,gross:item.w};const net=pv*prod.d;return{net:net,gross:net+FILM}}
 let rowCounter=0,sugItems=[],sugIndex=-1,sugRow=null;const $=id=>document.getElementById(id);
 function norm(s){return (s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'ks',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
@@ -77,7 +78,7 @@ function fillThicknesses(i){const p=findProduct($('p'+i).value),s=$('t'+i);if(!p
 function onProductInput(i){fillThicknesses(i);showSuggest(i)}
 function handleSuggestKey(e,i){const box=$('suggest');if(e.key==='Escape'){hideSuggest();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.style.display!=='block')showSuggest(i);if(!sugItems.length)return;e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;sugIndex=(sugIndex+dir+sugItems.length)%sugItems.length;[...box.children].forEach((c,k)=>c.classList.toggle('active',k===sugIndex));return}if(e.key==='Enter'&&box.style.display==='block'&&sugIndex>=0){e.preventDefault();chooseProduct(i,sugIndex)}}
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.suggest')&&!e.target.classList.contains('prod'))hideSuggest()});window.addEventListener('scroll',()=>{if($('suggest').style.display==='block'&&sugRow!==null)positionSuggest(sugRow)},{passive:true});window.addEventListener('resize',()=>{if($('suggest').style.display==='block'&&sugRow!==null)positionSuggest(sugRow)});
-function calculate(){const rows=[...document.querySelectorAll('#rows tr')];let tp=0,tv=0,tn=0,tg=0;rows.forEach(tr=>{const i=tr.querySelector('.prod').id.slice(1);const p=findProduct($('p'+i).value);const item=p?p.th[+$('t'+i).value]:null;const val=parseFloat($('v'+i).value);const op=$('op'+i),on=$('on'+i),og=$('og'+i),ou=$('ou'+i);ou.textContent=p?'Термоусадочная плёнка':'—';if(!p||!item||!isFinite(val)||val<=0){op.textContent='—';on.textContent='—';og.textContent='—';op.classList.remove('err','ok');return}const pv=volOf(p,item);const ratio=val/pv;const places=Math.round(ratio);if(Math.abs(ratio-places)>1e-4){op.textContent='Не делится кратно упаковке ('+fmt(pv,4)+' м³)';op.classList.add('err');op.classList.remove('ok');on.textContent='—';og.textContent='—';return}op.classList.remove('err');op.classList.add('ok');op.textContent=places+' уп.';const net=val*DENSITY;const gross=net+places*PACK_EXTRA;on.textContent=fmt(net,1);og.textContent=fmt(gross,1);tp+=places;tv+=val;tn+=net;tg+=gross});$('totalPlaces').textContent=tp;$('totalVolume').innerHTML=fmt(tv,3)+' <small>м³</small>';$('totalNet').innerHTML=fmt(tn,1)+' <small>кг</small>';$('totalGross').innerHTML=fmt(tg,1)+' <small>кг</small>';updateTruck(tv,tg)}
+function calculate(){const rows=[...document.querySelectorAll('#rows tr')];let tp=0,tv=0,tn=0,tg=0;rows.forEach(tr=>{const i=tr.querySelector('.prod').id.slice(1);const p=findProduct($('p'+i).value);const item=p?p.th[+$('t'+i).value]:null;const val=parseFloat($('v'+i).value);const op=$('op'+i),on=$('on'+i),og=$('og'+i),ou=$('ou'+i);ou.textContent=p?'Термоусадочная плёнка':'—';if(!p||!item||!isFinite(val)||val<=0){op.textContent='—';on.textContent='—';og.textContent='—';op.classList.remove('err','ok');return}const pv=volOf(p,item);const ratio=val/pv;const places=Math.round(ratio);if(Math.abs(ratio-places)>1e-4){op.textContent='Не делится кратно упаковке ('+fmt(pv,4)+' м³)';op.classList.add('err');op.classList.remove('ok');on.textContent='—';og.textContent='—';return}op.classList.remove('err');op.classList.add('ok');op.textContent=places+' уп.';const pw=packWeights(p,item);const net=places*pw.net;const gross=places*pw.gross;on.textContent=fmt(net,1);og.textContent=fmt(gross,1);tp+=places;tv+=val;tn+=net;tg+=gross});$('totalPlaces').textContent=tp;$('totalVolume').innerHTML=fmt(tv,3)+' <small>м³</small>';$('totalNet').innerHTML=fmt(tn,1)+' <small>кг</small>';$('totalGross').innerHTML=fmt(tg,1)+' <small>кг</small>';updateTruck(tv,tg)}
 function updateTruck(v,w){const vLeft=TRUCK_VOL-v;const wLeft=TRUCK_W-w;$('vUsed').textContent=fmt(v,2)+' м³';$('vLeft').textContent=fmt(vLeft,2)+' м³';$('wUsed').textContent=fmt(w,0)+' кг';$('wLeft').textContent=fmt(wLeft,0)+' кг';$('vBar').style.width=Math.min(100,v/TRUCK_VOL*100)+'%';$('wBar').style.width=Math.min(100,w/TRUCK_W*100)+'%';$('vBar').style.background=v>TRUCK_VOL?'#c0392b':'#D05F1E';$('wBar').style.background=w>TRUCK_W?'#c0392b':'#D05F1E'}
 for(let i=0;i<6;i++)addRow();
 </script>
