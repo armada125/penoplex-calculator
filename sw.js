@@ -1,5 +1,5 @@
-const CACHE = 'penoplex-v29';
-const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./transfer.js','./ocr-patch.js','./more-vody.mp3'];
+const CACHE = 'penoplex-v30';
+const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./ocr-patch.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -19,7 +19,7 @@ self.addEventListener('activate', function (e) {
 
 function injectPatches(html) {
   if (html.indexOf('transfer.js') === -1 && html.indexOf('</body>') !== -1) {
-    html = html.replace('</body>', '<script src="transfer.js"></script></body>');
+    html = html.replace('</body>', '<script src="transfer.js?v=2"></script></body>');
   }
   if (html.indexOf('ocr-patch.js') === -1 && html.indexOf('</body>') !== -1) {
     html = html.replace('</body>', '<script src="ocr-patch.js?v=4"></script></body>');
