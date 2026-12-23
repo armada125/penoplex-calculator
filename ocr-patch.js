@@ -1,4 +1,9 @@
 (function(){
+if(location.pathname.indexOf('logistics')!==-1){
+var st=document.createElement('style');
+st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
+document.head.appendChild(st);
+}
 if(typeof matchProductOcr!=='function')return;
 var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
 var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
