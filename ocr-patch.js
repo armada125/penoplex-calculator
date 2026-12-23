@@ -54,4 +54,13 @@ if(!best)return null;
 if(/^пеноплекс/.test(unify(best))&&OTHER_BRANDS.test(L))return null;
 return best
 };
+var baseMatch=window.matchProductOcr;
+window.matchProductOcr=function(text){
+var r=baseMatch(text);
+if(r&&/гео\s*с$/.test(String(r).toLowerCase().replace(/ё/g,'е'))){
+var s=String(text||'').toLowerCase().replace(/ё/g,'е');
+if(!/(^|[^а-яa-z])(гео|geo)[\s-]*(с|c)($|[^а-яa-z])/.test(s))return null;
+}
+return r;
+};
 })();
