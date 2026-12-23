@@ -25,6 +25,9 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 .egg-msg.show{display:flex}
 .egg-text{max-width:92vw;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:clamp(20px,5vw,44px);line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.15)}
 .egg-text span{display:inline}
+.snow{position:absolute;top:-8vh;color:#9cc8e8;pointer-events:none;user-select:none;will-change:transform;animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes snowfall{0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0}10%{opacity:.95}85%{opacity:.85}100%{transform:translate3d(var(--drift,20px),110vh,0) rotate(360deg);opacity:0}}
+#snowLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 </style>
 </head>
 <body>
@@ -38,14 +41,15 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <a class="menu-btn" href="instruction.html">Инструкция</a>
 <div class="news"><h3>Что нового:</h3><div class="news-list" id="newsList"></div></div>
 </div>
-<div class="footer"><div class="ver">ver. 3.0</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 3.1</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
-<div id="eggMsg" class="egg-msg"><div id="eggText" class="egg-text"></div></div>
+<div id="eggMsg" class="egg-msg"><div id="snowLayer"></div><div id="eggText" class="egg-text"></div></div>
 <audio id="eggAudio" src="more-vody.mp3" preload="auto"></audio>
 <script>
 (function(){var C=[
+['23.12.2026','Нумерация строк (ver. 3.1): в расчёте для 1С и в логистике слева от каждой строки появился её номер, а рядом — кнопка ✕. По последнему номеру видно, сколько позиций должно быть после переноса и загрузки в 1С, поэтому потерянную номенклатуру легко найти'],
 ['23.12.2026','Удаление строк (ver. 3.0): в логистике и в расчёте для 1С слева от каждой строки появилась кнопка ✕. Нажатие удаляет строку целиком — номенклатуру, толщину, количество и все расчёты. Итоги пересчитываются сразу, а если строк не осталось, появляется одна пустая'],
-['23.12.2026','Выгрузка расчёта в 1С (ver. 2.9): под таблицей расчёта появилась кнопка «Выгрузка файла для 1С». Она сохраняет файл с колонками «Номенклатура», «Количество», «Ед.», «Толщина» — его можно открыть в Excel, сохранить как xlsx и загрузить в «Заказ покупателя» через «Загрузить из внешнего источника». Так позиции из нашего расчёта попадают в заказы 1С без ручного набора, а названия берутся из справочника вашей базы'],
+['23.12.2026','Выгрузка расчёта в 1С (ver. 2.9): под таблицей расчёта появилась кнопка «Выгрузка файла для 1С». Она сохраняет файл с колонками «Номенклатура», «Количество», «Ед.», «Толщина» — его можно открыть в Excel, сохранить как xlsx и загрузить в «Заказ покупателя» через «Заполнить» → «Заполнить из документа». Так позиции из нашего расчёта попадают в заказы 1С без ручного набора, а названия берутся из справочника вашей базы'],
 ['23.12.2026','Две кнопки под расчётом (ver. 2.8–2.9): «Перенос данных в раздел Логистика для ЭТрН» и «Выгрузка файла для 1С» стоят в один ряд, одинакового цвета и шрифта. На узком экране текст переносится внутри кнопок, вёрстка не ломается'],
 ['23.12.2026','Перенос расчёта из 1С в логистику (ver. 2.3–2.4): под таблицей на странице расчёта появилась кнопка «Перенос данных в раздел Логистика для ЭТрН». Номенклатура с количеством автоматически заполняет строки логистики с первой строки: подставляются название, толщина, количество, места, объём и вес. Площадь переводится в объём по толщине, упаковки — в объём или штуки. Позиции, которых нет в справочнике логистики, вставляются текстом с пометкой в верхней плашке'],
 ['23.12.2026','Конвертация квадраты/кубы (ver. 2.4): в единицах появился вариант «упак.» — введите число упаковок и получите площадь, объём и количество плит в них. Голосовой ввод понимает «три упаковки», «пачку» и подобные фразы'],
@@ -102,8 +106,11 @@ var L=document.getElementById('newsList');if(L){C.forEach(function(r){var d=docu
 </script>
 <script>
 (function(){var clicks=0,timer=null;var hdr=document.getElementById('eggHeader');
+var FLAKES=['❄','❅','❆','✻','∗'];
+function makeSnow(host){host.innerHTML='';var w=window.innerWidth;var count=w<600?28:52;for(var i=0;i<count;i++){var s=document.createElement('span');s.className='snow';s.textContent=FLAKES[i%FLAKES.length];var size=8+Math.random()*16;s.style.fontSize=size.toFixed(0)+'px';s.style.left=(Math.random()*100).toFixed(2)+'%';s.style.opacity=(0.5+Math.random()*0.5).toFixed(2);s.style.animationDuration=(4+Math.random()*7).toFixed(1)+'s';s.style.animationDelay=(-Math.random()*10).toFixed(1)+'s';s.style.setProperty('--drift',(Math.random()*160-80).toFixed(0)+'px');host.appendChild(s);}}
 function trigger(){var a=document.getElementById('eggAudio');if(a){try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
-var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show');},9000);}
+var box=document.getElementById('eggMsg'),txt=document.getElementById('eggText');txt.innerHTML='';var s='Морской привет от Иванова с города Владивостока:)))';var chars=Array.from(s);chars.forEach(function(ch,i){if(ch===' '){txt.appendChild(document.createTextNode(' '));return;}var sp=document.createElement('span');sp.textContent=ch;sp.style.color='hsl('+((i*24)%360)+',85%,45%)';txt.appendChild(sp);});
+makeSnow(document.getElementById('snowLayer'));box.classList.add('show');clearTimeout(box._t);box._t=setTimeout(function(){box.classList.remove('show')},11000);}
 hdr.addEventListener('click',function(){clicks++;clearTimeout(timer);timer=setTimeout(function(){clicks=0;},2500);if(clicks>=6){clicks=0;trigger();}});
 })();
 </script>

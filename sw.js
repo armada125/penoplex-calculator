@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v13';
+const CACHE = 'penoplex-v14';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./transfer.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
