@@ -5,12 +5,14 @@
     else document.addEventListener('DOMContentLoaded',fn);
   }
 
-  function makeButton(text,color,handler,id){
+  var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
+
+  function makeButton(text,handler,id){
     var btn=document.createElement('button');
     btn.id=id;
     btn.type='button';
     btn.textContent=text;
-    btn.style.cssText='width:100%;margin-top:10px;border:0;border-radius:13px;padding:14px;font-size:15px;font-weight:750;background:'+color+';color:#fff;cursor:pointer';
+    btn.style.cssText=BTN_STYLE;
     btn.onclick=handler;
     return btn;
   }
@@ -19,8 +21,11 @@
     if(document.getElementById('toLogisticsBtn'))return;
     var card=document.querySelector('.card');
     if(!card)return;
-    card.appendChild(makeButton('Перенос данных в раздел Логистика для ЭТрН','#D05F1E',transfer,'toLogisticsBtn'));
-    card.appendChild(makeButton('Выгрузка файла для 1С','#111',exportCsv,'toCsvBtn'));
+    var bar=document.createElement('div');
+    bar.style.cssText='display:flex;gap:10px;margin-top:10px;align-items:stretch';
+    bar.appendChild(makeButton('Перенос данных в раздел Логистика для ЭТрН',transfer,'toLogisticsBtn'));
+    bar.appendChild(makeButton('Выгрузка файла для 1С',exportCsv,'toCsvBtn'));
+    card.appendChild(bar);
   }
 
   function rowData(){
@@ -53,7 +58,7 @@
     var data=rowData();
     var btn=document.getElementById('toLogisticsBtn');
     if(!data.length){
-      if(btn)btn.textContent='Нет заполненных строк для переноса';
+      if(btn)btn.textContent='Нет заполненных строк';
       setTimeout(function(){if(btn)btn.textContent='Перенос данных в раздел Логистика для ЭТрН'},2200);
       return;
     }
@@ -82,7 +87,7 @@
     var btn=document.getElementById('toCsvBtn');
     var data=rowData();
     if(!data.length){
-      if(btn)btn.textContent='Нет заполненных строк для выгрузки';
+      if(btn)btn.textContent='Нет строк для выгрузки';
       setTimeout(function(){if(btn)btn.textContent='Выгрузка файла для 1С'},2200);
       return;
     }
@@ -103,7 +108,7 @@
     document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url)},1500);
     if(btn){
-      btn.textContent='Файл сохранён: '+data.length+' строк';
+      btn.textContent='Сохранено: '+data.length+' строк';
       setTimeout(function(){btn.textContent='Выгрузка файла для 1С'},2600);
     }
   }
