@@ -112,7 +112,7 @@
       th.className='numhead';
       th.style.cssText='width:26px';
       head.insertBefore(th,head.firstChild);
-    }
+      }
     if(head&&!head.querySelector('.delhead')){
       var th2=document.createElement('th');
       th2.className='delhead';
@@ -156,6 +156,26 @@
     }
   }
 
+  /* значение из колонки «Кратно упаковкам»: именно оно уходит в логистику и в 1С */
+  function packQty(tr){
+    var table=tr.closest('table');
+    if(!table)return null;
+    var head=table.querySelector('thead tr');
+    if(!head)return null;
+    var ths=head.children,idx=-1;
+    for(var i=0;i<ths.length;i++){
+      if(/кратн/i.test(ths[i].textContent||'')){idx=i;break}
+    }
+    if(idx<0)return null;
+    var td=tr.children[idx];
+    if(!td)return null;
+    var inp=td.querySelector('input,select');
+    var raw=inp?inp.value:td.textContent;
+    var s=String(raw==null?'':raw).replace(/[\s\u00a0]/g,'').replace(/,/g,'.').replace(/[^\d.]/g,'');
+    var v=parseFloat(s);
+    return isFinite(v)&&v>0?v:null;
+  }
+
   function rowData(){
     var out=[];
     var rows=document.querySelectorAll('#rows tr');
@@ -174,6 +194,8 @@
       }
       var qtyInput=tr.querySelector('.num');
       var qty=qtyInput?parseFloat(String(qtyInput.value).replace(',','.')):NaN;
+      var rounded=packQty(tr);
+      if(rounded!=null)qty=rounded;
       if(!isFinite(qty)||qty<=0)continue;
       var unitSel=tr.querySelector('select[id^="u"]');
       var unit=unitSel?unitSel.value:'m3';
