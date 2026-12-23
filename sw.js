@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v26';
+const CACHE = 'penoplex-v27';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./transfer.js','./ocr-patch.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -17,7 +17,7 @@ self.addEventListener('activate', function (e) {
   );
 });
 
-function injectConvert(html) {
+function injectPatches(html) {
   if (html.indexOf('transfer.js') === -1 && html.indexOf('</body>') !== -1) {
     html = html.replace('</body>', '<script src="transfer.js"></script></body>');
   }
@@ -34,15 +34,16 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate') {
     var isConvert = /convert\.html(\?|$)/.test(req.url);
+    var isHome = /\/(\?|$)|index\.html(\?|$)/.test(req.url);
     e.respondWith(
       fetch(req).then(function (res) {
-        if (!isConvert || !res || !res.ok) {
+        if ((!isConvert && !isHome) || !res || !res.ok) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
           return res;
         }
         return res.text().then(function (html) {
-          var out = injectConvert(html);
+          var out = injectPatches(html);
           return new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers });
         });
       }).catch(function () {
