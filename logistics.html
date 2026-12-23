@@ -30,9 +30,9 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <div class="veh"><label for="vehicle">Транспорт:</label><select id="vehicle" onchange="setVehicle(this.value)"><option value="truck5">Грузовой автомобиль 5 т, крытый кузов (фургон) — 27 м³</option><option value="truck10">Грузовой автомобиль 10 т, крытый кузов (фургон) — 47 м³</option><option value="truck" selected>Грузовой автомобиль 20 т, крытый кузов (фургон) — 82 м³</option><option value="c20">Контейнер 20 футов (23 м³ / 28 т)</option><option value="c40">Контейнер 40 футов (63 м³ / 26,7 т)</option></select></div>
 <div class="scroll"><table><thead><tr><th>Номенклатура</th><th>Толщина</th><th>Количество</th><th>Мест</th><th>Длина, м</th><th>Ширина, м</th><th>Высота, м</th><th>Объём позиции, м³</th><th>Вес нетто, кг</th><th>Вес брутто, кг</th><th>Вид упаковки</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button class="add" onclick="addRow()">+ Добавить строку</button>
-<div class="hint" style="margin-top:10px;line-height:1.5">Плиты вводятся в м³, мембраны и геотекстиль — в м² площади, крепёж — в штуках. Для плит габариты места — длина и ширина плиты, высота = число плит × толщина. Для рулонов место — рулон: длина полотна и диаметр. Для крепежа место — коробка. Количество должно делиться на объём упаковки, площадь рулона или число штук в упаковке без остатка. Поддон не учитывается. Диаметры рулонов и вес крепежа — расчётные или каталожные оценки.</div>
+<div class="hint" style="margin-top:10px;line-height:1.5">Плиты вводятся в м³, мембраны и геотекстиль — в м² площади, крепёж и баллоны — в штуках. Для плит габариты места — длина и ширина плиты, высота = число плит × толщина. Для рулонов место — рулон: длина полотна и диаметр. Для крепежа и баллонов место — коробка. Количество должно делиться на объём упаковки, площадь рулона или число штук в упаковке без остатка. Поддон не учитывается. Диаметры рулонов и вес баллонов — расчётные оценки.</div>
 </div>
-<div class="totals"><div class="total"><p class="total-label">Всего мест</p><p class="total-value" id="totalPlaces">0</p></div><div class="total"><p class="total-label">Общий объём</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Вес нетто</p><p class="total-value" id="totalNet">0 <small>кг</small></p></div><div class="total"><p class="total-label">Вес брутто</p><p class="total-value" id="totalGross">0 <small>кг</small></p></div></div>
+<div class="totals"><div class="total"><p class="total-label">Всего мест</p><div class="total-value" id="totalPlaces">0</div></div><div class="total"><p class="total-label">Общий объём</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div><div class="total"><p class="total-label">Вес нетто</p><p class="total-value" id="totalNet">0 <small>кг</small></p></div><div class="total"><p class="total-label">Вес брутто</p><p class="total-value" id="totalGross">0 <small>кг</small></p></div></div>
 <div class="truck">
 <h3 id="truckTitle">Загрузка грузового автомобиля 20 т, крытый кузов (фургон), 82 м³</h3>
 <div class="truck-grid">
@@ -40,7 +40,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <div class="truck-box"><b>Грузоподъёмность</b><div class="truck-row"><span>Вместимость</span><span id="capWeight">20 000 кг</span></div><div class="truck-row"><span>Занято</span><span id="wUsed">0 кг</span></div><div class="truck-row"><span>Осталось</span><span id="wLeft">20 000 кг</span></div><div class="bar"><i id="wBar"></i></div></div>
 </div>
 </div>
-<div class="footer"><div class="ver">ver. 1.7</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 1.8</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <script>
@@ -85,6 +85,8 @@ const P=[
 {name:"Стеклохолст PLASTFOIL CANVAS 100",kind:"roll",unit:"м²",th:[{t:"100 м²",area:100,rw:10,rd:0.30,len:1.0}]},
 {name:"Противопожарная ткань Fire Protect PVC 500",kind:"roll",unit:"м²",th:[{t:"25 м²",area:25,rw:12.5,rd:0.30,len:1.0}]},
 {name:"Пароизоляционная плёнка 200 мкм, рукав 1500 мм",kind:"roll",unit:"м²",th:[{t:"300 м²",area:300,rw:57,rd:0.45,len:1.5}]},
+{name:"Пена монтажная в баллонах (12 шт/уп)",kind:"pcs",unit:"шт",th:[{t:"12 шт/уп",pack:12,dims:[0.34,0.27,0.21],gw:10.8}]},
+{name:"Клей-герметик полиуретановый 600 мл (20 шт/уп)",kind:"pcs",unit:"шт",th:[{t:"20 шт/уп",pack:20,dims:[0.37,0.26,0.26],gw:18.4}]},
 {name:"Саморез для анкер-втулки PROPLUG 4,8×50 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.07}]},
 {name:"Саморез для анкер-втулки PROPLUG 4,8×60 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.35}]},
 {name:"Саморез для анкер-втулки PROPLUG 4,8×70 св.",kind:"pcs",unit:"шт",th:[{t:"250 шт/уп",pack:250,dims:[0.39,0.29,0.23],gw:1.57}]},
