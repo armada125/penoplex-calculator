@@ -5,8 +5,50 @@
     var el = document.querySelector('.footer .ver');
     if (el) el.textContent = 'ver. ' + VER;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp);
-  else stamp();
+
+  function dv(s){
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(s||'').trim());
+    return m ? (+m[3])*10000 + (+m[2])*100 + (+m[1]) : 0;
+  }
+
+  function sortNews(){
+    var L = document.getElementById('newsList');
+    if (!L) return;
+    var items = [].slice.call(L.children).filter(function(n){
+      return n.nodeType === 1 && String(n.className).indexOf('news-item') !== -1;
+    });
+    if (items.length < 2) return;
+    var sorted = items.slice().sort(function(a, b){
+      var da = a.querySelector('.news-date'), db = b.querySelector('.news-date');
+      return dv(db ? db.textContent : '') - dv(da ? da.textContent : '');
+    });
+    var same = sorted.every(function(n, i){ return n === items[i]; });
+    if (same) return;
+    sorted.forEach(function(n){ L.appendChild(n); });
+  }
+
+  function plainNews(){
+    var s = document.getElementById('newsPlain');
+    if (s || !document.head) return;
+    s = document.createElement('style');
+    s.id = 'newsPlain';
+    s.textContent = '.news-item .news-text,.news-item.news-red .news-text{color:#222!important}';
+    document.head.appendChild(s);
+  }
+
+  function tidy(){
+    plainNews();
+    sortNews();
+  }
+
+  function boot(){
+    stamp();
+    tidy();
+    setInterval(tidy, 700);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 
   var reloading = false;
   function reloadOnce(){
