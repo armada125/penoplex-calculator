@@ -2,6 +2,8 @@
 try{
 if(!/convert\.html/.test(location.pathname))return;
 var fi=document.getElementById('ocrFile');if(!fi)return;
+var st0=document.getElementById('ocrStatus');
+if(st0){var b=document.createElement('div');b.id='cfixBadge';b.style.cssText='margin-top:6px;font-size:11px;color:#2e7d32;font-weight:700';b.textContent='Проверка толщины плит: включена';st0.parentNode.insertBefore(b,st0.nextSibling)}
 function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[х×]/g,' ').replace(/[–—]/g,'-')}
 function grab(f){
 window.__cnvText='';
@@ -18,6 +20,10 @@ fr.readAsArrayBuffer(f);
 }
 fi.addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)grab(f)},true);
 function hasNum(n){var t=window.__cnvText;if(!t)return true;var re=new RegExp('(^|[^0-9.,])'+n.replace('.','[.,]')+'([^0-9]|$)');return re.test(t)}
+function prodOf(tr){
+var ins=tr.querySelectorAll('input');
+for(var i=0;i<ins.length;i++){var v=String(ins[i].value||'');if(/пенопл[эе]кс|теплекс/i.test(v))return ins[i]}
+return null}
 function unrec(name,qty){
 var list=document.getElementById('ocrUnrecList');var box=document.getElementById('ocrUnrec');
 if(!list)return;
@@ -30,20 +36,21 @@ d.appendChild(i1);d.appendChild(i2);d.appendChild(sp);list.appendChild(d);
 }
 function checkRow(tr){
 if(!tr||!tr.querySelector)return;
-var p=tr.querySelector('input.prod');if(!p)return;
+var p=prodOf(tr);if(!p)return;
 var v=String(p.value||'');
-if(!/пенопл[эе]кс|теплекс/i.test(v))return;
 var sel=tr.querySelector('select');if(!sel||!sel.options.length)return;
 var tv=sel.options[sel.selectedIndex].text||'';
 var m=tv.match(/\d+(?:[.,]\d+)?/);if(!m)return;
 var n=m[0].replace(',','.');
 if(hasNum(n))return;
-var q='';var ins=tr.querySelectorAll('input');if(ins.length>1)q=ins[1].value;
+var q='';var ins=tr.querySelectorAll('input');
+for(var i=0;i<ins.length;i++){if(ins[i]!==p){q=ins[i].value;break}}
 unrec(v,q);tr.parentNode.removeChild(tr);
 try{if(typeof calculate==='function')calculate()}catch(e){}
 var st=document.getElementById('ocrStatus');
 if(st)st.textContent='Толщина не найдена в документе — позиция перенесена в «Не удалось распознать».';
 }
+function scan(){document.querySelectorAll('#rows tr').forEach(function(tr){checkRow(tr)})}
 var rows=document.getElementById('rows');
 if(rows){
 var mo=new MutationObserver(function(muts){
@@ -51,5 +58,6 @@ muts.forEach(function(m){m.addedNodes.forEach(function(nd){if(nd.nodeType===1&&n
 });
 mo.observe(rows,{childList:true});
 }
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='ocrFile')setTimeout(scan,2500)},true);
 }catch(e){}
 })();
