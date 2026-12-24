@@ -1,0 +1,21 @@
+name: Patch convert
+on:
+  push:
+    paths:
+      - 'tools/patch_thickness.py'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: python3 tools/patch_thickness.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@github.com"
+          git add convert.html
+          git commit -m "fix(convert): неизвестная толщина уходит в нераспознанные [skip ci]" || exit 0
+          git push
