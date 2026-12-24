@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v37';
+const CACHE = 'penoplex-v38';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -13,7 +13,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    }).then(function (clients) { return clients.claim(); })
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
@@ -25,7 +25,7 @@ function injectPatches(html, withTransfer) {
     html = html.replace('</body>', '<script src="ocr-patch.js?v=7"></script></body>');
   }
   if (html.indexOf('brand.js') === -1 && html.indexOf('</body>') !== -1) {
-    html = html.replace('</body>', '<script src="brand.js?v=1"></script></body>');
+    html = html.replace('</body>', '<script src="brand.js?v=2"></script></body>');
   }
   return html;
 }
@@ -77,7 +77,7 @@ self.addEventListener('fetch', function (e) {
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      }).catch(function () { return cached; })
+      }).catch(function () { return cached; });
     })
   );
 });
