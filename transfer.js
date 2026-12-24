@@ -9,41 +9,29 @@
     }
   }
 
-  /* Геотекстиль TERRAISOL: в 1С актуальны только 5 позиций.
-     Все остальные варианты (старые плотности, ГЕОТЕК и пр.) удаляем,
-     чтобы они никогда не подтягивались в выгрузку. */
-  var GEO_1C=[
-    {name:'Геотекстиль TERRAISOL 150 гр/м2 (200 м2), 2х100 м',area:200},
-    {name:'Геотекстиль TERRAISOL 300 гр/м2 (100 м2), 2х50 м',area:100},
-    {name:'Геотекстиль TERRAISOL ЭКО 150 гр/м2 (100 м2), 2х50 м',area:100},
-    {name:'Геотекстиль TERRAISOL ЭКО 500 гр/м2 (100 м2), 2х50 м',area:100},
-    {name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м',area:100}
+  /* Геотекстиль TERRAISOL: в 1С только пять актуальных позиций.
+     Плотность берём из спецификации, площадь рулона — 100 или 200 м2. */
+  var GEO_CATALOG=[
+    {d:150,eco:false,area:200,name:'Геотекстиль TERRAISOL 150 гр/м2 (200 м2), 2х100 м'},
+    {d:300,eco:false,area:100,name:'Геотекстиль TERRAISOL 300 гр/м2 (100 м2), 2х50 м'},
+    {d:150,eco:true,area:100,name:'Геотекстиль TERRAISOL ЭКО 150 гр/м2 (100 м2), 2х50 м'},
+    {d:500,eco:true,area:100,name:'Геотекстиль TERRAISOL ЭКО 500 гр/м2 (100 м2), 2х50 м'},
+    {d:150,eco:false,area:100,name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м'}
   ];
-  function isGeotextile(n){
-    return /геотекстил|geotextil|геотек|полотно нетканое/i.test(String(n||''));
+
+  function isGeoName(n){
+    return /геотекстиль|геотек|полотно нетканое/i.test(String(n||''));
   }
-  function applyGeoCatalog(){
-    if(typeof PRODUCTS==='undefined'||!PRODUCTS)return;
-    for(var i=PRODUCTS.length-1;i>=0;i--){
-      if(PRODUCTS[i]&&isGeotextile(PRODUCTS[i].name))PRODUCTS.splice(i,1);
+
+  if(typeof PRODUCTS!=='undefined'&&PRODUCTS.length){
+    for(var gi=PRODUCTS.length-1;gi>=0;gi--){
+      if(PRODUCTS[gi]&&isGeoName(PRODUCTS[gi].name))PRODUCTS.splice(gi,1);
     }
-    for(var g=0;g<GEO_1C.length;g++){
-      var it=GEO_1C[g];
-      PRODUCTS.push({name:it.name,unit:'м²',th:[{t:'—',area:it.area}],p:true});
-    }
-    /* перестраиваем уже созданные выпадающие списки номенклатуры */
-    var opts='<option value="">— выберите —</option>';
-    for(var k=0;k<PRODUCTS.length;k++){
-      opts+='<option value="'+k+'">'+PRODUCTS[k].name+'</option>';
-    }
-    var sels=document.querySelectorAll('select.prod');
-    for(var s=0;s<sels.length;s++){
-      var cur=sels[s].value;
-      sels[s].innerHTML=opts;
-      if(cur!==''&&PRODUCTS[+cur])sels[s].value=cur;
+    for(var gj=0;gj<GEO_CATALOG.length;gj++){
+      var e=GEO_CATALOG[gj];
+      PRODUCTS.push({name:e.name,unit:'м²',th:[{t:'—',area:e.area}],p:true});
     }
   }
-  applyGeoCatalog();
 
   var SHOW_MAP_BUTTON=false;
   var MAP_KEY='penoplexMap1c';
@@ -108,10 +96,11 @@
     }
   }
 
+  /* версия страницы расчёта — чтобы было видно, что код обновился */
   function bumpVersion(){
     if(location.pathname.indexOf('convert')===-1)return;
     var v=document.querySelector('.footer .ver');
-    if(v)v.textContent='ver. 2.5';
+    if(v)v.textContent='ver. 2.4';
   }
 
   function recalc(){
@@ -198,6 +187,7 @@
     }
   }
 
+  /* значение из колонки «Кратно упаковкам»: именно оно уходит в логистику и в 1С */
   function packQty(tr){
     var table=tr.closest('table');
     if(!table)return null;
@@ -275,6 +265,7 @@
     return s;
   }
 
+  /* ---------- подбор имени под 1С: название + толщина ---------- */
   function plainName(s){
     return String(s||'').toLowerCase()
       .replace(/ё/g,'е')
@@ -322,6 +313,7 @@
     return best;
   }
 
+  /* имя плиты по образцу 1С: ПЕНОПЛЭКС ОСНОВА (40х585х1185) 0,277 м3, 10 листов */
   function boardName(ourName,thick){
     if(typeof PRODUCTS==='undefined'||!PRODUCTS)return null;
     var base=plainName(ourName);
@@ -345,6 +337,7 @@
     return null;
   }
 
+  /* мембраны: точное имя из списка 1С */
   function membraneName(ourName,thick){
     var base=plainName(ourName);
     for(var i=0;i<CATALOG_1C.length;i++){
@@ -356,7 +349,32 @@
     return null;
   }
 
+  /* геотекстиль: плотность из спецификации + площадь рулона 100/200 м2 */
+  function textileName(ourName){
+    var n=plainName(ourName);
+    if(n.indexOf('terraisol')<0)return null;
+    var eco=/эко/.test(n);
+    var dens=null,m=n.match(/(\d{2,3})\s*гр/);
+    if(m)dens=parseInt(m[1],10);
+    if(dens==null){m=n.match(/плотность\s*(\d{2,3})/);if(m)dens=parseInt(m[1],10)}
+    if(dens==null)dens=150;
+    if(eco&&dens!==150&&dens!==500)dens=500;
+    if(!eco&&dens!==150&&dens!==300)dens=150;
+    var area=(/\(200 м2\)|2x100/.test(n))?200:100;
+    var best=null;
+    for(var i=0;i<GEO_CATALOG.length;i++){
+      var e=GEO_CATALOG[i];
+      if(e.d===dens&&e.eco===eco){
+        if(e.area===area)return e.name;
+        if(!best)best=e.name;
+      }
+    }
+    return best;
+  }
+
   function resolveName(ourName,thick){
+    var geo=textileName(ourName);
+    if(geo)return geo;
     if(thick==null)return null;
     var base=plainName(ourName);
     if(!base)return null;
@@ -411,6 +429,7 @@
     }
   }
 
+  /* ---------- сопоставление (скрыто, код сохранён) ---------- */
   function norm(s){
     return String(s).toLowerCase()
       .replace(/ё/g,'е')
