@@ -113,11 +113,21 @@ var nums=(String(text).replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.
 var tv=p.th.map(function(t){var m=String(t.t).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):NaN});
 for(var i=0;i<nums.length;i++){for(var j=0;j<tv.length;j++){if(Math.abs(nums[i]-tv[j])<1e-6)return j}}
 return -1}
-var QR=/(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(м3|м³|м2|м²|шт|упак|уп|рул|компл|пог\.?\s?м|м\.?\s?п|м)(?![a-zа-я0-9²³])/gi;
+var QR=/(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(м3|м³|м2|м²|шт|упак|уп|рул|компл|пог\.?\s?м|м\.?\s?м|м)(?![a-zа-я0-9²³])/gi;
+function dimLike(t,x){
+var before=t.slice(Math.max(0,x.i-16),x.i).toLowerCase().replace(/ё/g,'е');
+if(/(d|dn|ду|диаметр|толщ|ширин|длин|высот|глубин|размер)\s*[=:№-]?\s*$/.test(before))return true;
+var after=t.slice(x.i+x.len,x.i+x.len+4).toLowerCase();
+if(/^\s*м/.test(after))return true;
+if(/^\s*[xх×]\s*\d/.test(after))return true;
+return false}
 function qtyOf(t){
 var ms=[],m;QR.lastIndex=0;
 while((m=QR.exec(t)))ms.push({i:m.index,len:m[0].length,q:m[1],u:m[2]});
 if(!ms.length)return null;
+var good=[];
+for(var k=0;k<ms.length;k++){if(!dimLike(t,ms[k]))good.push(ms[k])}
+if(good.length)ms=good;
 var pick=null;
 for(var k=ms.length-1;k>=0;k--){var after=t.slice(ms[k].i+ms[k].len);if(/\d[\d\s\u00a0]*[.,]\d{2}(?!\d)/.test(after)){pick=ms[k];break}}
 if(!pick)pick=ms[ms.length-1];
@@ -209,7 +219,7 @@ bad.forEach(function(b){unr.appendChild(el('div',null,b.n+(b.q?' — '+b.q+' '+b
 drop.onclick=function(){fi.click()};
 fi.onchange=function(){var f=fi.files[0];fi.value='';handle(f)};
 drop.ondragover=function(e){e.preventDefault();drop.classList.add('over')};
-drop.ondragleave=function(){drop.classList.remove('over')};
+drop.ondragleave=function(e){drop.classList.remove('over')};
 drop.ondrop=function(e){e.preventDefault();drop.classList.remove('over');var f=e.dataTransfer.files[0];if(f)handle(f)};
 }
 function initUnsure(){
