@@ -56,9 +56,9 @@ export function parseUnit(line){
 /** Индекс строки-заголовка «Спецификация». Повторы в колонтитулах не сбивают разбор. */
 export function findSpecStart(lines){
   for (let i = 0; i < lines.length; i++) {
-    const s = lines[i].toLowerCase().replace(/\s+/g, ' ').trim();
-    if (s === 'спецификация') return i;
-    if (/^спецификация\s+(ед\.?\s*изм|участок|всего)/.test(s)) return i;
+    const s = lines[i].toLowerCase().replace(/[^a-zа-яё0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) continue;
+    if (/^спецификация\b/.test(s)) return i;
   }
   return -1;
 }
