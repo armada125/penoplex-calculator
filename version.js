@@ -8,13 +8,33 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp);
   else stamp();
 
-  if (!('serviceWorker' in navigator)) return;
-
   var reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function(){
+  function reloadOnce(){
     if (reloading) return;
     reloading = true;
     location.reload();
+  }
+
+  window.updateApp = function(){
+    try {
+      if (!('caches' in window)) { reloadOnce(); return; }
+      caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }).then(function(){
+        if ('serviceWorker' in navigator) {
+          return navigator.serviceWorker.getRegistrations().then(function(rs){
+            return Promise.all(rs.map(function(r){ return r.unregister(); }));
+          });
+        }
+      }).then(function(){ reloadOnce(); }).catch(function(){ reloadOnce(); });
+    } catch (e) { reloadOnce(); }
+  };
+
+  if (!('serviceWorker' in navigator)) return;
+
+  navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+  navigator.serviceWorker.addEventListener('message', function(e){
+    if (e && e.data === 'APP_UPDATED') reloadOnce();
   });
 
   function check(reg){
@@ -28,7 +48,7 @@
       var nw = reg.installing;
       if (!nw) return;
       nw.addEventListener('statechange', function(){
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+        if (nw.state === 'installed') {
           try { nw.postMessage('SKIP_WAITING'); } catch (e) {}
         }
       });
@@ -37,5 +57,6 @@
       if (document.visibilityState === 'visible') check(reg);
     });
     window.addEventListener('online', function(){ check(reg); });
+    window.addEventListener('pageshow', function(ev){ if (ev.persisted) check(reg); });
   }).catch(function(){});
 })();
