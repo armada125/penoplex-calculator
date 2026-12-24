@@ -1,6 +1,6 @@
 /* Версия, сортировка новостей и обычный цвет записей */
 (function(){
-  var VER = '2.8';
+  var VER = '2.9';
 
   function stamp(){
     var el = document.querySelector('.footer .ver');
