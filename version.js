@@ -1,6 +1,9 @@
-/* Версия страницы и быстрое обновление приложения */
+/* Версия страницы, сортировка новостей и проверка кэша при каждом переходе */
 (function(){
   var VER = '2.8';
+  var KEY = 'px_cache_ver';
+  var reloading = false;
+
   function stamp(){
     var el = document.querySelector('.footer .ver');
     if (el) el.textContent = 'ver. ' + VER;
@@ -41,28 +44,73 @@
     sortNews();
   }
 
-  function boot(){
-    stamp();
-    tidy();
-    setInterval(tidy, 700);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-
-  var reloading = false;
   function reloadOnce(){
     if (reloading) return;
     reloading = true;
     location.reload();
   }
 
+  function clearAll(){
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(function(keys){
+      return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+    });
+  }
+
+  function currentCacheName(){
+    return fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var m = /CACHE\s*=\s*'([^']+)'/.exec(txt);
+        return m ? m[1] : null;
+      })
+      .catch(function(){ return null; });
+  }
+
+  function checkCacheVersion(){
+    return currentCacheName().then(function(name){
+      if (!name) return null;
+      var stored = null;
+      try { stored = localStorage.getItem(KEY); } catch (e) {}
+      if (stored && stored !== name) {
+        try { localStorage.setItem(KEY, name); } catch (e) {}
+        return clearAll().then(function(){
+          if ('serviceWorker' in navigator) {
+            return navigator.serviceWorker.getRegistrations().then(function(rs){
+              return Promise.all(rs.map(function(r){ return r.unregister(); }));
+            }).catch(function(){});
+          }
+        }).then(function(){ reloadOnce(); return 'reloaded'; });
+      }
+      try { localStorage.setItem(KEY, name); } catch (e) {}
+      return null;
+    });
+  }
+
+  function boot(){
+    stamp();
+    tidy();
+    setInterval(tidy, 700);
+    checkCacheVersion();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.addEventListener('pageshow', function(ev){
+    if (ev.persisted) { tidy(); checkCacheVersion(); }
+  });
+
+  window.addEventListener('focus', function(){ checkCacheVersion(); });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') checkCacheVersion();
+  });
+
   window.updateApp = function(){
     try {
       if (!('caches' in window)) { reloadOnce(); return; }
-      caches.keys().then(function(keys){
-        return Promise.all(keys.map(function(k){ return caches.delete(k); }));
-      }).then(function(){
+      clearAll().then(function(){
         if ('serviceWorker' in navigator) {
           return navigator.serviceWorker.getRegistrations().then(function(rs){
             return Promise.all(rs.map(function(r){ return r.unregister(); }));
