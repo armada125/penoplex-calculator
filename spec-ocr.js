@@ -26,6 +26,13 @@ function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е').replace(/plasti
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
+function renameNom(){
+  if(typeof PRODUCTS==='undefined'||!PRODUCTS)return;
+  for(var i=0;i<PRODUCTS.length;i++){
+    var p=PRODUCTS[i];
+    if(p&&typeof p.name==='string')p.name=p.name.replace(/PLASTIFOIL/g,'PLASTFOIL');
+  }
+}
 function dropKrovlya(){
   if(typeof PRODUCTS==='undefined'||!PRODUCTS)return;
   for(var pi=PRODUCTS.length-1;pi>=0;pi--){
@@ -34,6 +41,7 @@ function dropKrovlya(){
   }
 }
 
+renameNom();
 dropKrovlya();
 
 var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastifoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
@@ -235,6 +243,7 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
+    renameNom();
     dropKrovlya();
     INDEX=null;
     var mod=await import('./spec-parser.js?v=7');
