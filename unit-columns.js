@@ -1,0 +1,93 @@
+(function(){
+function normUnit(u){
+var s=String(u||'').toLowerCase().replace(/\s+/g,'');
+if(/м3|м³/.test(s))return 'м3';
+if(/м2|м²/.test(s))return 'м2';
+if(/пог|м\.п|мп/.test(s))return 'м.п.';
+if(/шт/.test(s))return 'шт';
+if(/уп/.test(s))return 'уп.';
+if(/рул/.test(s))return 'рул.';
+return u?String(u):'—';
+}
+function convUnit(name){
+if(typeof PRODUCTS==='undefined')return '—';
+for(var i=0;i<PRODUCTS.length;i++){
+var p=PRODUCTS[i];
+if(p&&p.name===String(name||'').trim())return normUnit(p.unit);
+}
+return '—';
+}
+function logiUnit(name){
+if(typeof P==='undefined')return '—';
+for(var i=0;i<P.length;i++){
+var p=P[i];
+if(p&&p.name===String(name||'').trim()){
+if(p.kind==='roll')return 'м2';
+if(p.kind==='pcs')return 'шт';
+return normUnit(p.unit);
+}
+}
+return '—';
+}
+function style(){
+if(document.getElementById('unitColStyle'))return;
+var s=document.createElement('style');s.id='unitColStyle';
+s.textContent='.unit-cell{text-align:center;font-weight:700;white-space:nowrap;color:#555}.unit-head{white-space:nowrap}';
+document.head.appendChild(s);
+}
+function addConv(){
+var tbl=document.getElementById('tbl');
+if(!tbl)return;
+var head=tbl.querySelector('thead tr');
+if(head&&!head.querySelector('.unit-head')){
+var th=document.createElement('th');th.className='unit-head';th.textContent='Ед. изм.';
+head.appendChild(th);
+}
+var rows=tbl.querySelectorAll('tbody#rows tr, tbody tr');
+for(var i=0;i<rows.length;i++){
+var tr=rows[i];if(tr.querySelector('.unit-cell'))continue;
+var inp=tr.querySelector('.prodtxt')||tr.querySelector('.prod');
+var td=document.createElement('td');td.className='out unit-cell';
+td.textContent=convUnit(inp?inp.value:'');
+tr.appendChild(td);
+}
+var all=tbl.querySelectorAll('tbody tr');
+for(var k=0;k<all.length;k++){
+var r=all[k],c=r.querySelector('.unit-cell');
+if(!c)continue;
+var n=r.querySelector('.prodtxt')||r.querySelector('.prod');
+var v=convUnit(n?n.value:'');
+if(c.textContent!==v)c.textContent=v;
+}
+}
+function addLogi(){
+var tbl=document.querySelector('.card table');
+if(!tbl||!document.getElementById('rows'))return;
+var head=tbl.querySelector('thead tr');
+if(head&&!head.querySelector('.unit-head')){
+var ths=head.children;var at=2;
+for(var i=0;i<ths.length;i++){if(/номенклатура/i.test(ths[i].textContent||'')){at=i;break}}
+var th=document.createElement('th');th.className='unit-head';th.textContent='Ед. изм.';
+head.insertBefore(th,ths[at+1]||null);
+}
+var rows=document.querySelectorAll('#rows tr');
+for(var j=0;j<rows.length;j++){
+var tr=rows[j];if(tr.querySelector('.unit-cell'))continue;
+var inp=tr.querySelector('.prod');
+var td=document.createElement('td');td.className='unit-cell';
+td.textContent=logiUnit(inp?inp.value:'');
+var ref=tr.children[3]||null;
+tr.insertBefore(td,ref);
+}
+for(var q=0;q<rows.length;q++){
+var rr=rows[q],cc=rr.querySelector('.unit-cell');if(!cc)continue;
+var nn=rr.querySelector('.prod');
+var vv=logiUnit(nn?nn.value:'');
+if(cc.textContent!==vv)cc.textContent=vv;
+}
+}
+function tick(){style();addConv();addLogi()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,700);
+if(window.MutationObserver){new MutationObserver(tick).observe(document.body,{childList:true,subtree:true})}
+})();
