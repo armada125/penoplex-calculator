@@ -2,6 +2,7 @@
 var ALIAS='Герметик краевой мл для наружных работ';
 var TARGET='Клей-герметик универсальный FASTFIX серый, 600 мл';
 var TESTD='Материал рулонный электропроводящий PLASTFOIL TEST D (100м2), 1Х100 м';
+var VAPALIAS='Пароизоляционная пленка, рукав,1500 мм, 200 мкм';
 var SLOPES=[
 {c:/A.?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
 {c:/A.?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277},
@@ -83,10 +84,11 @@ nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild);
 }
 function patchProducts(){
 if(typeof PRODUCTS==='undefined'||!PRODUCTS||!PRODUCTS.length)return;
-var hasAlias=false,hasTest=false;
+var hasAlias=false,hasTest=false,hasVap=false;
 for(var i=0;i<PRODUCTS.length;i++){
 var p=PRODUCTS[i];if(!p)continue;
 if(p.name===ALIAS)hasAlias=true;
+if(p.name===VAPALIAS)hasVap=true;
 if(/электропроводящий\s+PLASTFOIL\s+TEST\s+D/i.test(String(p.name||''))){
 hasTest=true;p.name=TESTD;p.unit='м²';p.kind='roll';p.p=true;p.th=[{t:'—',area:100}];
 }
@@ -97,6 +99,7 @@ p.name=S.n;p.unit='м³';p.th=[{t:S.t,packs:S.packs,vol:S.vol}];p.p=true;break}}
 }
 if(!hasAlias)PRODUCTS.push({name:ALIAS,unit:'шт',th:[{t:'—'}],p:true});
 if(!hasTest)PRODUCTS.push({name:TESTD,unit:'м²',kind:'roll',th:[{t:'—',area:100}],p:true});
+if(!hasVap)PRODUCTS.push({name:VAPALIAS,unit:'м²',th:[{t:'—',area:300}],p:true});
 }
 function fixRows(){
 var ins=document.querySelectorAll('#rows .prod');
