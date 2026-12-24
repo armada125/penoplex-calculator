@@ -2,6 +2,7 @@
 (function(){
 if(!document.getElementById('ocrFile'))return;
 
+var MATCH_THRESHOLD=0.6;
 var statusEl=document.getElementById('ocrStatus');
 var unrec=document.getElementById('ocrUnrec');
 var unrecList=document.getElementById('ocrUnrecList');
@@ -22,25 +23,51 @@ var LK={a:'а',c:'с',e:'е',o:'о',p:'р',x:'х',k:'к',m:'м',t:'т',b:'в',h:
 var STOP={};
 'для и с по на из мм шт уп упак св тип лист листов рул м2 м3 пог'.split(' ').forEach(function(w){STOP[w]=1});
 var BR={'пеноплекс':1,'пеноплэкс':1};
-function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');var m=LK;return s.replace(/[a-z]/g,function(c){return m[c]||c})}
+function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');return s.replace(/[a-z]/g,function(c){return LK[c]||c})}
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
+/* Индекс справочника строится один раз и только при первом разборе:
+   brand.js подгружается позже и может дополнять PRODUCTS. */
+var INDEX=null;
+function buildIndex(){
+  if(INDEX)return INDEX;
+  INDEX=[];
+  if(typeof PRODUCTS==='undefined')return INDEX;
+  for(var i=0;i<PRODUCTS.length;i++){
+    var p=PRODUCTS[i];
+    var words=toks(String(p.name||'')).filter(function(w){return !STOP[w]&&!BR[w]&&w.length>1});
+    if(!words.length)continue;
+    var total=0,items=[];
+    for(var j=0;j<words.length;j++){
+      var w=words[j];
+      var isNum=/\d/.test(w);
+      var wt=isNum?2:1;
+      total+=wt;
+      items.push({w:w,wt:wt,num:isNum,re:isNum?new RegExp('(^|[^0-9])'+w+'([^0-9]|$)'):null});
+    }
+    INDEX.push({p:p,items:items,total:total});
+  }
+  return INDEX;
+}
+
 function findProduct(name){
-  var t=nz(name);
   if(typeof window.findProduct==='function'){try{var r=window.findProduct(name);if(r)return r}catch(e){}}
-  if(typeof PRODUCTS==='undefined')return null;
+  var idx=buildIndex();
+  if(!idx.length)return null;
+  var t=nz(name);
   var set={};toks(name).forEach(function(w){set[w]=1});
   var best=null,bs=0;
-  PRODUCTS.forEach(function(p){
-    var pt=toks(String(p.name||'')).filter(function(w){return !STOP[w]&&!BR[w]&&w.length>1});
-    if(!pt.length)return;
-    var tw=0,mw=0;
-    pt.forEach(function(w){var num=/\d/.test(w);var wt=num?2:1;tw+=wt;if(num?(new RegExp('(^|[^0-9])'+w+'([^0-9]|$)').test(t)):set[w])mw+=wt});
-    var sc=mw/tw;
-    if(sc>bs){bs=sc;best=p}
-  });
-  return bs>=0.6?best:null;
+  for(var i=0;i<idx.length;i++){
+    var e=idx[i],mw=0;
+    for(var j=0;j<e.items.length;j++){
+      var it=e.items[j];
+      if(it.num?it.re.test(t):set[it.w])mw+=it.wt;
+    }
+    var sc=mw/e.total;
+    if(sc>bs){bs=sc;best=e.p}
+  }
+  return bs>=MATCH_THRESHOLD?best:null;
 }
 
 function thicknessIndex(p,name){
@@ -63,7 +90,7 @@ function emptyIndex(){
   return -1;
 }
 
-function fire(el,types){types.forEach(function(t){try{el.dispatchEvent(new Event(t,{bubbles:true}))}catch(e){}})}
+function fire(el,types){for(var i=0;i<types.length;i++){try{el.dispatchEvent(new Event(types[i],{bubbles:true}))}catch(e){}}}
 
 function fillRow(p,ti,qty){
   var i=emptyIndex();
@@ -84,7 +111,8 @@ function showUnrec(items){
   if(!unrec||!unrecList)return;
   unrecList.innerHTML='';
   if(!items.length){unrec.style.display='none';return}
-  items.forEach(function(it){
+  for(var k=0;k<items.length;k++){
+    var it=items[k];
     var row=document.createElement('div');row.className='unrec-row';
     var n=document.createElement('input');n.value=it.name||'';
     var u=document.createElement('input');u.value=it.unit||'';
@@ -92,7 +120,7 @@ function showUnrec(items){
     var c=document.createElement('input');c.value=it.reason||'';c.title=it.reason||'';
     row.appendChild(n);row.appendChild(u);row.appendChild(q);row.appendChild(c);
     unrecList.appendChild(row);
-  });
+  }
   unrec.style.display='';
 }
 
@@ -106,8 +134,16 @@ async function readLines(file){
     var tc=await page.getTextContent();
     var its=tc.items.filter(function(it){return it.str&&it.str.trim()});
     var rows=[],cur=null;
-    its.forEach(function(it){var y=it.transform[5];if(cur&&Math.abs(cur.y-y)<=3)cur.a.push(it);else{cur={y:y,a:[it]};rows.push(cur)}});
-    rows.forEach(function(r){r.a.sort(function(a,b){return a.transform[4]-b.transform[4]});out.push(r.a.map(function(i){return i.str.trim()}).join(' '))});
+    for(var k=0;k<its.length;k++){
+      var it=its[k],y=it.transform[5];
+      if(cur&&Math.abs(cur.y-y)<=3)cur.a.push(it);else{cur={y:y,a:[it]};rows.push(cur)}
+    }
+    for(var r=0;r<rows.length;r++){
+      var cells=rows[r].a.sort(function(a,b){return a.transform[4]-b.transform[4]});
+      var cells2=[];
+      for(var c=0;c<cells.length;c++)cells2.push(cells[c].str.trim());
+      out.push(cells2.join(' '));
+    }
   }
   return out;
 }
@@ -118,27 +154,28 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
-    var mod=await import('./spec-parser.js?v=3');
+    var mod=await import('./spec-parser.js?v=4');
     var items=mod.parseSpecification(lines);
     if(!items.length){say('Таблица «Спецификация» не найдена. Проверьте, что в PDF есть эта таблица.');return}
     var added=0,bad=[];
-    items.forEach(function(it){
+    for(var k=0;k<items.length;k++){
+      var it=items[k];
       if(typelessMembrane(it.name)){
         bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не указан тип мембраны (Classic, Geo, Art)'});
-        return;
+        continue;
       }
       var p=findProduct(it.name);
-      if(!p){bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'нет подходящей позиции в справочнике'});return}
+      if(!p){bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'нет подходящей позиции в справочнике'});continue}
       var ti=thicknessIndex(p,it.name);
       if(ti<0){
         fillRow(p,-1,it.qty);
         bad.push({name:p.name,unit:it.unit,qty:it.qty,reason:'в спецификации не указана толщина либо её нет у позиции — толщина не заполнена'});
         added++;
-        return;
+        continue;
       }
-      var idx=fillRow(p,ti,it.qty);
-      if(idx>=0)added++;else bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не удалось заполнить строку в таблице'});
-    });
+      if(fillRow(p,ti,it.qty)>=0)added++;
+      else bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не удалось заполнить строку в таблице'});
+    }
     if(typeof window.calculate==='function'){try{window.calculate()}catch(e){}}
     showUnrec(bad);
     say('Готово: заполнено '+added+' поз.'+(bad.length?', требуют проверки: '+bad.length:'')+'. Номенклатура подставлена, толщину без данных не ставим.');
