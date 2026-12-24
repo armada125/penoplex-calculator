@@ -37,7 +37,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='note' id='editNote'>Режим редактирования: правьте ячейки и комментарии. Изменения сохраняются в этом браузере. Строка считается закрытой, когда заполнены упаковка, Д, Ш, В, нетто и брутто.</div>
 <div class='scroll'><table><thead><tr><th>№</th><th>Номенклатура (как в 1С)</th><th>Упаковка</th><th>Д, м</th><th>Ш, м</th><th>В, м</th><th>Объём, м³</th><th>Нетто, кг</th><th>Брутто, кг</th><th>Комментарии</th></tr></thead><tbody id='rows'></tbody></table></div>
 </div>
-<div class='footer'><div class='ver'>ver. 1.3</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
+<div class='footer'><div class='ver'>ver. 1.4</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <script>
 (function(){
@@ -116,11 +116,25 @@ var label=ths.length>1?nm+' — '+tl:nm;
 var r=build(label,nm,ct,tl);r.sp=!!cp.p;r.sc=!!cp.c;out.push(r);
 });
 });
-return out}
+return out;
+}
+var GEO_FIX=[
+{d:150,eco:false,area:200,name:'Геотекстиль TERRAISOL 150 гр/м2 (200 м2), 2х100 м'},
+{d:300,eco:false,area:100,name:'Геотекстиль TERRAISOL 300 гр/м2 (100 м2), 2х50 м'},
+{d:150,eco:true,area:100,name:'Геотекстиль TERRAISOL ЭКО 150 гр/м2 (100 м2), 2х50 м'},
+{d:500,eco:true,area:100,name:'Геотекстиль TERRAISOL ЭКО 500 гр/м2 (100 м2), 2х50 м'},
+{d:150,eco:false,area:100,name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м'}
+];
+function fixGeo(){
+for(var i=conv.length-1;i>=0;i--){
+if(conv[i]&&/геотекстиль|геотек|полотно нетканое/i.test(conv[i].name||''))conv.splice(i,1);
+}
+GEO_FIX.forEach(function(e){conv.push({name:e.name,unit:'м²',th:[{t:'—',area:e.area}],p:true})});
+}
 function extract(txt,s,e,name){var i=txt.indexOf(s);if(i<0)throw new Error('не найдены данные ('+name+')');var j=txt.indexOf(e,i);if(j<0)throw new Error('не найдены данные ('+name+')');return new Function(txt.slice(i,j)+';return '+name+';')()}
 function load(){var ts=Date.now();
 var get=function(u){return fetch(u+'?v='+ts,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('нет доступа к '+u);return r.text()})};
-return Promise.all([get('convert.html'),get('logistics.html')]).then(function(a){conv=extract(a[0],'const PRODUCTS=[','let rowCounter','PRODUCTS');logi=extract(a[1],'const P=[','function dimsOf','P')})}
+return Promise.all([get('convert.html'),get('logistics.html')]).then(function(a){conv=extract(a[0],'const PRODUCTS=[','let rowCounter','PRODUCTS');logi=extract(a[1],'const P=[','function dimsOf','P');fixGeo()})}
 var DEC={L:3,W:3,H:3,vol:4,net:2,gross:2};
 function isClosed(r){var e=edits[r.key];return !!(e&&e.pack&&e.L&&e.W&&e.H&&e.net&&e.gross)}
 function srcOk(r){return ($('srcPrice').checked&&r.sp)||($('srcC1').checked&&r.sc)}
