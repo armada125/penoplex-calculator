@@ -1,6 +1,6 @@
 /* Версия страницы и быстрое обновление приложения */
 (function(){
-  var VER = '2.5';
+  var VER = '2.6';
   function stamp(){
     var el = document.querySelector('.footer .ver');
     if (el) el.textContent = 'ver. ' + VER;
