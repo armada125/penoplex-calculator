@@ -27,8 +27,6 @@ function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');return s.replac
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
-/* Индекс справочника строится один раз и только при первом разборе:
-   brand.js подгружается позже и может дополнять PRODUCTS. */
 var INDEX=null;
 function buildIndex(){
   if(INDEX)return INDEX;
@@ -40,9 +38,7 @@ function buildIndex(){
     if(!words.length)continue;
     var total=0,items=[];
     for(var j=0;j<words.length;j++){
-      var w=words[j];
-      var isNum=/\d/.test(w);
-      var wt=isNum?2:1;
+      var w=words[j],isNum=/\d/.test(w),wt=isNum?2:1;
       total+=wt;
       items.push({w:w,wt:wt,num:isNum,re:isNum?new RegExp('(^|[^0-9])'+w+'([^0-9]|$)'):null});
     }
@@ -55,8 +51,8 @@ function findProduct(name){
   if(typeof window.findProduct==='function'){try{var r=window.findProduct(name);if(r)return r}catch(e){}}
   var idx=buildIndex();
   if(!idx.length)return null;
-  var t=nz(name);
-  var set={};toks(name).forEach(function(w){set[w]=1});
+  var t=nz(name),set={};
+  toks(name).forEach(function(w){set[w]=1});
   var best=null,bs=0;
   for(var i=0;i<idx.length;i++){
     var e=idx[i],mw=0;
@@ -84,27 +80,38 @@ function typelessMembrane(name){
   return /мембран/.test(s)&&/plastfoil/.test(s)&&!/classic|geo|art|test|ferroplast|canvas/.test(s);
 }
 
-function emptyIndex(){
-  var ins=tbody?tbody.querySelectorAll('input.prod, input[id^="p"]'):[];
-  for(var k=0;k<ins.length;k++){if(!String(ins[k].value||'').trim())return parseInt(String(ins[k].id).replace('p',''),10)||k}
-  return -1;
+function lastRows(){return tbody?tbody.querySelectorAll('tr'):[]}
+function rowFields(tr){
+  var prod=tr.querySelector('input.prod, input[id^="p"]');
+  var sel=tr.querySelector('select');
+  var qty=tr.querySelector('input.num, input[id^="v"]');
+  return {prod:prod,sel:sel,qty:qty};
 }
-
+function findEmptyRow(){
+  var rs=lastRows();
+  for(var i=0;i<rs.length;i++){
+    var f=rowFields(rs[i]);
+    if(f.prod&&!String(f.prod.value||'').trim())return rs[i];
+  }
+  return null;
+}
 function fire(el,types){for(var i=0;i<types.length;i++){try{el.dispatchEvent(new Event(types[i],{bubbles:true}))}catch(e){}}}
 
 function fillRow(p,ti,qty){
-  var i=emptyIndex();
-  if(i<0&&typeof window.addRow==='function')i=window.addRow();
-  var pi=document.getElementById('p'+i);
-  if(!pi)return -1;
-  pi.value=p.name;fire(pi,['input','change']);
-  if(typeof window.fillThicknesses==='function'){try{window.fillThicknesses(i)}catch(e){}}
-  var sel=document.getElementById('t'+i);
-  if(sel){sel.value=ti>=0?String(ti):'';fire(sel,['change'])}
-  var v=document.getElementById('v'+i);
-  if(v){v.value=qty;fire(v,['input','change'])}
-  if(typeof window.fromQty==='function'){try{window.fromQty(i)}catch(e){}}
-  return i;
+  var tr=findEmptyRow();
+  if(!tr&&typeof window.addRow==='function'){
+    try{window.addRow()}catch(e){}
+    var rs=lastRows();
+    if(rs.length)tr=rs[rs.length-1];
+  }
+  if(!tr)return -1;
+  var f=rowFields(tr);
+  if(!f.prod)return -1;
+  f.prod.value=p.name;
+  fire(f.prod,['input','change']);
+  if(f.sel){f.sel.value=ti>=0?String(ti):'';fire(f.sel,['change'])}
+  if(f.qty){f.qty.value=qty;fire(f.qty,['input','change'])}
+  return 1;
 }
 
 function showUnrec(items){
@@ -140,9 +147,9 @@ async function readLines(file){
     }
     for(var r=0;r<rows.length;r++){
       var cells=rows[r].a.sort(function(a,b){return a.transform[4]-b.transform[4]});
-      var cells2=[];
-      for(var c=0;c<cells.length;c++)cells2.push(cells[c].str.trim());
-      out.push(cells2.join(' '));
+      var parts=[];
+      for(var c=0;c<cells.length;c++)parts.push(cells[c].str.trim());
+      out.push(parts.join(' '));
     }
   }
   return out;
@@ -154,7 +161,7 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
-    var mod=await import('./spec-parser.js?v=4');
+    var mod=await import('./spec-parser.js?v=5');
     var items=mod.parseSpecification(lines);
     if(!items.length){say('Таблица «Спецификация» не найдена. Проверьте, что в PDF есть эта таблица.');return}
     var added=0,bad=[];
