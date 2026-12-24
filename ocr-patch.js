@@ -4,6 +4,11 @@ var nw=document.querySelector('.menu .news');
 if(!nw||document.getElementById('nomBtn'))return;
 var a=document.createElement('a');a.id='nomBtn';a.className='menu-btn';a.href='nomenclature.html';a.textContent='Номенклатура требующая подтверждения для блока логистики';
 nw.parentNode.insertBefore(a,nw.nextSibling)}
+function initSticky(){
+var st=document.createElement('style');
+st.textContent='@media(min-width:821px){.scroll{overflow:visible!important}}table thead th{position:sticky!important;top:0!important;z-index:30!important;background:#f5f5f5}table thead{position:relative;z-index:30}';
+document.head.appendChild(st);
+}
 function initPdfReset(){
 function clearRows(){var b=document.getElementById('rows');if(!b)return;while(b.firstChild)b.removeChild(b.firstChild);if(typeof window.addRow==='function'){try{window.addRow()}catch(e){}}}
 document.addEventListener('change',function(e){if(e.target&&(e.target.id==='ocrFile'||e.target.id==='invFile')&&e.target.files&&e.target.files[0])clearRows()},true);
@@ -269,7 +274,9 @@ addNews('Убрано ложное «ПЕНОПЛЭКС Гео»','Распоз�
 addNews('Флажки источников номенклатуры','Флажки источников номенклатуры: в расчёте для 1С убраны флажки «Номенклатура по прайсу» и «Номенклатура с 1с» — распознавание теперь берёт данные из единого источника. На странице «Номенклатура требующая подтверждения» добавлены такие же флажки: можно выбрать номенклатуру по прайсу, номенклатуру 1С или оба варианта сразу');
 addNews('Защита от ложного «Гео» в расчёте для 1С','Расчёт для 1С: при загрузке PDF строки «ПЕНОПЛЭКС Гео» и «ПЕНОПЛЭКС Гео С» теперь автоматически удаляются, если в самой спецификации такой позиции нет');
 addNews('Очистка таблицы при новой загрузке PDF','Загрузка PDF: при выборе нового файла в логистике и в расчёте для 1С прежние строки таблицы удаляются, и в неё добавляются только позиции из нового файла. Это убирает смешивание номенклатуры из разных счетов');
+addNews('Закрепление шапки таблиц','Таблицы: строка с названиями столбцов теперь закрепляется наверху экрана при прокрутке вниз, как закреплённая строка в Excel. Работает в таблицах логистики и расчёта для 1С');
 try{var sp0=document.getElementById('srcPrice'),sc0=document.getElementById('srcC1');if(sp0&&sc0){sp0.checked=true;sc0.checked=true;try{if(typeof srcChange==='function')srcChange(sc0)}catch(e){}var br0=sp0.closest('.srcbar');if(br0)br0.style.display='none'}}catch(e){}
+try{initSticky()}catch(e){}
 try{initPdfReset()}catch(e){}
 try{initGeoGuard()}catch(e){}
 if(typeof matchProductOcr!=='function')return;
