@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v51';
+const CACHE = 'penoplex-v52';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -15,11 +15,11 @@ function addBeforeEnd(html, src) {
   return html.slice(0, i) + '<script src="' + src + '"></script>' + html.slice(i);
 }
 
-function injectPatches(html, withTransfer) {
+function injectPatches(html, withTransfer, isRegistry) {
   if (withTransfer && html.indexOf('src="transfer.js') === -1) html = addBeforeEnd(html, 'transfer.js?v=2');
-  if (html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=7');
+  if (!isRegistry && html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=7');
   if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=6');
-  if (html.indexOf('src="excel-1c.js') === -1) html = addBeforeEnd(html, 'excel-1c.js?v=5');
+  if (!isRegistry && html.indexOf('src="excel-1c.js') === -1) html = addBeforeEnd(html, 'excel-1c.js?v=5');
   return html;
 }
 
@@ -37,11 +37,12 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     var isConvert = /convert\.html(\?|$)/.test(req.url);
     var isHome = /\/(\?|$)|index\.html(\?|$)/.test(req.url);
+    var isRegistry = /nomenclature\.html(\?|$)/.test(req.url);
     e.respondWith(fetch(req).then(function (res) {
       if (!res || !res.ok) return res;
       return res.arrayBuffer().then(function (buf) {
         var html = new TextDecoder('utf-8').decode(buf);
-        return new Response(injectPatches(html, isConvert || isHome), { status: res.status, statusText: res.statusText, headers: htmlHeaders(res) });
+        return new Response(injectPatches(html, isConvert || isHome, isRegistry), { status: res.status, statusText: res.statusText, headers: htmlHeaders(res) });
       });
     }).catch(function () { return caches.match(req).then(function (r) { return r || caches.match('./index.html'); }); }));
     return;
