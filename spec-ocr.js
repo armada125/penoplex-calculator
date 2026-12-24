@@ -137,21 +137,13 @@ function findSlopeProduct(name){
     }
     return null;
   }
-  var parts=key.split('-');
-  var letter=parts[0]==='а'?'[аa]':'[вb]';
-  var re=new RegExp(letter+'[\\s.\\-–—]*'+parts[1]+'(?![0-9])');
-  var found=null;
+  var target=key.replace('-','');
   for(var i=0;i<PRODUCTS.length;i++){
     var p=PRODUCTS[i];
-    var pn=String(p&&p.name||'');
-    if(!/уклон/i.test(pn)||/кровл/i.test(pn))continue;
-    var n=pn.toLowerCase().replace(/ё/g,'е');
-    if(re.test(n)){
-      if(/основа/i.test(n))return p;
-      if(!found)found=p;
-    }
+    var pn=nz(String(p&&p.name||'')).replace(/[^a-zа-я0-9]/g,'');
+    if(pn===target)return p;
   }
-  return found;
+  return null;
 }
 
 function typelessMembrane(name){
