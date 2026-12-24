@@ -9,6 +9,42 @@
     }
   }
 
+  /* Геотекстиль TERRAISOL: в 1С актуальны только 5 позиций.
+     Все остальные варианты (старые плотности, ГЕОТЕК и пр.) удаляем,
+     чтобы они никогда не подтягивались в выгрузку. */
+  var GEO_1C=[
+    {name:'Геотекстиль TERRAISOL 150 гр/м2 (200 м2), 2х100 м',area:200},
+    {name:'Геотекстиль TERRAISOL 300 гр/м2 (100 м2), 2х50 м',area:100},
+    {name:'Геотекстиль TERRAISOL ЭКО 150 гр/м2 (100 м2), 2х50 м',area:100},
+    {name:'Геотекстиль TERRAISOL ЭКО 500 гр/м2 (100 м2), 2х50 м',area:100},
+    {name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м',area:100}
+  ];
+  function isGeotextile(n){
+    return /геотекстил|geotextil|геотек|полотно нетканое/i.test(String(n||''));
+  }
+  function applyGeoCatalog(){
+    if(typeof PRODUCTS==='undefined'||!PRODUCTS)return;
+    for(var i=PRODUCTS.length-1;i>=0;i--){
+      if(PRODUCTS[i]&&isGeotextile(PRODUCTS[i].name))PRODUCTS.splice(i,1);
+    }
+    for(var g=0;g<GEO_1C.length;g++){
+      var it=GEO_1C[g];
+      PRODUCTS.push({name:it.name,unit:'м²',th:[{t:'—',area:it.area}],p:true});
+    }
+    /* перестраиваем уже созданные выпадающие списки номенклатуры */
+    var opts='<option value="">— выберите —</option>';
+    for(var k=0;k<PRODUCTS.length;k++){
+      opts+='<option value="'+k+'">'+PRODUCTS[k].name+'</option>';
+    }
+    var sels=document.querySelectorAll('select.prod');
+    for(var s=0;s<sels.length;s++){
+      var cur=sels[s].value;
+      sels[s].innerHTML=opts;
+      if(cur!==''&&PRODUCTS[+cur])sels[s].value=cur;
+    }
+  }
+  applyGeoCatalog();
+
   var SHOW_MAP_BUTTON=false;
   var MAP_KEY='penoplexMap1c';
   var BTN_STYLE='flex:1 1 0;min-width:0;border:0;border-radius:13px;padding:14px 10px;font-size:15px;font-weight:750;font-family:inherit;line-height:1.25;background:#D05F1E;color:#fff;cursor:pointer;white-space:normal';
@@ -72,11 +108,10 @@
     }
   }
 
-  /* версия страницы расчёта — чтобы было видно, что код обновился */
   function bumpVersion(){
     if(location.pathname.indexOf('convert')===-1)return;
     var v=document.querySelector('.footer .ver');
-    if(v)v.textContent='ver. 2.4';
+    if(v)v.textContent='ver. 2.5';
   }
 
   function recalc(){
@@ -163,7 +198,6 @@
     }
   }
 
-  /* значение из колонки «Кратно упаковкам»: именно оно уходит в логистику и в 1С */
   function packQty(tr){
     var table=tr.closest('table');
     if(!table)return null;
@@ -241,7 +275,6 @@
     return s;
   }
 
-  /* ---------- подбор имени под 1С: название + толщина ---------- */
   function plainName(s){
     return String(s||'').toLowerCase()
       .replace(/ё/g,'е')
@@ -289,7 +322,6 @@
     return best;
   }
 
-  /* имя плиты по образцу 1С: ПЕНОПЛЭКС ОСНОВА (40х585х1185) 0,277 м3, 10 листов */
   function boardName(ourName,thick){
     if(typeof PRODUCTS==='undefined'||!PRODUCTS)return null;
     var base=plainName(ourName);
@@ -313,7 +345,6 @@
     return null;
   }
 
-  /* мембраны: точное имя из списка 1С */
   function membraneName(ourName,thick){
     var base=plainName(ourName);
     for(var i=0;i<CATALOG_1C.length;i++){
@@ -380,7 +411,6 @@
     }
   }
 
-  /* ---------- сопоставление (скрыто, код сохранён) ---------- */
   function norm(s){
     return String(s).toLowerCase()
       .replace(/ё/g,'е')
