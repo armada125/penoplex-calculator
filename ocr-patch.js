@@ -265,4 +265,47 @@ addNews('Флажки источников номенклатуры','Флажк
 addNews('Защита от ложного «Гео» в расчёте для 1С','Расчёт для 1С: при загрузке PDF строки «ПЕНОПЛЭКС Гео» и «ПЕНОПЛЭКС Гео С» теперь автоматически удаляются, если в самой спецификации такой позиции нет');
 try{var sp0=document.getElementById('srcPrice'),sc0=document.getElementById('srcC1');if(sp0&&sc0){sp0.checked=true;sc0.checked=true;try{if(typeof srcChange==='function')srcChange(sc0)}catch(e){}var br0=sp0.closest('.srcbar');if(br0)br0.style.display='none'}}catch(e){}
 try{initGeoGuard()}catch(e){}
+if(typeof matchProductOcr!=='function')return;
+var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
+var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
+var OTHER_BRANDS=/plastguard|plastfoil|terraisol|мембран|геотекстил|геотек|профилирован|пленк/;
+function headToken(name){var t=canon(name).split(' ').map(unify).filter(function(w){return w&&!BRAND.has(w)&&SKIP.indexOf(w)===-1});return t[0]||''}
+window.matchProductOcr=function(text){
+var L=unify(text);if(L.length<3)return null;
+var words=canon(text).split(' ').map(unify).filter(function(w){return w.length>1});
+function present(h){if(!h)return false;return h.length<4?words.indexOf(h)!==-1:L.indexOf(h)!==-1}
+var best=null,bestScore=0;
+PRODUCTS.forEach(function(p){
+var toksAll=canon(p.name).split(' ').map(unify).filter(function(w){return w&&w.length>1});
+var toks=toksAll.filter(function(t){return !BRAND.has(t)});if(!toks.length)toks=toksAll;
+var brandPresent=toksAll.some(function(t){return BRAND.has(t)&&L.indexOf(t)!==-1});
+var h=headToken(p.name);
+if(h&&ACCESSORY_HEAD.test(h)&&!present(h))return;
+var matched=0,totalLen=0,cnt=0;
+toks.forEach(function(t){totalLen+=t.length;if(present(t)){matched+=t.length;cnt++}});
+if(cnt===0)return;
+var frac=matched/Math.max(totalLen,1);
+var allShort=toks.every(function(t){return t.length<4});
+if(allShort&&!brandPresent)return;
+if(frac>=0.5){
+var score=frac+cnt*0.01+(present(h)?0.4:0);
+if(score>bestScore){bestScore=score;best=p.name}
+}
+});
+if(!best)return null;
+if(/^пеноплекс/.test(unify(best))&&OTHER_BRANDS.test(L))return null;
+return best
+};
+var baseMatch=window.matchProductOcr;
+window.matchProductOcr=function(text){
+var r=baseMatch(text);if(!r)return r;
+var low=String(r).toLowerCase().replace(/ё/g,'е');
+var fm=low.match(/^пеноплекс\s+(основа|фасад|гео|кровля|комфорт|фундамент|стена|уклон)/);
+if(fm){var s=String(text||'').toLowerCase().replace(/ё/g,'е');if(!new RegExp('(^|[^а-яa-z])'+fm[1]+'([^а-яa-z]|$)').test(s))return null}
+if(/гео\s*с$/.test(String(r).toLowerCase().replace(/ё/g,'е'))){
+var sc=String(text||'').toLowerCase().replace(/ё/g,'е');
+if(!/(^|[^а-яa-z])(гео|geo)[\s-]*(с|c)($|[^а-яa-z])/.test(sc))return null;
+}
+return r;
+};
 })();
