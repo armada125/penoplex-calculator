@@ -10,6 +10,16 @@ el.innerHTML='Рабочее место<div class="calc-sub">расчёт · л�
 el.setAttribute('data-brand','1');
 }
 if(document.title&&/калькулятор/i.test(document.title))document.title=document.title.replace(/калькулятор/ig,'Рабочее место');
+var nodes=document.querySelectorAll('th,label,div,span');
+for(var j=0;j<nodes.length;j++){
+var n=nodes[j];
+if(n.children.length)continue;
+var t=n.textContent||'';
+if(t.indexOf('Объём к заказу')!==-1&&(t.indexOf('м²')!==-1||t.indexOf('м2')!==-1)){
+var nt=t.replace(/м²/g,'м³').replace(/м2/g,'м³');
+if(n.textContent!==nt)n.textContent=nt;
+}
+}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setInterval(run,1200);
