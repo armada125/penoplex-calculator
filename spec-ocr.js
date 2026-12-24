@@ -22,7 +22,7 @@ var LK={a:'а',c:'с',e:'е',o:'о',p:'р',x:'х',k:'к',m:'м',t:'т',b:'в',h:
 var STOP={};
 'для и с по на из мм шт уп упак св тип лист листов рул м2 м3 пог'.split(' ').forEach(function(w){STOP[w]=1});
 var BR={'пеноплекс':1,'пеноплэкс':1};
-function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');return s.replace(/[a-z]/g,function(c){return LK[c]||c})}
+function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е').replace(/plastifoil/g,'plastfoil');return s.replace(/[a-z]/g,function(c){return LK[c]||c})}
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
@@ -36,7 +36,7 @@ function dropKrovlya(){
 
 dropKrovlya();
 
-var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
+var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastifoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
 var NOISE=[
   /жилой/i,
   /комплекс|ко\s*лекс/i,
@@ -148,7 +148,7 @@ function findSlopeProduct(name){
 
 function typelessMembrane(name){
   var s=String(name||'').toLowerCase();
-  return /мембран/.test(s)&&/plastfoil/.test(s)&&!/classic|geo|art|test|ferroplast|canvas/.test(s);
+  return /мембран/.test(s)&&/plastfoil|plastifoil/.test(s)&&!/classic|geo|art|test|ferroplast|canvas/.test(s);
 }
 
 function lastRows(){return tbody?tbody.querySelectorAll('tr'):[]}
