@@ -27,6 +27,33 @@ function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');return s.replac
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
+var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
+var NOISE=[
+  /жилой/i,
+  /комплекс|ко\s*лекс/i,
+  /объект/i,
+  /местност/i,
+  /ветров/i,
+  /рекомендат/i,
+  /технологическ/i,
+  /учт[её]н/i,
+  /спецификац/i,
+  /расч[её]т/i,
+  /секция/i,
+  /ед\.?\s*изм/i,
+  /примечан/i,
+  /приложени/i,
+  /находится/i,
+  /городской\s+территор/i
+];
+function isNoise(name){
+  var s=String(name||'').trim();
+  if(!s)return true;
+  if(PRODUCT_HINT.test(s))return false;
+  for(var i=0;i<NOISE.length;i++){if(NOISE[i].test(s))return true}
+  return false;
+}
+
 var INDEX=null;
 function buildIndex(){
   if(INDEX)return INDEX;
@@ -170,6 +197,7 @@ async function handle(file){
     var added=0,bad=[];
     for(var k=0;k<items.length;k++){
       var it=items[k];
+      if(isNoise(it.name))continue;
       if(typelessMembrane(it.name)){
         bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не указан тип мембраны (Classic, Geo, Art)'});
         continue;
