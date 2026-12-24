@@ -4,9 +4,10 @@ if(!/convert\.html/.test(location.pathname))return;
 var fi=document.getElementById('ocrFile');if(!fi)return;
 var st0=document.getElementById('ocrStatus');
 if(st0&&!document.getElementById('cfixBadge')){var b=document.createElement('div');b.id='cfixBadge';b.style.cssText='margin-top:6px;font-size:11px;color:#2e7d32;font-weight:700';b.textContent='Проверка толщины плит: включена';st0.parentNode.insertBefore(b,st0.nextSibling)}
+var queues={},ptr={};
 function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[х×]/g,' ').replace(/[–—]/g,'-')}
 function grab(f){
-window.__cnvText='';
+window.__cnvText='';queues={};ptr={};
 if(typeof pdfjsLib==='undefined')return;
 var fr=new FileReader();
 fr.onload=function(){
@@ -27,11 +28,12 @@ function famOf(v){
 var s=v.replace(/пенопл[эе]кс/ig,' ').replace(/теплекс/ig,' ').trim();
 var w=s.split(/[^а-яa-z]+/i).filter(Boolean)[0]||'';
 return w.toLowerCase().replace(/ё/g,'е')}
-function thFromText(fam){
-var t=window.__cnvText;if(!t||!fam)return null;
-var re=new RegExp(fam.slice(0,6)+'[^0-9]{0,40}(\\d{2,3})\\s+\\d{3}\\s+\\d{3,4}');
-var m=t.match(re);
-return m?m[1]:null}
+function buildQueue(fam){
+if(queues[fam])return queues[fam];
+var t=window.__cnvText||'';
+var out=[],re=new RegExp(fam.slice(0,6)+'[^0-9]{0,40}(\\d{2,3})\\s+\\d{3}\\s+\\d{3,4}','g'),m;
+while((m=re.exec(t)))out.push(m[1]);
+queues[fam]=out;return out}
 function unrec(name,qty){
 var list=document.getElementById('ocrUnrecList');var box=document.getElementById('ocrUnrec');
 if(!list)return;
@@ -42,6 +44,10 @@ var i2=document.createElement('input');i2.value=qty||'';i2.placeholder='Кол-�
 var sp=document.createElement('span');
 d.appendChild(i1);d.appendChild(i2);d.appendChild(sp);list.appendChild(d);
 }
+function bigNum(tr,p){
+var ins=tr.querySelectorAll('input'),best=0,res='';
+for(var i=0;i<ins.length;i++){if(ins[i]===p)continue;var v=parseFloat(String(ins[i].value||'').replace(',','.'));if(isFinite(v)&&v>best){best=v;res=ins[i].value}}
+return res}
 function checkRow(tr){
 if(!tr||!tr.querySelector)return;
 var p=prodOf(tr);if(!p)return;
@@ -50,15 +56,18 @@ var sel=tr.querySelector('select');if(!sel||!sel.options.length)return;
 var tv=sel.options[sel.selectedIndex].text||'';
 var m=tv.match(/\d+(?:[.,]\d+)?/);if(!m)return;
 var chosen=m[0].replace(',','.');
-var real=thFromText(famOf(v));
-if(!real)return;
+var fam=famOf(v);
+var q=buildQueue(fam);
+var i=ptr[fam]||0;
+if(i>=q.length)return;
+ptr[fam]=i+1;
+var real=q[i];
 if(String(parseFloat(real))===String(parseFloat(chosen)))return;
-var q='';var ins=tr.querySelectorAll('input');
-for(var i=0;i<ins.length;i++){if(ins[i]!==p){q=ins[i].value;break}}
-unrec(v,q);tr.parentNode.removeChild(tr);
+unrec(v+' — '+real+' мм',bigNum(tr,p));
+tr.parentNode.removeChild(tr);
 try{if(typeof calculate==='function')calculate()}catch(e){}
 var st=document.getElementById('ocrStatus');
-if(st)st.textContent='Толщина '+real+' мм не найдена у этой плиты — позиция перенесена в «Не удалось распознать».';
+if(st)st.textContent='Толщина '+real+' мм не найдена в справочнике — позиция перенесена в «Не удалось распознать».';
 }
 function scan(){document.querySelectorAll('#rows tr').forEach(function(tr){checkRow(tr)})}
 var rows=document.getElementById('rows');
