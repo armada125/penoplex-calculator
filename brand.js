@@ -4,10 +4,10 @@ var TARGET='Клей-герметик универсальный FASTFIX сер�
 var TESTD='Материал рулонный электропроводящий PLASTFOIL TEST D (100м2), 1Х100 м';
 var VAPALIAS='Пароизоляционная пленка, рукав,1500 мм, 200 мкм';
 var SLOPES=[
-{c:/A.?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
-{c:/A.?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277},
-{c:/B.?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
-{c:/B.?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277}
+{c:/[AА].?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
+{c:/[AА].?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277},
+{c:/[BВ].?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
+{c:/[BВ].?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277}
 ];
 var NEWS=[
 ['Наборная толщина утеплителя','Наборная толщина утеплителя: слои выбираются вручную, от 2 до 7 слоёв, соседние слои не меняются сами. Если сумма не совпадает с нужной толщиной, слои подсвечиваются красным. Экономическое обоснование перечисляет варианты сборки'],
@@ -77,6 +77,43 @@ return {promise:np,destroy:function(){return t.destroy()}};
 window.pdfjsLib=W;
 }catch(e){}
 }
+function dbgShow(text){
+var st=document.getElementById('ocrStatus');
+if(!st)return;
+var all=String(text||'').split('\n').map(function(s){return s.trim()}).filter(function(s){return s.length>1});
+var si=-1;for(var a=0;a<all.length;a++){if(/спецификац|specification/i.test(all[a])){si=a;break}}
+var lines=si>=0?all.slice(si+1):all;
+var box=document.getElementById('dbgBox');
+if(box)box.parentNode.removeChild(box);
+box=document.createElement('details');box.id='dbgBox';box.style.cssText='margin-top:8px;font-size:11px;color:#555';
+var sm=document.createElement('summary');sm.textContent='Разбор PDF (для проверки)';sm.style.cssText='cursor:pointer;font-weight:700;color:#8f3f0e';box.appendChild(sm);
+var tb=document.createElement('table');tb.style.cssText='border-collapse:collapse;width:100%;margin-top:6px;min-width:0';
+var hd=document.createElement('tr');['Строка из PDF','Номенклатура','Толщ.','Кол.'].forEach(function(h){var th=document.createElement('th');th.textContent=h;th.style.cssText='text-align:left;padding:3px 4px;border-bottom:1px solid #ddd;font-size:10px;text-transform:none';hd.appendChild(th)});tb.appendChild(hd);
+var cnt=0;
+lines.forEach(function(l){
+try{
+var p=(typeof matchProductOcr==='function')?matchProductOcr(l):null;
+var nums=(typeof numsIn==='function')?numsIn(l):[];
+if(!p&&!nums.length)return;
+var th=p&&typeof pickThickness==='function'?pickThickness(nums,p):null;
+var q=p&&typeof pickQty==='function'?pickQty(nums,p):null;
+var tr=document.createElement('tr');
+[l.length>110?l.slice(0,110)+'…':l,p||'— не найдено',th==null?'':th,q==null?'':q].forEach(function(v,ix){var td=document.createElement('td');td.textContent=v;td.style.cssText='padding:3px 4px;border-bottom:1px solid #eee;vertical-align:top;'+(ix===1&&!p?'color:#c0392b;':'');tr.appendChild(td)});
+tb.appendChild(tr);cnt++;
+}catch(e){}
+});
+box.appendChild(tb);
+st.parentNode.insertBefore(box,st.nextSibling);
+}
+function hookOcr(){
+try{
+if(typeof window.processOcrText!=='function'||window.processOcrText.__dbg)return;
+var orig=window.processOcrText;
+var f=function(text){try{dbgShow(text)}catch(e){}return orig.apply(this,arguments)};
+f.__dbg=1;
+window.processOcrText=f;
+}catch(e){}
+}
 function addNewsAll(){
 var nl=document.getElementById('newsList');
 if(!nl)return;
@@ -92,6 +129,9 @@ nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild);
 function patchProducts(){
 if(typeof PRODUCTS==='undefined'||!PRODUCTS||!PRODUCTS.length)return;
 var hasAlias=false,hasTest=false,hasVap=false;
+var have={};
+for(var i=0;i<PRODUCTS.length;i++){var pp=PRODUCTS[i];if(pp&&pp.name)have[pp.name]=1}
+var add=[];
 for(var i=0;i<PRODUCTS.length;i++){
 var p=PRODUCTS[i];if(!p)continue;
 if(p.name===ALIAS)hasAlias=true;
@@ -99,14 +139,12 @@ if(p.name===VAPALIAS)hasVap=true;
 if(/электропроводящий\s+PLASTFOIL\s+TEST\s+D/i.test(String(p.name||''))){
 hasTest=true;p.name=TESTD;p.unit='м²';p.kind='roll';p.p=true;p.th=[{t:'—',area:100}];
 }
-if(/Уклон/i.test(String(p.name||''))){
-for(var s=0;s<SLOPES.length;s++){var S=SLOPES[s];if(S.c.test(p.name)){
-p.name=S.n;p.unit='м³';p.th=[{t:S.t,packs:S.packs,vol:S.vol}];p.p=true;break}}
 }
-}
-if(!hasAlias)PRODUCTS.push({name:ALIAS,unit:'шт',th:[{t:'—'}],p:true});
-if(!hasTest)PRODUCTS.push({name:TESTD,unit:'м²',kind:'roll',th:[{t:'—',area:100}],p:true});
-if(!hasVap)PRODUCTS.push({name:VAPALIAS,unit:'м²',th:[{t:'—',area:300}],p:true});
+for(var s=0;s<SLOPES.length;s++){if(!have[SLOPES[s].n]){add.push({name:SLOPES[s].n,unit:'м³',th:[{t:SLOPES[s].t,packs:SLOPES[s].packs,vol:SLOPES[s].vol}],p:true});have[SLOPES[s].n]=1}}
+if(!hasAlias)add.push({name:ALIAS,unit:'шт',th:[{t:'—'}],p:true});
+if(!hasTest)add.push({name:TESTD,unit:'м²',kind:'roll',th:[{t:'—',area:100}],p:true});
+if(!hasVap)add.push({name:VAPALIAS,unit:'м²',th:[{t:'—',area:300}],p:true});
+for(var k=0;k<add.length;k++)PRODUCTS.push(add[k]);
 }
 function fixRows(){
 var ins=document.querySelectorAll('#rows .prod');
@@ -123,7 +161,7 @@ ins[i].dispatchEvent(new Event('change',{bubbles:true}));
 }
 }
 function run(){
-patchPdf();
+patchPdf();hookOcr();
 var s=document.getElementById('brandStyle');
 if(!s){s=document.createElement('style');s.id='brandStyle';s.textContent='.calc-sub{font-size:12px;font-weight:500;color:#8f3f0e;letter-spacing:.02em;margin-top:4px}@media(max-width:620px){.calc-sub{font-size:11px}}';document.head.appendChild(s)}
 var els=document.querySelectorAll('.calc-title');
