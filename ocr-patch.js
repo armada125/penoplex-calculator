@@ -29,6 +29,7 @@ var BR={'пеноплекс':1,'пеноплэкс':1};
 function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');s=s.replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x');s=s.replace(/(^|[^\d.,])15x(?=\d)/g,'$1');s=s.replace(/([a-zа-я])-(?=\d)/g,'$1');return s.replace(/[a-z]/g,function(c){return LK[c]||c})}
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function byName(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return P[z]}return null}
+function haveFam(name,text){var fam=String(name).replace(/^ПЕНОПЛЭКС\s+/,'').split(' ')[0].toLowerCase().replace(/ё/g,'е');var s=String(text||'').toLowerCase().replace(/ё/g,'е');return new RegExp('(^|[^а-яa-z])'+fam+'([^а-яa-z]|$)').test(s)}
 function matchP(text){
 var lo=String(text||'').toLowerCase().replace(/[х×]/g,'x').replace(/ё/g,'е');
 if(/дюбель/.test(lo)&&/proplug/.test(lo)&&/8\s*x\s*40/.test(lo))return byName('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
@@ -55,6 +56,7 @@ if(!numOk)return;
 var sc=mw/tw;if(sc<0.6)return;
 if(sc>bs+1e-9||(Math.abs(sc-bs)<1e-9&&n>bn)){bs=sc;bn=n;best=p}
 });
+if(best&&/^ПЕНОПЛЭКС\s+(Основа|Фасад|Гео|Кровля|Комфорт|Фундамент|Стена|Уклон)/.test(best.name)){if(!haveFam(best.name,text))best=null}
 return best}
 function thIdx(p,text){
 if(p.th.length===1)return 0;
@@ -232,6 +234,7 @@ addNews('Подсветка сомнительных данных в логис�
 try{initHomeBtn()}catch(e){}
 addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистики» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
 addNews('Распознавание счёта в логистике','Распознавание счёта в логистике: строки из PDF теперь лучше сопоставляются с номенклатурой — числа упаковки в скобках и числа, приклеенные к единицам (гр/м2, мм), больше не мешают. Добавлены рейки, шайба, дюбель PROPLUG 8×40, воронка VORTEX 110, очиститель ПВХ, клей-герметик и стеклохолст CANVAS. В справочник добавлены соединительная лента PLASTGUARD и ПВХ металл FERROPLAST (габариты и вес — оценки, требуют подтверждения)');
+addNews('Убрано ложное «ПЕНОПЛЭКС Гео»','Распознавание: плиты ПЕНОПЛЭКС теперь подставляются только тогда, когда в строке PDF явно написано название семейства (Основа, Фасад, Гео, Кровля, Комфорт, Фундамент, Стена, Уклон). Это убирает ложное появление «ПЕНОПЛЭКС Гео» на строках вроде «Геотекстиль» и «ПЕНОПЛЭКС Основа»');
 if(typeof matchProductOcr!=='function')return;
 var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
 var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
@@ -265,10 +268,13 @@ return best
 };
 var baseMatch=window.matchProductOcr;
 window.matchProductOcr=function(text){
-var r=baseMatch(text);
-if(r&&/гео\s*с$/.test(String(r).toLowerCase().replace(/ё/g,'е'))){
-var s=String(text||'').toLowerCase().replace(/ё/g,'е');
-if(!/(^|[^а-яa-z])(гео|geo)[\s-]*(с|c)($|[^а-яa-z])/.test(s))return null;
+var r=baseMatch(text);if(!r)return r;
+var low=String(r).toLowerCase().replace(/ё/g,'е');
+var fm=low.match(/^пеноплекс\s+(основа|фасад|гео|кровля|комфорт|фундамент|стена|уклон)/);
+if(fm){var s=String(text||'').toLowerCase().replace(/ё/g,'е');if(!new RegExp('(^|[^а-яa-z])'+fm[1]+'([^а-яa-z]|$)').test(s))return null}
+if(/гео\s*с$/.test(String(r).toLowerCase().replace(/ё/g,'е'))){
+var sc=String(text||'').toLowerCase().replace(/ё/g,'е');
+if(!/(^|[^а-яa-z])(гео|geo)[\s-]*(с|c)($|[^а-яa-z])/.test(sc))return null;
 }
 return r;
 };
