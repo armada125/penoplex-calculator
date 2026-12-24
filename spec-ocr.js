@@ -82,10 +82,11 @@ function typelessMembrane(name){
 
 function lastRows(){return tbody?tbody.querySelectorAll('tr'):[]}
 function rowFields(tr){
-  var prod=tr.querySelector('input.prod, input[id^="p"]');
-  var sel=tr.querySelector('select');
-  var qty=tr.querySelector('input.num, input[id^="v"]');
-  return {prod:prod,sel:sel,qty:qty};
+  return {
+    prod:tr.querySelector('input.prod, input[id^="p"]'),
+    sel:tr.querySelector('select'),
+    qty:tr.querySelector('input.num, input[id^="v"]')
+  };
 }
 function findEmptyRow(){
   var rs=lastRows();
@@ -107,10 +108,12 @@ function fillRow(p,ti,qty){
   if(!tr)return -1;
   var f=rowFields(tr);
   if(!f.prod)return -1;
+
   f.prod.value=p.name;
   fire(f.prod,['input','change']);
   if(f.sel){f.sel.value=ti>=0?String(ti):'';fire(f.sel,['change'])}
   if(f.qty){f.qty.value=qty;fire(f.qty,['input','change'])}
+  if(typeof window.hideSuggest==='function'){try{window.hideSuggest()}catch(e){}}
   return 1;
 }
 
@@ -161,7 +164,7 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
-    var mod=await import('./spec-parser.js?v=5');
+    var mod=await import('./spec-parser.js?v=6');
     var items=mod.parseSpecification(lines);
     if(!items.length){say('Таблица «Спецификация» не найдена. Проверьте, что в PDF есть эта таблица.');return}
     var added=0,bad=[];
