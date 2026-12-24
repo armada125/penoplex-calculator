@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v46';
+const CACHE = 'penoplex-v47';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -17,6 +17,12 @@ function injectPatches(html, withTransfer) {
   return html;
 }
 
+function htmlHeaders(res) {
+  var h = new Headers(res.headers);
+  h.set('Content-Type', 'text/html; charset=utf-8');
+  return h;
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
@@ -26,7 +32,7 @@ self.addEventListener('fetch', function (e) {
     var isHome = /\/(\?|$)|index\.html(\?|$)/.test(req.url);
     e.respondWith(fetch(req).then(function (res) {
       if (!res || !res.ok) return res;
-      return res.text().then(function (html) { return new Response(injectPatches(html, isConvert || isHome), { status: res.status, statusText: res.statusText, headers: res.headers }); });
+      return res.text().then(function (html) { return new Response(injectPatches(html, isConvert || isHome), { status: res.status, statusText: res.statusText, headers: htmlHeaders(res) }); });
     }).catch(function () { return caches.match(req).then(function (r) { return r || caches.match('./index.html'); }); }));
     return;
   }
