@@ -8,6 +8,31 @@ var SLOPES=[
 {c:/B.?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
 {c:/B.?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277}
 ];
+var NEWS=[
+['Наборная толщина утеплителя','Наборная толщина утеплителя: слои выбираются вручную, от 2 до 7 слоёв, соседние слои не меняются сами. Если сумма не совпадает с нужной толщиной, слои подсвечиваются красным. Экономическое обоснование перечисляет варианты сборки'],
+['Геотекстиль TERRAISOL: пять позиций','Геотекстиль TERRAISOL: оставлены только пять актуальных позиций из 1С — 150 г/м² (100 м² и 200 м²), 300 г/м², ЭКО 150 и ЭКО 500 г/м². Для TERRAISOL 150 рулон выбирается по количеству: кратно 100 м² — 2х100 м, кратно 50 м² — 2х50 м'],
+['Пароизоляция: одна позиция','Пароизоляция: оставлена единственная позиция из 1С — «Пароизоляционная пленка 200 мкм (рукав 1500 мм) 300 м2». Старые названия приводятся к ней автоматически'],
+['Столбец «Объём к заказу, м³»','Столбец конвертера переименован в «Объём к заказу, м³» с пометкой «кратно упаковкам». Единица объёма заменена на м³ в конвертере, реестре и инструкции'],
+['Новая шапка «Рабочее место»','Новая шапка «Рабочее место» с подписью «расчёт · логистика · спецификации» на всех страницах, включая реестр и инструкцию'],
+['Выгрузка для 1С: столбец Ед.изм.','Выгрузка файла для 1С: единица измерения вынесена в отдельный столбец «Ед.изм.». Количество идёт числом, единицы как в 1С — м3, м2, пог.м, шт. Рейки и ленты в пог.м, крепёж, воронки, скотч, комплекты, очиститель — в шт.'],
+['Единицы: мембраны, ПВХ металл, лента','Уточнены единицы для 1С: мембраны PLASTFOIL — м2, ПВХ металл PLASTFOIL FERROPLAST — шт, двусторонняя лента PLASTGUARD — пог.м, а скотч TEST FIX, комплект контактного электрода TEST Contact, воронка кровельная с обогревом D=110 и очиститель для ПВХ мембран — шт'],
+['Герметик краевой распознаётся','Распознавание спецификации: «Герметик краевой мл для наружных работ» теперь подставляется как «Клей-герметик универсальный FASTFIX серый, 600 мл»'],
+['PLASTFOIL TEST D: кратно 100 м²','Материал рулонный электропроводящий PLASTFOIL TEST D (100м2), 1Х100 м: единица м2, расчёт кратно рулону 100 м². Если в спецификации 90 — ставится 100, если 110 — 200'],
+['ПЕНОПЛЭКС КРОВЛЯ УКЛОН: названия как в 1С','Уклоны ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-1, А-2, В-1, В-2 заносятся в 1С строго с названиями из справочника (с размерами, объёмом и количеством листов), единица — м3'],
+['Исправления в работе сайта','Исправлено: окно выбора PDF в конвертере и логистике, отображение реестра номенклатуры, возвращены галочки «Номенклатура по прайсу» и «Номенклатура 1С». Если страница ведёт себя по-старому, закройте все вкладки сайта и откройте его заново, чтобы обновился кэш']
+];
+function addNewsAll(){
+var nl=document.getElementById('newsList');
+if(!nl)return;
+for(var i=0;i<NEWS.length;i++){
+var mk=NEWS[i][0];
+if(nl.textContent.indexOf(mk)!==-1)continue;
+var nd=document.createElement('div');nd.className='news-item';
+var dt=document.createElement('span');dt.className='news-date';dt.textContent='24.12.2026';
+var tx=document.createElement('span');tx.className='news-text';tx.textContent=mk+'. '+NEWS[i][1];
+nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild);
+}
+}
 function patchProducts(){
 if(typeof PRODUCTS==='undefined'||!PRODUCTS||!PRODUCTS.length)return;
 var hasAlias=false,hasTest=false;
@@ -29,7 +54,7 @@ function fixRows(){
 var ins=document.querySelectorAll('#rows .prod');
 for(var i=0;i<ins.length;i++){
 var v=String(ins[i].value||''),nv=null;
-if(/герметик/i.test(v)&&/краев/i.test(v)&&/наруж/i.test(v))nv=TARGET;
+if(/герметик/i.test(v)&&/краев/i.test(v)&&/наружн/i.test(v))nv=TARGET;
 else if(/электропроводящий\s+PLASTFOIL\s+TEST\s+D/i.test(v))nv=TESTD;
 else if(/Уклон/i.test(v)){for(var s=0;s<SLOPES.length;s++){if(SLOPES[s].c.test(v)&&v!==SLOPES[s].n){nv=SLOPES[s].n;break}}}
 if(nv&&v!==nv){
@@ -47,7 +72,7 @@ for(var i=0;i<els.length;i++){var el=els[i];if(el.getAttribute('data-brand')==='
 if(document.title&&/калькулятор/i.test(document.title))document.title=document.title.replace(/калькулятор/ig,'Рабочее место');
 var nodes=document.querySelectorAll('th,label');
 for(var j=0;j<nodes.length;j++){var n=nodes[j],t=n.textContent||'';if(t.indexOf('Объём')===-1&&t.indexOf('Объем')===-1&&t.indexOf('объём')===-1)continue;if(t.indexOf('м²')!==-1||t.indexOf('м2')!==-1)n.textContent=t.replace(/м²/g,'м³').replace(/м2/g,'м³');}
-patchProducts();fixRows();
+patchProducts();fixRows();addNewsAll();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setInterval(run,1200);

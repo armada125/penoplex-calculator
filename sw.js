@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v52';
+const CACHE = 'penoplex-v53';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -18,7 +18,7 @@ function addBeforeEnd(html, src) {
 function injectPatches(html, withTransfer, isRegistry) {
   if (withTransfer && html.indexOf('src="transfer.js') === -1) html = addBeforeEnd(html, 'transfer.js?v=2');
   if (!isRegistry && html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=7');
-  if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=6');
+  if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=7');
   if (!isRegistry && html.indexOf('src="excel-1c.js') === -1) html = addBeforeEnd(html, 'excel-1c.js?v=5');
   return html;
 }
