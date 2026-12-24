@@ -120,11 +120,13 @@ function findSlopeProduct(name){
   var key=slopeKey(name);
   if(!key||typeof PRODUCTS==='undefined')return null;
   var parts=key.split('-');
+  var letter=parts[0]==='а'?'[аa]':'[вb]';
+  var re=new RegExp(letter+'[\\s.\\-–—]*'+parts[1]+'(?![0-9])');
   for(var i=0;i<PRODUCTS.length;i++){
     var p=PRODUCTS[i];
     if(!p||!/уклон/i.test(String(p.name||'')))continue;
     var n=String(p.name).toLowerCase().replace(/ё/g,'е');
-    if(n.indexOf(parts[0]+'-'+parts[1])!==-1||n.indexOf(parts[0]+' '+parts[1])!==-1)return p;
+    if(re.test(n))return p;
   }
   return null;
 }
