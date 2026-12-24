@@ -31,13 +31,13 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='top-title'>Номенклатура, требующая подтверждения для блока «Логистика»</div>
 <div class='hint'>Здесь собрана номенклатура из 1С, по которой для блока «Логистика» и других блоков не хватает данных или их нужно подтвердить. Красный текст в строке — позиция требует внимания. Светло-красная заливка ячейки — показатель, которого нет или в котором мы не уверены. В столбце «Комментарии» написано, что именно нужно внести, чтобы программа заполняла данные корректно. Ведутся работы по выяснению актуальной информации по этим позициям.</div>
 <div class='srcbar'><label><input type='checkbox' id='srcPrice' checked>Номенклатура по прайсу</label><label><input type='checkbox' id='srcC1' checked>Номенклатура 1С</label></div>
-<div class='bar'><button class='btn btn-main' id='btnRefresh'>Обновить</button><button class='btn btn-alt' id='btnEdit'>Редактировать</button><label class='chk'><input type='checkbox' id='chkClosed'>Показывать закрытые вручную</label><button class='btn btn-ico' id='btnPrint' title='Распечатать таблицу'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 6 2 18 2 18 9'></polyline><path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'></path><rect x='6' y='14' width='12' height='8'></rect></svg>Печать</button><button class='btn btn-ico' id='btnSave' title='Сохранить в PDF или Excel'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'></path><polyline points='17 21 17 13 7 13 7 21'></polyline><polyline points='7 3 7 8 15 8'></polyline></svg>Сохранить</button></div>
+<div class='bar'><button class='btn btn-main' id='btnRefresh'>Обновить</button><button class='btn btn-alt' id='btnEdit'>Редактировать</button><label class='chk'><input type='checkbox' id='chkClosed'>Показывать закрытые вручную</label><button class='btn btn-ico' id='btnPrint' title='Распечатать таблицу'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 6 2 18 2 18 9'></polyline><path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'></path><rect x='6' y='14' width='12' height='8'></rect></svg>Печать</button><button class='btn btn-ico' id='btnSave' title='Сохранить в Excel'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'></path><polyline points='17 21 17 13 7 13 7 21'></polyline><polyline points='7 3 7 8 15 8'></polyline></svg>Сохранить</button></div>
 <div class='status' id='status'></div>
 <div class='sum' id='sum'></div>
 <div class='note' id='editNote'>Режим редактирования: правьте ячейки и комментарии. Изменения сохраняются в этом браузере. Строка считается закрытой, когда заполнены упаковка, Д, Ш, В, нетто и брутто.</div>
 <div class='scroll'><table><thead><tr><th>№</th><th>Номенклатура (как в 1С)</th><th>Упаковка</th><th>Д, м</th><th>Ш, м</th><th>В, м</th><th>Объём, м³</th><th>Нетто, кг</th><th>Брутто, кг</th><th>Комментарии</th></tr></thead><tbody id='rows'></tbody></table></div>
 </div>
-<div class='footer'><div class='ver'>ver. 1.2</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
+<div class='footer'><div class='ver'>ver. 1.3</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <script>
 (function(){
@@ -181,20 +181,11 @@ var html='<html><head><meta charset="utf-8"></head><body><table border="1">'+tbl
 var blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
 var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName('xls');document.body.appendChild(a);a.click();
 setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
-function saveMenu(){
-var ov=document.createElement('div');ov.className='ovl';
-ov.innerHTML=`<div class='mbox'><b>Сохранить реестр</b><div class='hint' style='margin-bottom:12px'>Выберите формат файла. В PDF сохраняется через диалог печати.</div><div class='mbtn' style='flex-direction:column'><button class='btn btn-main' id='svPdf'>Сохранить в PDF</button><button class='btn' id='svXls'>Сохранить в Excel</button><button class='btn' id='svNo'>Отмена</button></div></div>`;
-document.body.appendChild(ov);
-function close(){if(ov.parentNode)ov.parentNode.removeChild(ov)}
-ov.querySelector('#svXls').onclick=function(){close();exportExcel()};
-ov.querySelector('#svPdf').onclick=function(){close();alert('В открывшемся окне печати выберите принтер «Сохранить как PDF» или «Microsoft Print to PDF».');setTimeout(function(){window.print()},200)};
-ov.querySelector('#svNo').onclick=close;
-ov.addEventListener('click',function(e){if(e.target===ov)close()})}
 $('btnRefresh').onclick=function(){refresh(true)};
 $('btnEdit').onclick=function(){if(editMode){editMode=false;render()}else{askPass(function(){editMode=true;render()})}};
 $('chkClosed').onchange=function(){showClosed=this.checked;render()};
 $('btnPrint').onclick=function(){window.print()};
-$('btnSave').onclick=saveMenu;
+$('btnSave').onclick=exportExcel;
 ['srcPrice','srcC1'].forEach(function(id){$(id).onchange=function(){if(!$('srcPrice').checked&&!$('srcC1').checked)this.checked=true;render()}});
 $('rows').addEventListener('input',function(ev){
 if(!editMode)return;
