@@ -3,6 +3,14 @@ var ALIAS='Герметик краевой мл для наружных рабо
 var TARGET='Клей-герметик универсальный FASTFIX серый, 600 мл';
 var TESTD='Материал рулонный электропроводящий PLASTFOIL TEST D (100м2), 1Х100 м';
 var VAPALIAS='Пароизоляционная пленка, рукав,1500 мм, 200 мкм';
+var RAILP='Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)';
+var RAILK='Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)';
+var RAILS=[
+[/Краев\w*\s+алюминиев\w*\s+рейк\w*\s*2000\s*[хx]\s*1[.,]8\s*[хx]\s*25\s*мм/gi,RAILK],
+[/Прижимн\w*\s+алюминиев\w*\s+рейк\w*\s*2000\s*[хx]\s*1[.,]8\s*[хx]\s*25\s*мм/gi,RAILP],
+[/Краев\w*\s+рейк\w*\s*1[.,]8\s*[хx]\s*25\s*мм/gi,RAILK],
+[/Прижимн\w*\s+рейк\w*\s*1[.,]8\s*[хx]\s*25\s*мм/gi,RAILP]
+];
 var SLOPES=[
 {c:/[AА].?1/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-1 (10/30х585х1185) 0,278 м3, 20 шт.',t:'10/30',packs:20,vol:0.278},
 {c:/[AА].?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН А-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277},
@@ -10,6 +18,7 @@ var SLOPES=[
 {c:/[BВ].?2/i,n:'ПЕНОПЛЭКС КРОВЛЯ УКЛОН В-2 (30/50х585х1185) 0,277 м3, 10 шт.',t:'30/50',packs:10,vol:0.277}
 ];
 var NEWS=[
+['Старые названия реек','Распознавание спецификации: «Прижимные алюминиевые рейки 2000х1,8х25мм» и «Краевые алюминиевые рейки 2000х1,8х25мм» теперь приводятся к новой номенклатуре — «Рейка прижимная алюминиевая, 2,0 м» и «Рейка краевая алюминиевая, 2,0 м». В нераспознанные такие строки больше не попадают'],
 ['Наборная толщина утеплителя','Наборная толщина утеплителя: слои выбираются вручную, от 2 до 7 слоёв, соседние слои не меняются сами. Если сумма не совпадает с нужной толщиной, слои подсвечиваются красным. Экономическое обоснование перечисляет варианты сборки'],
 ['Геотекстиль TERRAISOL: пять позиций','Геотекстиль TERRAISOL: оставлены только пять актуальных позиций из 1С — 150 г/м² (100 м² и 200 м²), 300 г/м², ЭКО 150 и ЭКО 500 г/м². Для TERRAISOL 150 рулон выбирается по количеству: кратно 100 м² — 2х100 м, кратно 50 м² — 2х50 м'],
 ['Пароизоляция: одна позиция','Пароизоляция: оставлена единственная позиция из 1С — «Пароизоляционная пленка 200 мкм (рукав 1500 мм) 300 м2». Старые названия приводятся к ней автоматически'],
@@ -26,10 +35,14 @@ var NEWS=[
 ];
 var SUF1=/(1185)\s*(?:[TТ]\s*-?\s*15|[CС])(?![A-Za-zА-Яа-яЁё0-9])/g;
 var SUF2=/^(?:[TТ]\s*-?\s*15|[CС])$/;
+function fixRailNames(t){
+try{for(var i=0;i<RAILS.length;i++)t=String(t).replace(RAILS[i][0],RAILS[i][1])}catch(e){}
+return t}
 function cleanTC(tc){
 try{
 var its=tc.items||[],rows=[];
 its.forEach(function(it){
+if(typeof it.str==='string')it.str=fixRailNames(it.str);
 if(typeof it.str==='string'&&it.str.indexOf('1185')!==-1)it.str=it.str.replace(SUF1,'$1');
 if(!it.transform)return;
 var y=it.transform[5],r=null;
@@ -109,7 +122,7 @@ function hookOcr(){
 try{
 if(typeof window.processOcrText!=='function'||window.processOcrText.__dbg)return;
 var orig=window.processOcrText;
-var f=function(text){try{dbgShow(text)}catch(e){}return orig.apply(this,arguments)};
+var f=function(text){try{dbgShow(text)}catch(e){}var a=[].slice.call(arguments);try{a[0]=fixRailNames(text==null?'':String(text))}catch(e){}return orig.apply(this,a)};
 f.__dbg=1;
 window.processOcrText=f;
 }catch(e){}
@@ -150,7 +163,11 @@ function fixRows(){
 var ins=document.querySelectorAll('#rows .prod');
 for(var i=0;i<ins.length;i++){
 var v=String(ins[i].value||''),nv=null;
-if(/герметик/i.test(v)&&/краев/i.test(v)&&/наружн/i.test(v))nv=TARGET;
+if(/рейк/i.test(v)&&/алюминиев/i.test(v)&&/1[.,]8/i.test(v)){
+if(/краев/i.test(v))nv=RAILK;
+else if(/прижимн/i.test(v))nv=RAILP;
+}
+else if(/герметик/i.test(v)&&/краев/i.test(v)&&/наружн/i.test(v))nv=TARGET;
 else if(/электропроводящий\s+PLASTFOIL\s+TEST\s+D/i.test(v))nv=TESTD;
 else if(/Уклон/i.test(v)){for(var s=0;s<SLOPES.length;s++){if(SLOPES[s].c.test(v)&&v!==SLOPES[s].n){nv=SLOPES[s].n;break}}}
 if(nv&&v!==nv){
