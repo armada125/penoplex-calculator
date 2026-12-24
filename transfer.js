@@ -20,7 +20,7 @@
   ];
 
   /* Пароизоляция: в 1С только одна актуальная позиция. */
-  var VAPOR_NAME='Пароизоляционная пленка 200 мкм (рукав 1500 мм) 300 м2';
+  var VAPOR_NAME='Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м';
 
   function isGeoName(n){
     return /геотекстиль|геотек|полотно нетканое/i.test(String(n||''));
@@ -112,6 +112,20 @@
     });
   }
 
+  /* Любая строка пароизоляции приводится к единственной позиции 1С. */
+  function normalizeVaporRows(){
+    if(location.pathname.indexOf('convert')===-1)return;
+    var body=document.getElementById('rows');
+    if(!body)return;
+    [].slice.call(body.querySelectorAll('tr')).forEach(function(tr){
+      var sel=tr.querySelector('.prod');
+      if(!sel)return;
+      var v=String(sel.value||'');
+      if(!/пароизоляц/i.test(v)||v===VAPOR_NAME)return;
+      setGeoProduct(tr,sel,VAPOR_NAME);
+    });
+  }
+
   /* Автовыбор рулона для TERRAISOL 150: площадь кратна 100 — 2х100 (200 м2),
      иначе кратна 50 — 2х50 (100 м2). */
   function autoGeoArea(){
@@ -176,7 +190,7 @@
   function bumpVersion(){
     if(location.pathname.indexOf('convert')===-1)return;
     var v=document.querySelector('.footer .ver');
-    if(v)v.textContent='ver. 2.7';
+    if(v)v.textContent='ver. 2.8';
   }
 
   function recalc(){
@@ -259,9 +273,9 @@
     if(!body)return;
     addRowCells();
     if(window.MutationObserver){
-      new MutationObserver(function(){addRowCells();normalizeGeoRows();autoGeoArea()}).observe(body,{childList:true});
+      new MutationObserver(function(){addRowCells();normalizeGeoRows();normalizeVaporRows();autoGeoArea()}).observe(body,{childList:true});
     }
-    setInterval(function(){normalizeGeoRows();autoGeoArea()},1200);
+    setInterval(function(){normalizeGeoRows();normalizeVaporRows();autoGeoArea()},1200);
   }
 
   /* значение из колонки «Кратно упаковкам»: именно оно уходит в логистику и в 1С */
@@ -633,7 +647,7 @@
   ready(function(){
     buildButtons();
     watchRows();
-    try{normalizeGeoRows();autoGeoArea()}catch(e){}
+    try{normalizeGeoRows();normalizeVaporRows();autoGeoArea()}catch(e){}
     bumpVersion();
   });
 })();
