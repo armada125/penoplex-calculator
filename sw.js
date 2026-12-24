@@ -1,5 +1,5 @@
-const CACHE = 'penoplex-v36';
-const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./more-vody.mp3'];
+const CACHE = 'penoplex-v37';
+const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -22,7 +22,10 @@ function injectPatches(html, withTransfer) {
     html = html.replace('</body>', '<script src="transfer.js?v=2"></script></body>');
   }
   if (html.indexOf('ocr-patch.js') === -1 && html.indexOf('</body>') !== -1) {
-    html = html.replace('</body>', '<script src="ocr-patch.js?v=6"></script></body>');
+    html = html.replace('</body>', '<script src="ocr-patch.js?v=7"></script></body>');
+  }
+  if (html.indexOf('brand.js') === -1 && html.indexOf('</body>') !== -1) {
+    html = html.replace('</body>', '<script src="brand.js?v=1"></script></body>');
   }
   return html;
 }
@@ -54,7 +57,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url)) {
+  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /brand\.js(\?|$)/.test(req.url)) {
     e.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
