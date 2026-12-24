@@ -1,4 +1,4 @@
-/* Версия страницы, сортировка новостей и проверка кэша при каждом переходе */
+/* Версия, сортировка новостей, кнопка обновления и сверка кэша */
 (function(){
   var VER = '2.8';
   var KEY = 'px_cache_ver';
@@ -25,24 +25,19 @@
       var da = a.querySelector('.news-date'), db = b.querySelector('.news-date');
       return dv(db ? db.textContent : '') - dv(da ? da.textContent : '');
     });
-    var same = sorted.every(function(n, i){ return n === items[i]; });
-    if (same) return;
+    if (sorted.every(function(n, i){ return n === items[i]; })) return;
     sorted.forEach(function(n){ L.appendChild(n); });
   }
 
   function plainNews(){
-    var s = document.getElementById('newsPlain');
-    if (s || !document.head) return;
-    s = document.createElement('style');
+    if (document.getElementById('newsPlain') || !document.head) return;
+    var s = document.createElement('style');
     s.id = 'newsPlain';
     s.textContent = '.news-item .news-text,.news-item.news-red .news-text{color:#222!important}';
     document.head.appendChild(s);
   }
 
-  function tidy(){
-    plainNews();
-    sortNews();
-  }
+  function tidy(){ plainNews(); sortNews(); }
 
   function reloadOnce(){
     if (reloading) return;
@@ -55,6 +50,36 @@
     return caches.keys().then(function(keys){
       return Promise.all(keys.map(function(k){ return caches.delete(k); }));
     });
+  }
+
+  function hardReload(){
+    clearAll().then(function(){
+      if ('serviceWorker' in navigator) {
+        return navigator.serviceWorker.getRegistrations().then(function(rs){
+          return Promise.all(rs.map(function(r){ return r.unregister(); }));
+        }).catch(function(){});
+      }
+    }).then(function(){
+      location.replace(location.pathname + '?v=' + Date.now());
+    }).catch(function(){
+      location.replace(location.pathname + '?v=' + Date.now());
+    });
+  }
+
+  function addButton(){
+    if (document.getElementById('pxRefresh')) return;
+    var host = document.querySelector('.menu');
+    if (!host) return;
+    var b = document.createElement('button');
+    b.id = 'pxRefresh';
+    b.type = 'button';
+    b.textContent = 'Обновить приложение';
+    b.style.cssText = 'display:block;width:100%;background:#111;color:#fff;border:0;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:800;cursor:pointer';
+    b.addEventListener('click', function(){
+      b.textContent = 'Обновляю…';
+      hardReload();
+    });
+    host.appendChild(b);
   }
 
   function currentCacheName(){
@@ -80,7 +105,7 @@
               return Promise.all(rs.map(function(r){ return r.unregister(); }));
             }).catch(function(){});
           }
-        }).then(function(){ reloadOnce(); return 'reloaded'; });
+        }).then(function(){ reloadOnce(); });
       }
       try { localStorage.setItem(KEY, name); } catch (e) {}
       return null;
@@ -90,6 +115,7 @@
   function boot(){
     stamp();
     tidy();
+    addButton();
     setInterval(tidy, 700);
     checkCacheVersion();
   }
@@ -100,25 +126,12 @@
   window.addEventListener('pageshow', function(ev){
     if (ev.persisted) { tidy(); checkCacheVersion(); }
   });
-
   window.addEventListener('focus', function(){ checkCacheVersion(); });
-
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState === 'visible') checkCacheVersion();
   });
 
-  window.updateApp = function(){
-    try {
-      if (!('caches' in window)) { reloadOnce(); return; }
-      clearAll().then(function(){
-        if ('serviceWorker' in navigator) {
-          return navigator.serviceWorker.getRegistrations().then(function(rs){
-            return Promise.all(rs.map(function(r){ return r.unregister(); }));
-          });
-        }
-      }).then(function(){ reloadOnce(); }).catch(function(){ reloadOnce(); });
-    } catch (e) { reloadOnce(); }
-  };
+  window.updateApp = hardReload;
 
   if (!('serviceWorker' in navigator)) return;
 
