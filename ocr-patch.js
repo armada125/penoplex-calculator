@@ -69,9 +69,11 @@ function haveFam(name,text){var fam=String(name).replace(/^ПЕНОПЛЭКС\s+
 function matchP(text){
 var lo=String(text||'').toLowerCase().replace(/[х×]/g,'x').replace(/ё/g,'е');
 if(/пароизоляц|полурукав/.test(lo))return byName('Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м');
+if(/рейк/.test(lo)&&/прижим/.test(lo))return byName('Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)');
+if(/рейк/.test(lo)&&/краев/.test(lo))return byName('Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)');
 if(/дюбель/.test(lo)&&/proplug/.test(lo)&&/8\s*x\s*40/.test(lo))return byName('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
-if(/прижимн/.test(lo)&&/рейк/.test(lo))return byName('Прижимная алюминиевая рейка 2000×1,8×25 мм');
-if(/краев/.test(lo)&&/рейк/.test(lo))return byName('Краевая алюминиевая рейка 2000×1,8×25 мм');
+if(/прижимн/.test(lo)&&/рейк/.test(lo))return byName('Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)');
+if(/краев/.test(lo)&&/рейк/.test(lo))return byName('Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)');
 if(/шайб/.test(lo))return byName('Шайба кровельная D=50 мм, толщина 0,65 мм (800 шт/уп)');
 if(/воронк/.test(lo)&&/110/.test(lo))return byName('Воронка кровельная PLASTFOIL VORTEX D=110 мм, длина 350-450 мм');
 if(/очистител/.test(lo)&&/пвх/.test(lo))return byName('Очиститель для ПВХ мембран, 1 л (6 шт/уп)');
@@ -101,7 +103,7 @@ var nums=(String(text).replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.
 var tv=p.th.map(function(t){var m=String(t.t).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):NaN});
 for(var i=0;i<nums.length;i++){for(var j=0;j<tv.length;j++){if(Math.abs(nums[i]-tv[j])<1e-6)return j}}
 return -1}
-var QR=/(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(м3|м³|м2|м²|шт|упак|уп|рул|компл|пог\.?\s?м|м\.?\s?п)(?![a-zа-я0-9²³])/gi;
+var QR=/(\d{1,3}(?:[\s\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(м3|м³|м2|м²|шт|упак|уп|рул|компл|пог\.?\s?м|м\.?\s?п|м)(?![a-zа-я0-9²³])/gi;
 function qtyOf(t){
 var ms=[],m;QR.lastIndex=0;
 while((m=QR.exec(t)))ms.push({i:m.index,len:m[0].length,q:m[1],u:m[2]});
@@ -158,6 +160,7 @@ if(i<0)i=addRow();
 g('p'+i).value=p.name;fillThicknesses(i);g('t'+i).value=String(ti);
 var item=p.th[ti];
 var un=String(unit).toLowerCase().replace(/[\s.]/g,'');
+if(/рейк/i.test(p.name)&&/^(м|мп|погм)$/.test(un)){qty=qty/2;un='шт'}
 if(/^(уп|упак)$/.test(un)||(un==='рул'&&p.kind==='roll')){g('k'+i).value=Math.round(qty);fromPacks(i)}
 else{
 var v=qty;
@@ -243,6 +246,7 @@ try{mark()}catch(e){}
 if(location.pathname.indexOf('logistics')!==-1){
 try{if(typeof P!=='undefined'){var hp=function(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return true}return false};if(!hp('Соединительная лента PLASTGUARD двусторонняя'))P.push({name:'Соединительная лента PLASTGUARD двусторонняя',kind:'pcs',unit:'шт',th:[{t:'1 пог.м',pack:1,dims:[0.10,0.10,0.02]}]});if(!hp('ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м'))P.push({name:'ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м',kind:'pcs',unit:'шт',th:[{t:'1 шт',pack:1,dims:[1.00,0.10,0.10]}]})}}catch(e){}
 try{if(typeof P!=='undefined'){for(var vz=P.length-1;vz>=0;vz--){if(/пароизоляц/i.test(P[vz].name||''))P.splice(vz,1)}P.push({name:'Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м',kind:'roll',unit:'м²',th:[{t:'300 м²',area:300,rw:57,rd:0.45,len:1.5}]})}}catch(e){}
+try{if(typeof P!=='undefined'){for(var rz=P.length-1;rz>=0;rz--){if(/рейк/i.test(P[rz].name||'')&&/алюмин/i.test(P[rz].name||''))P.splice(rz,1)}P.push({name:'Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)',kind:'pcs',unit:'шт',th:[{t:'25 шт/уп (50 м)',pack:25,dims:[2.05,0.10,0.10]}]});P.push({name:'Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)',kind:'pcs',unit:'шт',th:[{t:'25 шт/уп (50 м)',pack:25,dims:[2.05,0.10,0.10]}]})}}catch(e){}
 var st=document.createElement('style');
 st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
 document.head.appendChild(st);
@@ -256,9 +260,15 @@ if(typeof ofp==='function'){
 window.findProduct=function(name){
 var s=String(name||'').toLowerCase().replace(/[х×]/g,'x').replace(/\s+/g,' ');
 if(/пароизоляц|полурукав/.test(s))return ofp('Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м');
+if(/рейк/.test(s)&&/прижим/.test(s))return ofp('Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)');
+if(/рейк/.test(s)&&/краев/.test(s))return ofp('Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)');
+if(/прижимн/.test(s)&&/рейк/.test(s))return ofp('Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)');
+if(/краев/.test(s)&&/рейк/.test(s))return ofp('Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)');
 if(/дюбель/.test(s)&&/proplug/.test(s)&&/8\s*x\s*40/.test(s))return ofp('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
-if(/прижимн/.test(s)&&/алюминиев/.test(s)&&/рейк/.test(s)&&/2000/.test(s))return ofp('Прижимная алюминиевая рейка 2000×1,8×25 мм');
-if(/краев/.test(s)&&/алюминиев/.test(s)&&/рейк/.test(s)&&/2000/.test(s))return ofp('Краевая алюминиевая рейка 2000×1,8×25 мм');
+if(/шайб/.test(s))return ofp('Шайба кровельная D=50 мм, толщина 0,65 мм (800 шт/уп)');
+if(/воронк/.test(s)&&/110/.test(s))return ofp('Воронка кровельная PLASTFOIL VORTEX D=110 мм, длина 350-450 мм');
+if(/очистител/.test(s)&&/пвх/.test(s))return ofp('Очиститель для ПВХ мембран, 1 л (6 шт/уп)');
+if(/клей/.test(s)&&/герметик/.test(s))return ofp('Клей-герметик полиуретановый 600 мл (20 шт/уп)');
 return ofp(name);
 };
 }
@@ -267,62 +277,11 @@ var bw=document.querySelectorAll('.ocr-warn');
 for(var i=0;i<bw.length;i++){if(/бета-тестирования/i.test(bw[i].textContent))bw[i].parentNode.removeChild(bw[i]);}
 var nl=document.getElementById('newsList');
 function addNews(mk,t){if(!nl||nl.textContent.indexOf(mk)!==-1)return;var nd=document.createElement('div');nd.className='news-item';var dt=document.createElement('span');dt.className='news-date';dt.textContent='24.12.2026';var tx=document.createElement('span');tx.className='news-text';tx.textContent=t;nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild)}
-addNews('Обновление: в расчёте для 1С','Обновление: в расчёте для 1С убрано предупреждение о бета-тестировании PDF — инструмент в целом работает, возможны мелкие недочёты, поэтому распознанные строки стоит проверять перед заказом. Распознавание PDF: убрано ложное добавление «ПЕНОПЛЭКС Гео С». Логистика: таблица теперь отрисовывается по-разному в зависимости от устройства и ориентации экрана — на компьютере и при горизонтальном экране она занимает всю ширину, на телефоне в вертикальном положении становится шире экрана и прокручивается вбок, а названия столбцов читаются в одну строку. Также исправлено определение дюбелей PROPLUG 8×40 и алюминиевых реек');
-addNews('Загрузка счёта или заказа покупателя в логистике','Загрузка счёта или заказа покупателя в логистике (альфа-тестирование): добавлена загрузка PDF со счётом или заказом покупателя. Инструмент работает некорректно, поэтому результат нужно обязательно проверять. Программа находит таблицу, переносит номенклатуру, количество и единицы измерения в таблицу логистики, а толщина определяется по названию из 1С');
-addNews('Подсветка сомнительных данных в логистике','Подсветка сомнительных данных в логистике: строки, в которых часть данных рассчитана или оценена приблизительно, теперь отмечаются красным текстом, а конкретные показатели (габариты, объём, вес), в точности которых нет уверенности, — светло-красной заливкой. Цифры остаются читаемыми. Над таблицей добавлено пояснение; ведутся работы по выяснению актуальной информации по этим позициям. Если данных по весу нет, показывается «н/д»');
+addNews('Рейки: точные названия и упаковка 50 м','Рейки: прижимная и краевая теперь называются как в 1С — «Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)» и «Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)». Упаковка — 25 шт, то есть 50 метров. При сканировании спецификации метры автоматически переводятся в упаковки кратно 50 м');
 try{initHomeBtn()}catch(e){}
 addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистика» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
-addNews('Распознавание счёта в логистике','Распознавание счёта в логистике: строки из PDF теперь лучше сопоставляются с номенклатурой — числа упаковки в скобках и числа, приклеенные к единицам (гр/м2, мм), больше не мешают. Добавлены рейки, шайба, дюбель PROPLUG 8×40, воронка VORTEX 110, очиститель ПВХ, клей-герметик и стеклохолст CANVAS. В справочник добавлены соединительная лента PLASTGUARD и ПВХ металл FERROPLAST (габариты и вес — оценки, требуют подтверждения)');
-addNews('Убрано ложное «ПЕНОПЛЭКС Гео»','Распознавание: плиты ПЕНОПЛЭКС теперь подставляются только тогда, когда в строке PDF явно написано название семейства (Основа, Фасад, Гео, Кровля, Комфорт, Фундамент, Стена, Уклон). Это убирает ложное появление «ПЕНОПЛЭКС Гео» на строках вроде «Геотекстиль» и «ПЕНОПЛЭКС Основа»');
-addNews('Флажки источников номенклатуры','Флажки источников номенклатуры: в расчёте для 1С убраны флажки «Номенклатура по прайсу» и «Номенклатура с 1с» — распознавание теперь берёт данные из единого источника. На странице «Номенклатура требующая подтверждения» добавлены такие же флажки: можно выбрать номенклатуру по прайсу, номенклатуру 1С или оба варианта сразу');
-addNews('Защита от ложного «Гео» в расчёте для 1С','Расчёт для 1С: при загрузке PDF строки «ПЕНОПЛЭКС Гео» и «ПЕНОПЛЭКС Гео С» теперь автоматически удаляются, если в самой спецификации такой позиции нет');
-addNews('Очистка таблицы при новой загрузке PDF','Загрузка PDF: при выборе нового файла в логистике и в расчёте для 1С прежние строки таблицы удаляются, и в неё добавляются только позиции из нового файла. Это убирает смешивание номенклатуры из разных счетов');
-addNews('Закрепление шапки таблиц','Таблицы: строка с названиями столбцов теперь закрепляется наверху экрана при прокрутке вниз, как закреплённая строка в Excel. Работает в таблицах логистики и расчёта для 1С');
 try{var sp0=document.getElementById('srcPrice'),sc0=document.getElementById('srcC1');if(sp0&&sc0){sp0.checked=true;sc0.checked=true;try{if(typeof srcChange==='function')srcChange(sc0)}catch(e){}var br0=sp0.closest('.srcbar');if(br0)br0.style.display='none'}}catch(e){}
 try{initSticky()}catch(e){}
 try{initPdfReset()}catch(e){}
 try{initGeoGuard()}catch(e){}
-if(typeof matchProductOcr!=='function')return;
-var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
-var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
-var OTHER_BRANDS=/plastguard|plastfoil|terraisol|мембран|геотекстил|геотек|профилирован|пленк/;
-function headToken(name){var t=canon(name).split(' ').map(unify).filter(function(w){return w&&!BRAND.has(w)&&SKIP.indexOf(w)===-1});return t[0]||''}
-window.matchProductOcr=function(text){
-var L=unify(text);if(L.length<3)return null;
-var words=canon(text).split(' ').map(unify).filter(function(w){return w.length>1});
-function present(h){if(!h)return false;return h.length<4?words.indexOf(h)!==-1:L.indexOf(h)!==-1}
-var best=null,bestScore=0;
-PRODUCTS.forEach(function(p){
-var toksAll=canon(p.name).split(' ').map(unify).filter(function(w){return w&&w.length>1});
-var toks=toksAll.filter(function(t){return !BRAND.has(t)});if(!toks.length)toks=toksAll;
-var brandPresent=toksAll.some(function(t){return BRAND.has(t)&&L.indexOf(t)!==-1});
-var h=headToken(p.name);
-if(h&&ACCESSORY_HEAD.test(h)&&!present(h))return;
-var matched=0,totalLen=0,cnt=0;
-toks.forEach(function(t){totalLen+=t.length;if(present(t)){matched+=t.length;cnt++}});
-if(cnt===0)return;
-var frac=matched/Math.max(totalLen,1);
-var allShort=toks.every(function(t){return t.length<4});
-if(allShort&&!brandPresent)return;
-if(frac>=0.5){
-var score=frac+cnt*0.01+(present(h)?0.4:0);
-if(score>bestScore){bestScore=score;best=p.name}
-}
-});
-if(!best)return null;
-if(/^пеноплекс/.test(unify(best))&&OTHER_BRANDS.test(L))return null;
-return best
-};
-var baseMatch=window.matchProductOcr;
-window.matchProductOcr=function(text){
-var r=baseMatch(text);if(!r)return r;
-var low=String(r).toLowerCase().replace(/ё/g,'е');
-var fm=low.match(/^пеноплекс\s+(основа|фасад|гео|кровля|комфорт|фундамент|стена|уклон)/);
-if(fm){var s=String(text||'').toLowerCase().replace(/ё/g,'е');if(!new RegExp('(^|[^а-яa-z])'+fm[1]+'([^а-яa-z]|$)').test(s))return null}
-if(/гео\s*с$/.test(String(r).toLowerCase().replace(/ё/g,'е'))){
-var sc=String(text||'').toLowerCase().replace(/ё/g,'е');
-if(!/(^|[^а-яa-z])(гео|geo)[\s-]*(с|c)($|[^а-яa-z])/.test(sc))return null;
-}
-return r;
-};
 })();
