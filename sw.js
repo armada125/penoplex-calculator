@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v47';
+const CACHE = 'penoplex-v48';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -27,6 +27,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   if (req.url.indexOf('googletagmanager') !== -1 || req.url.indexOf('google-analytics') !== -1) return;
+
   if (req.mode === 'navigate') {
     var isConvert = /convert\.html(\?|$)/.test(req.url);
     var isHome = /\/(\?|$)|index\.html(\?|$)/.test(req.url);
@@ -36,10 +37,23 @@ self.addEventListener('fetch', function (e) {
     }).catch(function () { return caches.match(req).then(function (r) { return r || caches.match('./index.html'); }); }));
     return;
   }
+
+  if (/\.html(\?|$)/.test(req.url)) {
+    e.respondWith(fetch(req).then(function (res) {
+      return res.text().then(function (html) {
+        var out = new Response(html, { status: res.status, statusText: res.statusText, headers: htmlHeaders(res) });
+        caches.open(CACHE).then(function (c) { c.put(req, out.clone()); });
+        return out;
+      });
+    }).catch(function () { return caches.match(req); }));
+    return;
+  }
+
   if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /brand\.js(\?|$)/.test(req.url) || /excel-1c\.js(\?|$)/.test(req.url)) {
     e.respondWith(fetch(req).then(function (res) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); return res; }).catch(function () { return caches.match(req); }));
     return;
   }
+
   e.respondWith(caches.match(req).then(function (cached) {
     if (cached) return cached;
     return fetch(req).then(function (res) { if (res && (res.status === 200 || res.status === 304 || res.type === 'opaque')) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); } return res; }).catch(function () { return cached; });
