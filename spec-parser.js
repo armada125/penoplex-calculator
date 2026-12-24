@@ -53,12 +53,11 @@ export function parseUnit(line){
   return null;
 }
 
-/** Индекс строки-заголовка «Спецификация». Повторы в колонтитулах не сбивают разбор. */
+/** Индекс строки-заголовка «Спецификация»; продолжение после слова не мешает. */
 export function findSpecStart(lines){
   for (let i = 0; i < lines.length; i++) {
-    const s = lines[i].toLowerCase().replace(/\s+/g, ' ').trim();
-    if (s === 'спецификация') return i;
-    if (/^спецификация\s+(ед\.?\s*изм|участок|всего)/.test(s)) return i;
+    const s = lines[i].toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+    if (s.indexOf('спецификация') === 0) return i;
   }
   return -1;
 }
