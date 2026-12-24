@@ -9,6 +9,7 @@ if(el.getAttribute('data-brand')==='1')continue;
 el.innerHTML='Рабочее место<div class="calc-sub">расчёт · логистика · спецификации</div>';
 el.setAttribute('data-brand','1');
 }
+if(document.title&&/калькулятор/i.test(document.title))document.title=document.title.replace(/калькулятор/ig,'Рабочее место');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 setInterval(run,1200);
