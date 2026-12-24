@@ -3,7 +3,7 @@ try{
 if(!/convert\.html/.test(location.pathname))return;
 var fi=document.getElementById('ocrFile');if(!fi)return;
 var st0=document.getElementById('ocrStatus');
-if(st0){var b=document.createElement('div');b.id='cfixBadge';b.style.cssText='margin-top:6px;font-size:11px;color:#2e7d32;font-weight:700';b.textContent='Проверка толщины плит: включена';st0.parentNode.insertBefore(b,st0.nextSibling)}
+if(st0&&!document.getElementById('cfixBadge')){var b=document.createElement('div');b.id='cfixBadge';b.style.cssText='margin-top:6px;font-size:11px;color:#2e7d32;font-weight:700';b.textContent='Проверка толщины плит: включена';st0.parentNode.insertBefore(b,st0.nextSibling)}
 function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[х×]/g,' ').replace(/[–—]/g,'-')}
 function grab(f){
 window.__cnvText='';
@@ -19,11 +19,19 @@ return Promise.all(ps)
 fr.readAsArrayBuffer(f);
 }
 fi.addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)grab(f)},true);
-function hasNum(n){var t=window.__cnvText;if(!t)return true;var re=new RegExp('(^|[^0-9.,])'+n.replace('.','[.,]')+'([^0-9]|$)');return re.test(t)}
 function prodOf(tr){
 var ins=tr.querySelectorAll('input');
 for(var i=0;i<ins.length;i++){var v=String(ins[i].value||'');if(/пенопл[эе]кс|теплекс/i.test(v))return ins[i]}
 return null}
+function famOf(v){
+var s=v.replace(/пенопл[эе]кс/ig,' ').replace(/теплекс/ig,' ').trim();
+var w=s.split(/[^а-яa-z]+/i).filter(Boolean)[0]||'';
+return w.toLowerCase().replace(/ё/g,'е')}
+function thFromText(fam){
+var t=window.__cnvText;if(!t||!fam)return null;
+var re=new RegExp(fam.slice(0,6)+'[^0-9]{0,40}(\\d{2,3})\\s+\\d{3}\\s+\\d{3,4}');
+var m=t.match(re);
+return m?m[1]:null}
 function unrec(name,qty){
 var list=document.getElementById('ocrUnrecList');var box=document.getElementById('ocrUnrec');
 if(!list)return;
@@ -41,14 +49,16 @@ var v=String(p.value||'');
 var sel=tr.querySelector('select');if(!sel||!sel.options.length)return;
 var tv=sel.options[sel.selectedIndex].text||'';
 var m=tv.match(/\d+(?:[.,]\d+)?/);if(!m)return;
-var n=m[0].replace(',','.');
-if(hasNum(n))return;
+var chosen=m[0].replace(',','.');
+var real=thFromText(famOf(v));
+if(!real)return;
+if(String(parseFloat(real))===String(parseFloat(chosen)))return;
 var q='';var ins=tr.querySelectorAll('input');
 for(var i=0;i<ins.length;i++){if(ins[i]!==p){q=ins[i].value;break}}
 unrec(v,q);tr.parentNode.removeChild(tr);
 try{if(typeof calculate==='function')calculate()}catch(e){}
 var st=document.getElementById('ocrStatus');
-if(st)st.textContent='Толщина не найдена в документе — позиция перенесена в «Не удалось распознать».';
+if(st)st.textContent='Толщина '+real+' мм не найдена у этой плиты — позиция перенесена в «Не удалось распознать».';
 }
 function scan(){document.querySelectorAll('#rows tr').forEach(function(tr){checkRow(tr)})}
 var rows=document.getElementById('rows');
