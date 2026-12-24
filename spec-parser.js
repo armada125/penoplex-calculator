@@ -37,6 +37,10 @@ const STOP_LINE = [
 ];
 
 const NUM_RE = /-?\d+(?:[\s\u00a0]?\d{3})*(?:[.,]\d+)?/g;
+const MM_RE = /^мм\.?$/i;
+
+/** Максимум строк, просматриваемых после наименования (пирог, единица, числа по секциям). */
+const SCAN_LIMIT = 16;
 
 export function normalizeLines(input){
   const raw = Array.isArray(input) ? input : String(input == null ? '' : input).split(/\r?\n/);
@@ -49,7 +53,7 @@ export function parseUnit(line){
   return null;
 }
 
-/** Индекс строки-заголовка «Спецификация». Заголовок в колонтитуле не мешает: берём первый. */
+/** Индекс строки-заголовка «Спецификация». Повторы в колонтитулах не сбивают разбор. */
 export function findSpecStart(lines){
   for (let i = 0; i < lines.length; i++) {
     const s = lines[i].toLowerCase().replace(/\s+/g, ' ').trim();
@@ -74,7 +78,6 @@ function isNameLike(line){
   const s = String(line || '').trim();
   if (s.length < 6) return false;
   if (!/[A-Za-zА-Яа-яЁё]/.test(s)) return false;
-  if (parseUnit(s)) return false;
   if (SKIP_LINE.some(re => re.test(s))) return false;
   if (STOP_LINE.some(re => re.test(s))) return false;
   if (/^[-–—\d\s.,]+$/.test(s)) return false;
@@ -83,7 +86,8 @@ function isNameLike(line){
 
 /**
  * Возвращает массив строк заказа: {name, unit, qty}.
- * Берётся только таблица после слова «Спецификация»; берётся последнее число строки (столбец «Всего»).
+ * Читается только таблица после «Спецификация»; количество — последнее число строки,
+ * то есть столбец «Всего» (значения по секциям идут раньше и отбрасываются).
  */
 export function parseSpecification(input, opts){
   const options = opts || {};
@@ -98,33 +102,42 @@ export function parseSpecification(input, opts){
     if (STOP_LINE.some(re => re.test(line))) break;
     if (!isNameLike(line)) continue;
 
+    let name = line;
     let unit = null;
-    let nums = [];
+    const collected = [];
     let j = i + 1;
-    for (; j < lines.length && j <= i + 4; j++) {
+
+    for (; j < lines.length && j <= i + SCAN_LIMIT; j++) {
       const next = lines[j];
       if (!next) continue;
-      if (!unit) {
-        const u = parseUnit(next);
-        if (u) { unit = u; continue; }
+      if (STOP_LINE.some(re => re.test(next))) break;
+
+      const u = parseUnit(next);
+      if (u) { if (!unit) unit = u; continue; }
+
+      if (MM_RE.test(next)) continue;
+
+      if (isNameLike(next)) {
+        if (!unit && !collected.length) { name += ' ' + next; continue; }
+        break;
       }
+
       const ns = numbersOf(next);
-      if (ns.length) { nums = ns; break; }
-      if (isNameLike(next)) break;
+      if (ns.length) collected.push(...ns);
     }
 
-    if (!unit || !nums.length) continue;
+    if (!unit || !collected.length) continue;
 
-    const qty = nums[nums.length - 1];
+    const qty = collected[collected.length - 1];
     if (!isFinite(qty) || qty <= 0) continue;
 
     rows.push({
-      name: line.replace(/\s+/g, ' ').trim(),
+      name: name.replace(/\s+/g, ' ').trim(),
       unit,
       qty,
-      numbers: nums
+      numbers: collected
     });
-    i = j;
+    i = j - 1;
   }
 
   return options.withNumbers ? rows : rows.map(r => ({ name: r.name, unit: r.unit, qty: r.qty }));
