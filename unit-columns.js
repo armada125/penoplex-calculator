@@ -10,6 +10,7 @@ if(/рул/.test(s))return 'рул.';
 return u?String(u):'—';
 }
 function convUnit(name){
+if(/уклон/i.test(String(name||'')))return 'м3';
 if(typeof PRODUCTS==='undefined')return '—';
 for(var i=0;i<PRODUCTS.length;i++){
 var p=PRODUCTS[i];
@@ -18,6 +19,7 @@ if(p&&p.name===String(name||'').trim())return normUnit(p.unit);
 return '—';
 }
 function logiUnit(name){
+if(/уклон/i.test(String(name||'')))return 'м3';
 if(typeof P==='undefined')return '—';
 for(var i=0;i<P.length;i++){
 var p=P[i];
