@@ -97,7 +97,7 @@ var all=String(text||'').split('\n').map(function(s){return s.trim()}).filter(fu
 var si=-1;for(var a=0;a<all.length;a++){if(/спецификац|specification/i.test(all[a])){si=a;break}}
 var lines=si>=0?all.slice(si+1):all;
 var box=document.getElementById('dbgBox');
-if(box)box.parentNode.removeChild(box);
+if(box&&box.parentNode)box.parentNode.removeChild(box);
 box=document.createElement('details');box.id='dbgBox';box.style.cssText='margin-top:8px;font-size:11px;color:#555';
 var sm=document.createElement('summary');sm.textContent='Разбор PDF (для проверки)';sm.style.cssText='cursor:pointer;font-weight:700;color:#8f3f0e';box.appendChild(sm);
 var tb=document.createElement('table');tb.style.cssText='border-collapse:collapse;width:100%;margin-top:6px;min-width:0';
@@ -127,6 +127,7 @@ f.__dbg=1;
 window.processOcrText=f;
 }catch(e){}
 }
+function dateVal(s){var m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(s||'').trim());return m?(+m[3])*10000+(+m[2])*100+(+m[1]):0}
 function addNewsAll(){
 var nl=document.getElementById('newsList');
 if(!nl)return;
@@ -136,7 +137,14 @@ if(nl.textContent.indexOf(mk)!==-1)continue;
 var nd=document.createElement('div');nd.className='news-item';
 var dt=document.createElement('span');dt.className='news-date';dt.textContent='24.12.2026';
 var tx=document.createElement('span');tx.className='news-text';tx.textContent=mk+'. '+NEWS[i][1];
-nd.appendChild(dt);nd.appendChild(tx);nl.insertBefore(nd,nl.firstChild);
+nd.appendChild(dt);nd.appendChild(tx);
+var dv=20261224,ref=null;
+for(var c=nl.firstChild;c;c=c.nextSibling){
+if(c.nodeType!==1)continue;
+var dd=c.querySelector?c.querySelector('.news-date'):null;
+if(dd&&dateVal(dd.textContent)<dv){ref=c;break}
+}
+nl.insertBefore(nd,ref||null);
 }
 }
 function patchProducts(){
