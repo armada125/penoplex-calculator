@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v74';
+const CACHE = 'penoplex-v75';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./spec-ocr.js','./spec-parser.js','./version.js','./brand.js','./geo-fix.js','./excel-1c.js'];
 
 function freshRequest(u){
@@ -40,8 +40,8 @@ function injectPatches(html, withTransfer, isRegistry, isConvert) {
   if (withTransfer && html.indexOf('src="transfer.js') === -1) html = addBeforeEnd(html, 'transfer.js?v=2');
   if (!isRegistry && html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=10');
   if (isConvert) {
-    html = html.replace(/spec-ocr\.js\?v=\d+/g, 'spec-ocr.js?v=8');
-    if (html.indexOf('src="spec-ocr.js') === -1) html = addBeforeEnd(html, 'spec-ocr.js?v=8');
+    html = html.replace(/spec-ocr\.js\?v=\d+/g, 'spec-ocr.js?v=9');
+    if (html.indexOf('src="spec-ocr.js') === -1) html = addBeforeEnd(html, 'spec-ocr.js?v=9');
   }
   if (html.indexOf('src="version.js') === -1) html = addBeforeEnd(html, 'version.js?v=7');
   if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=12');
