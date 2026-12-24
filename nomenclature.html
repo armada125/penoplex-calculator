@@ -37,7 +37,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='note' id='editNote'>Режим редактирования: правьте ячейки и комментарии. Изменения сохраняются в этом браузере. Строка считается закрытой, когда заполнены упаковка, Д, Ш, В, нетто и брутто.</div>
 <div class='scroll'><table><thead><tr><th>№</th><th>Номенклатура (как в 1С)</th><th>Упаковка</th><th>Д, м</th><th>Ш, м</th><th>В, м</th><th>Объём, м³</th><th>Нетто, кг</th><th>Брутто, кг</th><th>Комментарии</th></tr></thead><tbody id='rows'></tbody></table></div>
 </div>
-<div class='footer'><div class='ver'>ver. 1.5</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
+<div class='footer'><div class='ver'>ver. 1.6</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <script>
 (function(){
@@ -57,7 +57,7 @@ var STOP={};'для и с по на из мм шт уп упак св тип л�
 var BR={'пеноплекс':1,'пеноплэкс':1};
 function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');s=s.replace(/([0-9]) *[×xх] *(?=[0-9])/g,'$1x');s=s.replace(/(^|[^0-9.,])15x(?=[0-9])/g,'$1');s=s.replace(/([a-zа-я])-(?=[0-9])/g,'$1');return s.replace(/[a-z]/g,function(c){return LK[c]||c})}
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
-var ALIAS=[[/fastfix/i,/герметик/i,'Клей-герметик полиуретановый 600 мл (20 шт/уп)'],[/пароизоляционная пленка 200/i,null,'Пароизоляционная плёнка 200 мкм, рукав 1500 мм']];
+var ALIAS=[[/fastfix/i,/герметик/i,'Клей-герметик полиуретановый 600 мл (20 шт/уп)'],[/полурукав|пароизоляционная пленка 200/i,null,'Пароизоляционная плёнка 200 мкм, рукав 1500 мм']];
 function matchP(text){
 for(var a=0;a<ALIAS.length;a++){var A=ALIAS[a];if(A[0].test(text)&&(!A[1]||A[1].test(text))){var h=logi.filter(function(p){return p.name===A[2]})[0];if(h)return h}}
 var ex=nz(text);
@@ -125,7 +125,7 @@ var GEO_FIX=[
 {d:500,eco:true,area:100,name:'Геотекстиль TERRAISOL ЭКО 500 гр/м2 (100 м2), 2х50 м'},
 {d:150,eco:false,area:100,name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м'}
 ];
-var VAPOR_FIX='Пароизоляционная пленка 200 мкм (рукав 1500 мм) 300 м2';
+var VAPOR_FIX='Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м';
 function fixGeo(){
 for(var i=conv.length-1;i>=0;i--){
 if(conv[i]&&/геотекстиль|геотек|полотно нетканое/i.test(conv[i].name||''))conv.splice(i,1);
