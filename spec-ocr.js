@@ -10,9 +10,9 @@ var tbody=document.getElementById('rows');
 
 function say(t){if(statusEl)statusEl.textContent=t}
 
-function detach(el){var c=el.cloneNode(true);el.parentNode.replaceChild(c,el);return c}
+function detach(el){if(!el||!el.parentNode)return el;var c=el.cloneNode(true);el.parentNode.replaceChild(c,el);return c}
 var fileInput=detach(document.getElementById('ocrFile'));
-var drop=document.getElementById('ocrDrop');
+var drop=detach(document.getElementById('ocrDrop'));
 if(drop){drop.addEventListener('click',function(){fileInput.click()});
 drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over')});
 drop.addEventListener('dragleave',function(){drop.classList.remove('over')});
