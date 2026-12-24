@@ -1,5 +1,5 @@
-const CACHE = 'penoplex-v66';
-const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./spec-ocr.js','./spec-parser.js','./brand.js','./geo-fix.js','./excel-1c.js','./more-vody.mp3'];
+const CACHE = 'penoplex-v67';
+const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./spec-ocr.js','./spec-parser.js','./version.js','./brand.js','./geo-fix.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(PRECACHE.map(function (u) { return c.add(u).catch(function () {}); })); }).then(function () { return self.skipWaiting(); }));
@@ -18,7 +18,8 @@ function addBeforeEnd(html, src) {
 function injectPatches(html, withTransfer, isRegistry, isConvert) {
   if (withTransfer && html.indexOf('src="transfer.js') === -1) html = addBeforeEnd(html, 'transfer.js?v=2');
   if (!isRegistry && html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=10');
-  if (isConvert && html.indexOf('src="spec-ocr.js') === -1) html = addBeforeEnd(html, 'spec-ocr.js?v=1');
+  if (isConvert && html.indexOf('src="spec-ocr.js') === -1) html = addBeforeEnd(html, 'spec-ocr.js?v=2');
+  if (isConvert && html.indexOf('src="version.js') === -1) html = addBeforeEnd(html, 'version.js?v=1');
   if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=12');
   if (!isRegistry && html.indexOf('src="geo-fix.js') === -1) html = addBeforeEnd(html, 'geo-fix.js?v=1');
   if (!isRegistry && html.indexOf('src="excel-1c.js') === -1) html = addBeforeEnd(html, 'excel-1c.js?v=5');
@@ -55,7 +56,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /spec-ocr\.js(\?|$)/.test(req.url) || /spec-parser\.js(\?|$)/.test(req.url) || /brand\.js(\?|$)/.test(req.url) || /geo-fix\.js(\?|$)/.test(req.url) || /excel-1c\.js(\?|$)/.test(req.url)) {
+  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /spec-ocr\.js(\?|$)/.test(req.url) || /spec-parser\.js(\?|$)/.test(req.url) || /version\.js(\?|$)/.test(req.url) || /brand\.js(\?|$)/.test(req.url) || /geo-fix\.js(\?|$)/.test(req.url) || /excel-1c\.js(\?|$)/.test(req.url)) {
     e.respondWith(fetch(req).then(function (res) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); return res; }).catch(function () { return caches.match(req); }));
     return;
   }
