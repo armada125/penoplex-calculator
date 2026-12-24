@@ -40,7 +40,7 @@ header{background:#fff;margin:-16px -12px 20px;padding:22px 12px 14px;border-bot
 <div class="totals"><div class="total"><p class="total-label">Всего упаковок</p><p class="total-value" id="totalPacks">0</p></div><div class="total"><p class="total-label">Всего плит</p><p class="total-value" id="totalBoards">0</p></div><div class="total"><p class="total-label">Объём к заказу</p><p class="total-value" id="totalVolume">0 <small>м³</small></p></div></div>
 <div class="summary"><h3>Итого по материалам</h3><div id="materialList" class="group"><div class="empty">Пока нет данных</div></div></div>
 <button class="btn" onclick="copyResult()">Скопировать расчёт</button>
-<div class="footer"><div class="ver">ver. 3.3</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
+<div class="footer"><div class="ver">ver. 3.4</div><div class="by">by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <div id="suggest" class="suggest"></div>
 <div id="voiceToast" class="voice-toast"></div>
@@ -74,7 +74,7 @@ function blurPT(i){const e=$('pt'+i),n=nrm(e.value).trim();const k=PRODUCTS.find
 function keyPT(e,i){const b=$('suggest');if(e.key==='Escape'){hideSug();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(b.style.display!=='block')showSug(i,true);if(!sugItems.length)return;e.preventDefault();const d=e.key==='ArrowDown'?1:-1;sugIndex=(sugIndex+d+sugItems.length)%sugItems.length;[...b.children].forEach((c,n)=>c.classList.toggle('active',n===sugIndex));const a=b.children[sugIndex];if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'});return}if(e.key==='Enter'&&b.style.display==='block'){e.preventDefault();if(sugIndex>=0)pickP(i,sugIndex);else if(sugItems.length>=1)pickP(i,0)}}
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.suggest')&&!e.target.classList.contains('prodtxt'))hideSug()});window.addEventListener('scroll',()=>{if($('suggest').style.display==='block'&&sugRow!==null)posSug(sugRow)},{passive:true,capture:true});window.addEventListener('resize',()=>{if($('suggest').style.display==='block'&&sugRow!==null)posSug(sugRow)});
 function sumSets(p,total,minL,maxL){const t=p.thicknesses.slice().sort((a,b)=>b-a),res=[];function rec(start,rem,arr){if(rem===0){if(arr.length>=minL&&arr.length<=maxL)res.push(arr.slice());return}if(arr.length>=maxL)return;for(let k=start;k<t.length;k++){const v=t[k];if(v>rem)continue;arr.push(v);rec(k,rem-v,arr);arr.pop()}}rec(0,total,[]);return res}
-function totalsFor(p){const ex=new Set(p.thicknesses),out=[];for(let v=60;v<=140;v++){if(ex.has(v))continue;if(sumSets(p,v,2,4).length)out.push(v)}return out}
+function totalsFor(p){const ex=new Set(p.thicknesses),out=[];for(let v=60;v<=140;v++){if(!ex.has(v)&&sumSets(p,v,2,4).length)out.push(v)}if(!out.length){const cap=Math.max.apply(null,p.thicknesses)*4;for(let v=Math.min.apply(null,p.thicknesses)*2;v<=cap;v++){if(ex.has(v))continue;if(sumSets(p,v,2,4).length)out.push(v)}}return out}
 function partsSets(p,total){return sumSets(p,total,2,4)}
 function priceOf(p,t){const m=PRICES[p.name];return m&&m[t]!=null?m[t]:null}
 function setCost(p,arr){let s=0;for(const t of arr){const pr=priceOf(p,t);if(pr==null)return null;s+=pr*t}return s/arr.reduce((a,b)=>a+b,0)}
