@@ -1,12 +1,40 @@
-/* Версия страницы и быстрое обновление приложения */
+/* Версия страницы, новости дня и быстрое обновление приложения */
 (function(){
-  var VER = '2.6';
+  var VER = '2.7';
   function stamp(){
     var el = document.querySelector('.footer .ver');
     if (el) el.textContent = 'ver. ' + VER;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stamp);
   else stamp();
+
+  function addNews(key, text){
+    var nl = document.getElementById('newsList');
+    if (!nl || nl.textContent.indexOf(key) !== -1) return;
+    var d = document.createElement('div');
+    d.className = 'news-item';
+    var dt = document.createElement('span');
+    dt.className = 'news-date';
+    dt.textContent = '25.12.2026';
+    var tx = document.createElement('span');
+    tx.className = 'news-text';
+    tx.textContent = text;
+    d.appendChild(dt);
+    d.appendChild(tx);
+    nl.insertBefore(d, nl.firstChild);
+  }
+  function news(){
+    addNews('Спецификации читаются по-новому',
+      'Спецификации читаются по-новому: разбор идёт строго от слова «Спецификация», количество берётся из последнего столбца «Всего», а толщина в отдельной колонке понимается как общая толщина пирога. Текст после таблицы больше не попадает в расчёт');
+    addNews('PDF сам заполняет конвертер',
+      'Загрузка PDF сама заполняет таблицу конвертера: номенклатура, толщина, количество и пересчёт упаковок. Неизвестные позиции и мембраны без толщины попадают в блок «Не удалось распознать» с причиной, а не теряются');
+    addNews('Обновления применяются сразу',
+      'Версия сайта теперь обновляется с первого открытия: старая память браузера стирается, файлы скачиваются заново, открытые вкладки перезагружаются сами. Ждать по пять минут больше не нужно');
+    addNews('Версия страницы 2.7',
+      'Номер версии теперь меняется после каждой правки и виден внизу страницы: конвертер — 2.7, страница «Что нового» — 2.7');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', news);
+  else news();
 
   var reloading = false;
   function reloadOnce(){
