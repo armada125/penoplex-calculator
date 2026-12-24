@@ -10,9 +10,8 @@ var tbody=document.getElementById('rows');
 
 function say(t){if(statusEl)statusEl.textContent=t}
 
-function detach(el){if(!el||!el.parentNode)return el;var c=el.cloneNode(true);el.parentNode.replaceChild(c,el);return c}
-var fileInput=detach(document.getElementById('ocrFile'));
-var drop=detach(document.getElementById('ocrDrop'));
+var fileInput=document.getElementById('ocrFile');
+var drop=document.getElementById('ocrDrop');
 if(drop){drop.addEventListener('click',function(){fileInput.click()});
 drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('over')});
 drop.addEventListener('dragleave',function(){drop.classList.remove('over')});
@@ -117,22 +116,15 @@ function slopeKey(name){
   if(L==='a'||L==='а')L='а';else if(L==='b'||L==='в')L='в';else return null;
   return L+'-'+D;
 }
-function slopeNameNorm(name){
-  return String(name||'').toLowerCase().replace(/ё/g,'е')
-    .replace(/\bа\b/g,'a').replace(/\bв\b/g,'b')
-    .replace(/а(?=[\s.\-–—]*[12])/g,'a').replace(/в(?=[\s.\-–—]*[12])/g,'b');
-}
 function findSlopeProduct(name){
   var key=slopeKey(name);
   if(!key||typeof PRODUCTS==='undefined')return null;
   var parts=key.split('-');
-  var lat=parts[0]==='а'?'a':'b';
   for(var i=0;i<PRODUCTS.length;i++){
     var p=PRODUCTS[i];
     if(!p||!/уклон/i.test(String(p.name||'')))continue;
-    var n=slopeNameNorm(p.name);
-    var re=new RegExp(lat+'[\\s.\\-–—]*'+parts[1]+'(?![0-9])');
-    if(re.test(n))return p;
+    var n=String(p.name).toLowerCase().replace(/ё/g,'е');
+    if(n.indexOf(parts[0]+'-'+parts[1])!==-1||n.indexOf(parts[0]+' '+parts[1])!==-1)return p;
   }
   return null;
 }
@@ -226,7 +218,7 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
-    var mod=await import('./spec-parser.js?v=7');
+    var mod=await import('./spec-parser.js?v=6');
     var items=mod.parseSpecification(lines);
     if(!items.length){say('Таблица «Спецификация» не найдена. Проверьте, что в PDF есть эта таблица.');return}
     var added=0,bad=[];
