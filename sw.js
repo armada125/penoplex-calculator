@@ -1,5 +1,5 @@
-const CACHE = 'penoplex-v65';
-const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./geo-fix.js','./excel-1c.js','./more-vody.mp3'];
+const CACHE = 'penoplex-v66';
+const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./spec-ocr.js','./spec-parser.js','./brand.js','./geo-fix.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(PRECACHE.map(function (u) { return c.add(u).catch(function () {}); })); }).then(function () { return self.skipWaiting(); }));
@@ -15,9 +15,10 @@ function addBeforeEnd(html, src) {
   return html.slice(0, i) + '<script src="' + src + '"></script>' + html.slice(i);
 }
 
-function injectPatches(html, withTransfer, isRegistry) {
+function injectPatches(html, withTransfer, isRegistry, isConvert) {
   if (withTransfer && html.indexOf('src="transfer.js') === -1) html = addBeforeEnd(html, 'transfer.js?v=2');
   if (!isRegistry && html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=10');
+  if (isConvert && html.indexOf('src="spec-ocr.js') === -1) html = addBeforeEnd(html, 'spec-ocr.js?v=1');
   if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=12');
   if (!isRegistry && html.indexOf('src="geo-fix.js') === -1) html = addBeforeEnd(html, 'geo-fix.js?v=1');
   if (!isRegistry && html.indexOf('src="excel-1c.js') === -1) html = addBeforeEnd(html, 'excel-1c.js?v=5');
@@ -43,7 +44,7 @@ self.addEventListener('fetch', function (e) {
       if (!res || !res.ok) return res;
       return res.arrayBuffer().then(function (buf) {
         var html = new TextDecoder('utf-8').decode(buf);
-        return new Response(injectPatches(html, isConvert || isHome, isRegistry), { status: res.status, statusText: res.statusText, headers: htmlHeaders(res) });
+        return new Response(injectPatches(html, isConvert || isHome, isRegistry, isConvert), { status: res.status, statusText: res.statusText, headers: htmlHeaders(res) });
       });
     }).catch(function () { return caches.match(req).then(function (r) { return r || caches.match('./index.html'); }); }));
     return;
@@ -54,7 +55,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /brand\.js(\?|$)/.test(req.url) || /geo-fix\.js(\?|$)/.test(req.url) || /excel-1c\.js(\?|$)/.test(req.url)) {
+  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /spec-ocr\.js(\?|$)/.test(req.url) || /spec-parser\.js(\?|$)/.test(req.url) || /brand\.js(\?|$)/.test(req.url) || /geo-fix\.js(\?|$)/.test(req.url) || /excel-1c\.js(\?|$)/.test(req.url)) {
     e.respondWith(fetch(req).then(function (res) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); return res; }).catch(function () { return caches.match(req); }));
     return;
   }
