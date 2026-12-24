@@ -80,6 +80,7 @@ function byName(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return P[z]}retu
 function haveFam(name,text){var fam=String(name).replace(/^ПЕНОПЛЭКС\s+/,'').split(' ')[0].toLowerCase().replace(/ё/g,'е');var s=String(text||'').toLowerCase().replace(/ё/g,'е');return new RegExp('(^|[^а-яa-z])'+fam+'([^а-яa-z]|$)').test(s)}
 function matchP(text){
 var lo=String(text||'').toLowerCase().replace(/[х×]/g,'x').replace(/ё/g,'е');
+if(/мембран/.test(lo)&&/plastfoil/.test(lo)&&!/classic|geo|art|test|ferroplast|canvas|armirov/.test(lo)&&!/(1[.,]2|1[.,]5|1[.,]8|2[.,]0)\s*мм/.test(lo))return null;
 if(/пароизоляц|полурукав/.test(lo))return byName('Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м');
 if(/рейк/.test(lo)&&/прижим/.test(lo))return byName('Рейка прижимная алюминиевая, 2,0 м (уп. 25 шт/50 м)');
 if(/рейк/.test(lo)&&/краев/.test(lo))return byName('Рейка краевая алюминиевая, 2,0 м (уп. 25 шт/50 м)');
@@ -97,7 +98,7 @@ function numHas(w){return set[w]||new RegExp('(^|[^0-9])'+w+'([^0-9]|$)').test(i
 var best=null,bs=0,bn=0;
 P.forEach(function(p){
 var nm=String(p.name).replace(/\([^)]*\)/g,' ');
-var pt=toks(nm).filter(function(w){return !STOP[w]&&!BR[w]});
+var pt=toks(nm).filter(function(w){return !STOP[w]&&!BR[w]&&w.length>1});
 if(!pt.length)return;
 var tw=0,mw=0,n=0,numOk=true;
 pt.forEach(function(w){var num=/\d/.test(w);var wt=num?2:1;tw+=wt;if(num?numHas(w):set[w]){mw+=wt;n++}else if(num)numOk=false});
@@ -205,7 +206,7 @@ if(!q){bad.push({n:it.t,q:'',u:''});return}
 var p=matchP(q.name);
 if(!p){bad.push({n:q.name,q:q.qty,u:q.unit});return}
 var ti=thIdx(p,q.name);
-if(ti<0){noth.push(p.name);ti=0}
+if(ti<0){bad.push({n:q.name,q:q.qty,u:q.unit});return}
 fillRow(p,ti,q.qty,q.unit);added++;
 });
 calculate();
