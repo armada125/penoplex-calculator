@@ -63,9 +63,19 @@
     else document.addEventListener('DOMContentLoaded',fn);
   }
 
-  /* старая строка «TERRAISOL плотность 150» без площади рулона
-     заменяется на актуальную позицию 150 гр/м2 (100 м2), 2х50 м.
-     Если такая позиция уже есть в таблице, дубль удаляется. */
+  function setGeoProduct(tr,sel,name){
+    if(sel.value===name)return;
+    sel.value=name;
+    var i=+String(sel.id).slice(1);
+    if(typeof fillThicknesses==='function'){
+      try{fillThicknesses(i)}catch(e){}
+    }
+    var txt=document.getElementById('pt'+i);
+    if(txt)txt.value=name;
+  }
+
+  /* Старая строка «TERRAISOL плотность 150» без площади рулона
+     заменяется на позицию 150 гр/м2 (100 м2), 2х50 м. */
   function normalizeGeoRows(){
     if(location.pathname.indexOf('convert')===-1)return;
     var body=document.getElementById('rows');
@@ -91,13 +101,34 @@
         if(b)b.click();else tr.remove();
         return;
       }
-      sel.value=target;
-      var i=+String(sel.id).slice(1);
-      if(typeof fillThicknesses==='function'){
-        try{fillThicknesses(i)}catch(e){}
-      }
-      var txt=document.getElementById('pt'+i);
-      if(txt)txt.value=target;
+      setGeoProduct(tr,sel,target);
+    });
+  }
+
+  /* Автовыбор рулона для TERRAISOL 150: площадь кратна 100 — 2х100 (200 м2),
+     иначе кратна 50 — 2х50 (100 м2). */
+  function autoGeoArea(){
+    if(location.pathname.indexOf('convert')===-1)return;
+    var body=document.getElementById('rows');
+    if(!body)return;
+    var rows=[].slice.call(body.querySelectorAll('tr'));
+    rows.forEach(function(tr){
+      var sel=tr.querySelector('.prod');
+      if(!sel)return;
+      var low=String(sel.value||'').toLowerCase().replace(/ё/g,'е');
+      if(low.indexOf('terraisol')<0)return;
+      if(/эко/.test(low))return;
+      if(!/\b150\b/.test(low))return;
+      var u=tr.querySelector('select[id^="u"]');
+      var qEl=tr.querySelector('.num');
+      if(!u||u.value!=='m2'||!qEl)return;
+      var qv=parseFloat(String(qEl.value).replace(',','.'));
+      if(!isFinite(qv)||qv<=0)return;
+      var sig='m2:'+qv;
+      if(tr.getAttribute('data-geosig')===sig)return;
+      tr.setAttribute('data-geosig',sig);
+      var want=(Math.abs(qv%100)<1e-9)?GEO_CATALOG[0].name:GEO_CATALOG[4].name;
+      setGeoProduct(tr,sel,want);
     });
   }
 
@@ -138,7 +169,7 @@
   function bumpVersion(){
     if(location.pathname.indexOf('convert')===-1)return;
     var v=document.querySelector('.footer .ver');
-    if(v)v.textContent='ver. 2.5';
+    if(v)v.textContent='ver. 2.6';
   }
 
   function recalc(){
@@ -221,9 +252,9 @@
     if(!body)return;
     addRowCells();
     if(window.MutationObserver){
-      new MutationObserver(function(){addRowCells();normalizeGeoRows()}).observe(body,{childList:true});
+      new MutationObserver(function(){addRowCells();normalizeGeoRows();autoGeoArea()}).observe(body,{childList:true});
     }
-    setInterval(normalizeGeoRows,1200);
+    setInterval(function(){normalizeGeoRows();autoGeoArea()},1200);
   }
 
   /* значение из колонки «Кратно упаковкам»: именно оно уходит в логистику и в 1С */
@@ -594,7 +625,7 @@
   ready(function(){
     buildButtons();
     watchRows();
-    try{normalizeGeoRows()}catch(e){}
+    try{normalizeGeoRows();autoGeoArea()}catch(e){}
     bumpVersion();
   });
 })();
