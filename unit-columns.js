@@ -51,24 +51,20 @@ var isConv=document.getElementById('ocrFile')||document.querySelector('.ocr');
 var tbl=document.getElementById('tbl')||(isConv?document.querySelector('.card table'):null);
 if(!tbl)return;
 var head=tbl.querySelector('thead tr');
-if(head&&!head.querySelector('.unit-head')){
+if(!head)return;
+var oldH=head.querySelectorAll('.unit-head');
+for(var a=0;a<oldH.length;a++)oldH[a].parentNode.removeChild(oldH[a]);
+var oldC=tbl.querySelectorAll('.unit-cell');
+for(var b=0;b<oldC.length;b++)oldC[b].parentNode.removeChild(oldC[b]);
 var th=document.createElement('th');th.className='unit-head';th.textContent='Ед. изм.';
 head.appendChild(th);
-}
 var rows=tbl.querySelectorAll('tbody tr');
 for(var i=0;i<rows.length;i++){
-var tr=rows[i];if(tr.querySelector('.unit-cell'))continue;
+var tr=rows[i];
 var inp=tr.querySelector('.prodtxt')||tr.querySelector('.prod');
 var td=document.createElement('td');td.className='out unit-cell';
 td.textContent=convUnit(inp?inp.value:'');
 tr.appendChild(td);
-}
-for(var k=0;k<rows.length;k++){
-var r=rows[k],c=r.querySelector('.unit-cell');
-if(!c)continue;
-var n=r.querySelector('.prodtxt')||r.querySelector('.prod');
-var v=convUnit(n?n.value:'');
-if(c.textContent!==v)c.textContent=v;
 }
 }
 function addLogi(){
