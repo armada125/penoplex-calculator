@@ -32,7 +32,7 @@ return '—';
 function style(){
 if(document.getElementById('unitColStyle'))return;
 var s=document.createElement('style');s.id='unitColStyle';
-s.textContent='.unit-cell{text-align:center;font-weight:700;white-space:nowrap;color:#555}.unit-head{white-space:nowrap}';
+s.textContent='.unit-cell{text-align:center;font-weight:700;white-space:nowrap;color:#555}.unit-head{white-space:nowrap}header .brand-img{transform:translateX(-7px)}@media(max-width:620px){header .brand-img{transform:translateX(-4px)}}';
 document.head.appendChild(s);
 }
 function addConv(){
@@ -43,7 +43,7 @@ if(head&&!head.querySelector('.unit-head')){
 var th=document.createElement('th');th.className='unit-head';th.textContent='Ед. изм.';
 head.appendChild(th);
 }
-var rows=tbl.querySelectorAll('tbody#rows tr, tbody tr');
+var rows=tbl.querySelectorAll('tbody tr');
 for(var i=0;i<rows.length;i++){
 var tr=rows[i];if(tr.querySelector('.unit-cell'))continue;
 var inp=tr.querySelector('.prodtxt')||tr.querySelector('.prod');
@@ -51,9 +51,8 @@ var td=document.createElement('td');td.className='out unit-cell';
 td.textContent=convUnit(inp?inp.value:'');
 tr.appendChild(td);
 }
-var all=tbl.querySelectorAll('tbody tr');
-for(var k=0;k<all.length;k++){
-var r=all[k],c=r.querySelector('.unit-cell');
+for(var k=0;k<rows.length;k++){
+var r=rows[k],c=r.querySelector('.unit-cell');
 if(!c)continue;
 var n=r.querySelector('.prodtxt')||r.querySelector('.prod');
 var v=convUnit(n?n.value:'');
