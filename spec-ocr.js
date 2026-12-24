@@ -26,12 +26,15 @@ function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');return s.replac
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
-if(typeof PRODUCTS!=='undefined'&&PRODUCTS&&PRODUCTS.length){
+function dropKrovlya(){
+  if(typeof PRODUCTS==='undefined'||!PRODUCTS)return;
   for(var pi=PRODUCTS.length-1;pi>=0;pi--){
     var pn=String(PRODUCTS[pi]&&PRODUCTS[pi].name||'');
     if(/уклон/i.test(pn)&&/кровл/i.test(pn))PRODUCTS.splice(pi,1);
   }
 }
+
+dropKrovlya();
 
 var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
 var NOISE=[
@@ -81,7 +84,7 @@ function buildIndex(){
 }
 
 function findProduct(name){
-  if(typeof window.findProduct==='function'){try{var r=window.findProduct(name);if(r)return r}catch(e){}}
+  if(typeof window.findProduct==='function'){try{var r=window.findProduct(name);if(r&&!/кровл/i.test(String(r.name||'')))return r}catch(e){}}
   var idx=buildIndex();
   if(!idx.length)return null;
   var t=nz(name),set={};
@@ -124,8 +127,16 @@ function slopeKey(name){
   return L+'-'+D;
 }
 function findSlopeProduct(name){
+  if(typeof PRODUCTS==='undefined')return null;
   var key=slopeKey(name);
-  if(!key||typeof PRODUCTS==='undefined')return null;
+  if(!key){
+    if(String(name||'').toLowerCase().indexOf('уклон')===-1)return null;
+    for(var i=0;i<PRODUCTS.length;i++){
+      var p=PRODUCTS[i],pn=String(p&&p.name||'').toLowerCase().replace(/ё/g,'е');
+      if(/уклон/.test(pn)&&/основа/.test(pn)&&!/кровл/.test(pn))return p;
+    }
+    return null;
+  }
   var parts=key.split('-');
   var letter=parts[0]==='а'?'[аa]':'[вb]';
   var re=new RegExp(letter+'[\\s.\\-–—]*'+parts[1]+'(?![0-9])');
@@ -232,7 +243,9 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
-    var mod=await import('./spec-parser.js?v=6');
+    dropKrovlya();
+    INDEX=null;
+    var mod=await import('./spec-parser.js?v=7');
     var items=mod.parseSpecification(lines);
     if(!items.length){say('Таблица «Спецификация» не найдена. Проверьте, что в PDF есть эта таблица.');return}
     var added=0,bad=[];
