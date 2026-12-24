@@ -1,10 +1,24 @@
 (function(){
 var ALIAS='Герметик краевой мл для наружных работ';
 var TARGET='Клей-герметик универсальный FASTFIX серый, 600 мл';
-function addAlias(){
+var TESTD='Материал рулонный электропроводящий PLASTFOIL TEST D (100м2), 1Х100 м';
+function patchProducts(){
 if(typeof PRODUCTS==='undefined'||!PRODUCTS||!PRODUCTS.length)return;
-for(var i=0;i<PRODUCTS.length;i++)if(PRODUCTS[i]&&PRODUCTS[i].name===ALIAS)return;
-PRODUCTS.push({name:ALIAS,unit:'шт',th:[{t:'—'}],p:true});
+var hasAlias=false,hasTest=false;
+for(var i=0;i<PRODUCTS.length;i++){
+var p=PRODUCTS[i];if(!p)continue;
+if(p.name===ALIAS)hasAlias=true;
+if(/электропроводящий\s+PLASTFOIL\s+TEST\s+D/i.test(String(p.name||''))){
+hasTest=true;
+p.name=TESTD;
+p.unit='м²';
+p.kind='roll';
+p.p=true;
+p.th=[{t:'—',area:100}];
+}
+}
+if(!hasAlias)PRODUCTS.push({name:ALIAS,unit:'шт',th:[{t:'—'}],p:true});
+if(!hasTest)PRODUCTS.push({name:TESTD,unit:'м²',kind:'roll',th:[{t:'—',area:100}],p:true});
 }
 function fixHerbetic(){
 var ins=document.querySelectorAll('#rows .prod');
@@ -12,6 +26,11 @@ for(var i=0;i<ins.length;i++){
 var v=String(ins[i].value||'');
 if(/герметик/i.test(v)&&/краев/i.test(v)&&/наруж/i.test(v)){
 ins[i].value=TARGET;
+ins[i].dispatchEvent(new Event('input',{bubbles:true}));
+ins[i].dispatchEvent(new Event('change',{bubbles:true}));
+}
+if(/электропроводящий\s+PLASTFOIL\s+TEST\s+D/i.test(v)){
+ins[i].value=TESTD;
 ins[i].dispatchEvent(new Event('input',{bubbles:true}));
 ins[i].dispatchEvent(new Event('change',{bubbles:true}));
 }
@@ -35,7 +54,7 @@ var t=n.textContent||'';
 if(t.indexOf('Объём')===-1&&t.indexOf('Объем')===-1&&t.indexOf('объём')===-1)continue;
 if(t.indexOf('м²')!==-1||t.indexOf('м2')!==-1)n.textContent=t.replace(/м²/g,'м³').replace(/м2/g,'м³');
 }
-addAlias();
+patchProducts();
 fixHerbetic();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
