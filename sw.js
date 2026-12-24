@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v40';
+const CACHE = 'penoplex-v41';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -44,13 +44,9 @@ self.addEventListener('fetch', function (e) {
     var isLogistics = /logistics\.html(\?|$)/.test(req.url);
     e.respondWith(
       fetch(req).then(function (res) {
-        if ((!isConvert && !isHome && !isLogistics) || !res || !res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-          return res;
-        }
+        if (!res || !res.ok) return res;
         return res.text().then(function (html) {
-          var out = injectPatches(html, !isLogistics);
+          var out = injectPatches(html, isConvert || isHome);
           return new Response(out, { status: res.status, statusText: res.statusText, headers: res.headers });
         });
       }).catch(function () {
