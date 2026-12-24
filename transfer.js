@@ -19,6 +19,9 @@
     {d:150,eco:false,area:100,name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м'}
   ];
 
+  /* Пароизоляция: в 1С только одна актуальная позиция. */
+  var VAPOR_NAME='Пароизоляционная пленка 200 мкм (рукав 1500 мм) 300 м2';
+
   function isGeoName(n){
     return /геотекстиль|геотек|полотно нетканое/i.test(String(n||''));
   }
@@ -31,6 +34,10 @@
       var e=GEO_CATALOG[gj];
       PRODUCTS.push({name:e.name,unit:'м²',th:[{t:'—',area:e.area}],p:true});
     }
+    for(var vi=PRODUCTS.length-1;vi>=0;vi--){
+      if(PRODUCTS[vi]&&/пароизоляц/i.test(PRODUCTS[vi].name||''))PRODUCTS.splice(vi,1);
+    }
+    PRODUCTS.push({name:VAPOR_NAME,unit:'м²',th:[{t:'—',area:300}],p:true});
   }
 
   var SHOW_MAP_BUTTON=false;
@@ -169,7 +176,7 @@
   function bumpVersion(){
     if(location.pathname.indexOf('convert')===-1)return;
     var v=document.querySelector('.footer .ver');
-    if(v)v.textContent='ver. 2.6';
+    if(v)v.textContent='ver. 2.7';
   }
 
   function recalc(){
@@ -443,6 +450,7 @@
   }
 
   function resolveName(ourName,thick){
+    if(/пароизоляц/i.test(String(ourName||'')))return VAPOR_NAME;
     var geo=textileName(ourName);
     if(geo)return geo;
     if(thick==null)return null;
