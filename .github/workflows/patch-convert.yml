@@ -16,6 +16,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "actions@github.com"
-          git add convert.html
-          git commit -m "fix(convert): неизвестная толщина уходит в нераспознанные [skip ci]" || exit 0
+          git add -A
+          git commit -m "chore: авто-правка ocr-patch.js [skip ci]" || exit 0
           git push
