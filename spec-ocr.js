@@ -1,4 +1,4 @@
-/* Новый разбор PDF для конвертера: правила docs/spec-rules.md, парсер spec-parser.js */
+/* Разбор PDF для конвертера: правила docs/spec-rules.md, парсер spec-parser.js */
 (function(){
 if(!document.getElementById('ocrFile'))return;
 
@@ -52,9 +52,9 @@ function thicknessIndex(p,name){
   return -1;
 }
 
-function isTypelessMembrane(name){
+function typelessMembrane(name){
   var s=String(name||'').toLowerCase();
-  return /мембран/.test(s)&&/plastfoil/.test(s)&&!/classic|geo|art|test|ferroplast|canvas/.test(s)&&!/(1[.,]2|1[.,]5|1[.,]8|2[.,]0)\s*мм/.test(s);
+  return /мембран/.test(s)&&/plastfoil/.test(s)&&!/classic|geo|art|test|ferroplast|canvas/.test(s);
 }
 
 function emptyIndex(){
@@ -65,19 +65,19 @@ function emptyIndex(){
 
 function fire(el,types){types.forEach(function(t){try{el.dispatchEvent(new Event(t,{bubbles:true}))}catch(e){}})}
 
-function fillRow(p,ti,qty,unit){
+function fillRow(p,ti,qty){
   var i=emptyIndex();
   if(i<0&&typeof window.addRow==='function')i=window.addRow();
   var pi=document.getElementById('p'+i);
-  if(!pi)return false;
+  if(!pi)return -1;
   pi.value=p.name;fire(pi,['input','change']);
   if(typeof window.fillThicknesses==='function'){try{window.fillThicknesses(i)}catch(e){}}
   var sel=document.getElementById('t'+i);
-  if(sel&&ti>=0){sel.value=String(ti);fire(sel,['change'])}
+  if(sel){sel.value=ti>=0?String(ti):'';fire(sel,['change'])}
   var v=document.getElementById('v'+i);
   if(v){v.value=qty;fire(v,['input','change'])}
   if(typeof window.fromQty==='function'){try{window.fromQty(i)}catch(e){}}
-  return true;
+  return i;
 }
 
 function showUnrec(items){
@@ -86,10 +86,12 @@ function showUnrec(items){
   if(!items.length){unrec.style.display='none';return}
   items.forEach(function(it){
     var row=document.createElement('div');row.className='unrec-row';
-    var n=document.createElement('input');n.value=it.name;
+    var n=document.createElement('input');n.value=it.name||'';
     var u=document.createElement('input');u.value=it.unit||'';
     var q=document.createElement('input');q.value=it.qty==null?'':it.qty;
-    row.appendChild(n);row.appendChild(u);row.appendChild(q);unrecList.appendChild(row);
+    var c=document.createElement('input');c.value=it.reason||'';c.title=it.reason||'';
+    row.appendChild(n);row.appendChild(u);row.appendChild(q);row.appendChild(c);
+    unrecList.appendChild(row);
   });
   unrec.style.display='';
 }
@@ -116,20 +118,30 @@ async function handle(file){
   try{
     say('Чтение PDF…');
     var lines=await readLines(file);
-    var mod=await import('./spec-parser.js?v=2');
+    var mod=await import('./spec-parser.js?v=3');
     var items=mod.parseSpecification(lines);
     if(!items.length){say('Таблица «Спецификация» не найдена. Проверьте, что в PDF есть эта таблица.');return}
     var added=0,bad=[];
     items.forEach(function(it){
-      var p=isTypelessMembrane(it.name)?null:findProduct(it.name);
-      if(!p){bad.push({name:it.name,unit:it.unit,qty:it.qty});return}
+      if(typelessMembrane(it.name)){
+        bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не указан тип мембраны (Classic, Geo, Art)'});
+        return;
+      }
+      var p=findProduct(it.name);
+      if(!p){bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'нет подходящей позиции в справочнике'});return}
       var ti=thicknessIndex(p,it.name);
-      if(ti<0){bad.push({name:it.name,unit:it.unit,qty:it.qty});return}
-      if(fillRow(p,ti,it.qty,it.unit))added++;else bad.push({name:it.name,unit:it.unit,qty:it.qty});
+      if(ti<0){
+        fillRow(p,-1,it.qty);
+        bad.push({name:p.name,unit:it.unit,qty:it.qty,reason:'в спецификации не указана толщина либо её нет у позиции — толщина не заполнена'});
+        added++;
+        return;
+      }
+      var idx=fillRow(p,ti,it.qty);
+      if(idx>=0)added++;else bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не удалось заполнить строку в таблице'});
     });
     if(typeof window.calculate==='function'){try{window.calculate()}catch(e){}}
     showUnrec(bad);
-    say('Готово: распознано '+added+' поз.'+(bad.length?', не распознано: '+bad.length:'')+'. Проверьте результат.');
+    say('Готово: заполнено '+added+' поз.'+(bad.length?', требуют проверки: '+bad.length:'')+'. Номенклатура подставлена, толщину без данных не ставим.');
   }catch(e){say('Ошибка: '+(e&&e.message?e.message:e))}
 }
 })();
