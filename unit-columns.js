@@ -45,7 +45,8 @@ el.setAttribute('data-brand','1');
 }
 }
 function addConv(){
-var tbl=document.getElementById('tbl');
+var isConv=document.getElementById('ocrFile')||document.querySelector('.ocr');
+var tbl=document.getElementById('tbl')||(isConv?document.querySelector('.card table'):null);
 if(!tbl)return;
 var head=tbl.querySelector('thead tr');
 if(head&&!head.querySelector('.unit-head')){
