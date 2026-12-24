@@ -4,6 +4,32 @@ var nw=document.querySelector('.menu .news');
 if(!nw||document.getElementById('nomBtn'))return;
 var a=document.createElement('a');a.id='nomBtn';a.className='menu-btn';a.href='nomenclature.html';a.textContent='Номенклатура требующая подтверждения для блока логистики';
 nw.parentNode.insertBefore(a,nw.nextSibling)}
+function initGeoGuard(){
+if(!document.getElementById('ocrFile'))return;
+var geoRe=/пеноплэкс[^а-яa-z0-9]{0,4}гео(?![а-я])/;
+var state={noGeo:false,until:0};
+function low(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/пеноплекс/g,'пеноплэкс')}
+async function check(file){
+state.noGeo=false;state.until=Date.now()+90000;
+try{
+if(typeof pdfjsLib==='undefined')return;
+var pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+var t='';
+for(var n=1;n<=pdf.numPages;n++){var pg=await pdf.getPage(n);var tc=await pg.getTextContent();t+=tc.items.map(function(i){return i.str}).join(' ')+' '}
+t=low(t);
+state.noGeo=t.length>200&&!geoRe.test(t);
+}catch(e){}
+}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='ocrFile'&&e.target.files&&e.target.files[0])check(e.target.files[0])},true);
+document.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&e.target&&e.target.closest&&e.target.closest('#ocrDrop'))check(f)},true);
+setInterval(function(){
+if(!state.noGeo||Date.now()>state.until)return;
+document.querySelectorAll('#rows tr').forEach(function(tr){
+var inp=tr.querySelector('.prodtxt')||tr.querySelector('.prod');if(!inp)return;
+if(/^ПЕНОПЛ[ЭЕ]КС Гео( С)?$/i.test(String(inp.value||'').trim())){var b=tr.querySelector('.delbtn');if(b)b.click();else tr.remove()}
+});
+},400);
+}
 function initInvoice(){
 if(document.getElementById('invBox'))return;
 var card=document.querySelector('.card');if(!card)return;
@@ -232,50 +258,11 @@ addNews('Обновление: в расчёте для 1С','Обновлени
 addNews('Загрузка счёта или заказа покупателя в логистике','Загрузка счёта или заказа покупателя в логистике (альфа-тестирование): добавлена загрузка PDF со счётом или заказом покупателя. Инструмент работает некорректно, поэтому результат нужно обязательно проверять. Программа находит таблицу, переносит номенклатуру, количество и единицы измерения в таблицу логистики, а толщина определяется по названию из 1С');
 addNews('Подсветка сомнительных данных в логистике','Подсветка сомнительных данных в логистике: строки, в которых часть данных рассчитана или оценена приблизительно, теперь отмечаются красным текстом, а конкретные показатели (габариты, объём, вес), в точности которых нет уверенности, — светло-красной заливкой. Цифры остаются читаемыми. Над таблицей добавлено пояснение; ведутся работы по выяснению актуальной информации по этим позициям. Если данных по весу нет, показывается «н/д»');
 try{initHomeBtn()}catch(e){}
-addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистики» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
+addNews('Новая страница «Номенклатура требующая подтверждения','Новая страница «Номенклатура требующая подтверждения для блока логистика» (кнопка на главной под блоком «Что нового»): в таблице собрана номенклатура из 1С, по которой в логистике нет данных или их нужно подтвердить (упаковка, габариты, объём, вес), а в столбце «Комментарии» написано, что именно нужно внести. Кнопка «Обновить» заново проверяет всю номенклатуру и отмечает новые проблемные позиции. Кнопка «Редактировать» открывает внесение данных в таблицу после ввода пароля');
 addNews('Распознавание счёта в логистике','Распознавание счёта в логистике: строки из PDF теперь лучше сопоставляются с номенклатурой — числа упаковки в скобках и числа, приклеенные к единицам (гр/м2, мм), больше не мешают. Добавлены рейки, шайба, дюбель PROPLUG 8×40, воронка VORTEX 110, очиститель ПВХ, клей-герметик и стеклохолст CANVAS. В справочник добавлены соединительная лента PLASTGUARD и ПВХ металл FERROPLAST (габариты и вес — оценки, требуют подтверждения)');
 addNews('Убрано ложное «ПЕНОПЛЭКС Гео»','Распознавание: плиты ПЕНОПЛЭКС теперь подставляются только тогда, когда в строке PDF явно написано название семейства (Основа, Фасад, Гео, Кровля, Комфорт, Фундамент, Стена, Уклон). Это убирает ложное появление «ПЕНОПЛЭКС Гео» на строках вроде «Геотекстиль» и «ПЕНОПЛЭКС Основа»');
-if(typeof matchProductOcr!=='function')return;
-var ACCESSORY_HEAD=/^(активатор|очиститель|клей|герметик|скотч|лента|праймер|растворитель|обезжириватель)/;
-var SKIP=['для','с','и','по','на','из','тип','шт','уп'];
-var OTHER_BRANDS=/plastguard|plastfoil|terraisol|мембран|геотекстил|геотек|профилирован|пленк/;
-function headToken(name){var t=canon(name).split(' ').map(unify).filter(function(w){return w&&!BRAND.has(w)&&SKIP.indexOf(w)===-1});return t[0]||''}
-window.matchProductOcr=function(text){
-var L=unify(text);if(L.length<3)return null;
-var words=canon(text).split(' ').map(unify).filter(function(w){return w.length>1});
-function present(h){if(!h)return false;return h.length<4?words.indexOf(h)!==-1:L.indexOf(h)!==-1}
-var best=null,bestScore=0;
-PRODUCTS.forEach(function(p){
-var toksAll=canon(p.name).split(' ').map(unify).filter(function(w){return w&&w.length>1});
-var toks=toksAll.filter(function(t){return !BRAND.has(t)});if(!toks.length)toks=toksAll;
-var brandPresent=toksAll.some(function(t){return BRAND.has(t)&&L.indexOf(t)!==-1});
-var h=headToken(p.name);
-if(h&&ACCESSORY_HEAD.test(h)&&!present(h))return;
-var matched=0,totalLen=0,cnt=0;
-toks.forEach(function(t){totalLen+=t.length;if(present(t)){matched+=t.length;cnt++}});
-if(cnt===0)return;
-var frac=matched/Math.max(totalLen,1);
-var allShort=toks.every(function(t){return t.length<4});
-if(allShort&&!brandPresent)return;
-if(frac>=0.5){
-var score=frac+cnt*0.01+(present(h)?0.4:0);
-if(score>bestScore){bestScore=score;best=p.name}
-}
-});
-if(!best)return null;
-if(/^пеноплекс/.test(unify(best))&&OTHER_BRANDS.test(L))return null;
-return best
-};
-var baseMatch=window.matchProductOcr;
-window.matchProductOcr=function(text){
-var r=baseMatch(text);if(!r)return r;
-var low=String(r).toLowerCase().replace(/ё/g,'е');
-var fm=low.match(/^пеноплекс\s+(основа|фасад|гео|кровля|комфорт|фундамент|стена|уклон)/);
-if(fm){var s=String(text||'').toLowerCase().replace(/ё/g,'е');if(!new RegExp('(^|[^а-яa-z])'+fm[1]+'([^а-яa-z]|$)').test(s))return null}
-if(/гео\s*с$/.test(String(r).toLowerCase().replace(/ё/g,'е'))){
-var sc=String(text||'').toLowerCase().replace(/ё/g,'е');
-if(!/(^|[^а-яa-z])(гео|geo)[\s-]*(с|c)($|[^а-яa-z])/.test(sc))return null;
-}
-return r;
-};
+addNews('Флажки источников номенклатуры','Флажки источников номенклатуры: в расчёте для 1С убраны флажки «Номенклатура по прайсу» и «Номенклатура с 1с» — распознавание теперь берёт данные из единого источника. На странице «Номенклатура требующая подтверждения» добавлены такие же флажки: можно выбрать номенклатуру по прайсу, номенклатуру 1С или оба варианта сразу');
+addNews('Защита от ложного «Гео» в расчёте для 1С','Расчёт для 1С: при загрузке PDF строки «ПЕНОПЛЭКС Гео» и «ПЕНОПЛЭКС Гео С» теперь автоматически удаляются, если в самой спецификации такой позиции нет');
+try{var sp0=document.getElementById('srcPrice'),sc0=document.getElementById('srcC1');if(sp0&&sc0){sp0.checked=true;sc0.checked=true;try{if(typeof srcChange==='function')srcChange(sc0)}catch(e){}var br0=sp0.closest('.srcbar');if(br0)br0.style.display='none'}}catch(e){}
+try{initGeoGuard()}catch(e){}
 })();
