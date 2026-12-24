@@ -32,8 +32,17 @@ return '—';
 function style(){
 if(document.getElementById('unitColStyle'))return;
 var s=document.createElement('style');s.id='unitColStyle';
-s.textContent='.unit-cell{text-align:center;font-weight:700;white-space:nowrap;color:#555}.unit-head{white-space:nowrap}header .brand-img{transform:translateX(-7px)}@media(max-width:620px){header .brand-img{transform:translateX(-4px)}}';
+s.textContent='.unit-cell{text-align:center;font-weight:700;white-space:nowrap;color:#555}.unit-head{white-space:nowrap}header .brand-img{transform:translateX(-7px)}.calc-sub{font-size:12px;font-weight:500;color:#8f3f0e;letter-spacing:.02em;margin-top:4px}@media(max-width:620px){header .brand-img{transform:translateX(-4px)}.calc-sub{font-size:11px}}';
 document.head.appendChild(s);
+}
+function brand(){
+var els=document.querySelectorAll('.calc-title');
+for(var i=0;i<els.length;i++){
+var el=els[i];
+if(el.getAttribute('data-brand')==='1')continue;
+el.innerHTML='Рабочее место<div class="calc-sub">расчёт · логистика · спецификации</div>';
+el.setAttribute('data-brand','1');
+}
 }
 function addConv(){
 var tbl=document.getElementById('tbl');
@@ -85,7 +94,7 @@ var vv=logiUnit(nn?nn.value:'');
 if(cc.textContent!==vv)cc.textContent=vv;
 }
 }
-function tick(){style();addConv();addLogi()}
+function tick(){style();brand();addConv();addLogi()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,700);
 if(window.MutationObserver){new MutationObserver(tick).observe(document.body,{childList:true,subtree:true})}
