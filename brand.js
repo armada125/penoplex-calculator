@@ -22,6 +22,53 @@ var NEWS=[
 ['Диаметр больше не путается с количеством','При чтении PDF ячейка с диаметром или размером (например «100 мм» после названия воронки) больше не принимается за количество. Количество берётся из столбца «Кол.»'],
 ['Исправления в работе сайта','Исправлено: окно выбора PDF в конвертере и логистике, отображение реестра номенклатуры, возвращены галочки «Номенклатура по прайсу» и «Номенклатура 1С». Если страница ведёт себя по-старому, закройте все вкладки сайта и откройте его заново, чтобы обновился кэш']
 ];
+function cleanTC(tc){
+try{
+var its=tc.items||[],rows=[];
+its.forEach(function(it){
+if(!it.transform)return;
+var y=it.transform[5],r=null;
+for(var k=0;k<rows.length;k++){if(Math.abs(rows[k].y-y)<=3){r=rows[k];break}}
+if(!r){r={y:y,a:[]};rows.push(r)}
+r.a.push(it);
+});
+var drop=new Set();
+rows.forEach(function(r){
+var txt=r.a.map(function(i){return i.str}).join(' ');
+if(!/воронк|аэратор|очистител|скотч|электрод/i.test(txt))return;
+var s=r.a.slice().sort(function(a,b){return a.transform[4]-b.transform[4]});
+var x0=s[0].transform[4];
+for(var i=1;i<s.length;i++){
+var t=String(s[i].str||'').trim();
+if(s[i].transform[4]-x0<250)continue;
+if(/^\d+([.,]\d+)?\s*мм$/i.test(t))drop.add(s[i]);
+else if(/^\d+([.,]\d+)?$/.test(t)&&s[i+1]&&/^мм$/i.test(String(s[i+1].str||'').trim())){drop.add(s[i]);drop.add(s[i+1])}
+}
+});
+if(drop.size)tc.items=its.filter(function(i){return !drop.has(i)});
+}catch(e){}
+return tc}
+function patchPdf(){
+try{
+var L=window.pdfjsLib;
+if(!L||L.__bp||typeof L.getDocument!=='function')return;
+var og=L.getDocument;
+var W=Object.create(L);
+W.__bp=1;
+W.getDocument=function(){
+var t=og.apply(L,arguments);
+var np=t.promise.then(function(pdf){
+var gp=pdf.getPage.bind(pdf);
+pdf.getPage=function(n){return gp(n).then(function(pg){
+var gt=pg.getTextContent.bind(pg);
+pg.getTextContent=function(){return gt.apply(null,arguments).then(cleanTC)};
+return pg})};
+return pdf});
+return {promise:np,destroy:function(){return t.destroy()}};
+};
+window.pdfjsLib=W;
+}catch(e){}
+}
 function addNewsAll(){
 var nl=document.getElementById('newsList');
 if(!nl)return;
@@ -66,6 +113,7 @@ ins[i].dispatchEvent(new Event('change',{bubbles:true}));
 }
 }
 function run(){
+patchPdf();
 var s=document.getElementById('brandStyle');
 if(!s){s=document.createElement('style');s.id='brandStyle';s.textContent='.calc-sub{font-size:12px;font-weight:500;color:#8f3f0e;letter-spacing:.02em;margin-top:4px}@media(max-width:620px){.calc-sub{font-size:11px}}';document.head.appendChild(s)}
 var els=document.querySelectorAll('.calc-title');
