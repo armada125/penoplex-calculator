@@ -68,6 +68,7 @@ function byName(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return P[z]}retu
 function haveFam(name,text){var fam=String(name).replace(/^ПЕНОПЛЭКС\s+/,'').split(' ')[0].toLowerCase().replace(/ё/g,'е');var s=String(text||'').toLowerCase().replace(/ё/g,'е');return new RegExp('(^|[^а-яa-z])'+fam+'([^а-яa-z]|$)').test(s)}
 function matchP(text){
 var lo=String(text||'').toLowerCase().replace(/[х×]/g,'x').replace(/ё/g,'е');
+if(/пароизоляц|полурукав/.test(lo))return byName('Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м');
 if(/дюбель/.test(lo)&&/proplug/.test(lo)&&/8\s*x\s*40/.test(lo))return byName('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
 if(/прижимн/.test(lo)&&/рейк/.test(lo))return byName('Прижимная алюминиевая рейка 2000×1,8×25 мм');
 if(/краев/.test(lo)&&/рейк/.test(lo))return byName('Краевая алюминиевая рейка 2000×1,8×25 мм');
@@ -241,6 +242,7 @@ try{mark()}catch(e){}
 }
 if(location.pathname.indexOf('logistics')!==-1){
 try{if(typeof P!=='undefined'){var hp=function(n){for(var z=0;z<P.length;z++){if(P[z].name===n)return true}return false};if(!hp('Соединительная лента PLASTGUARD двусторонняя'))P.push({name:'Соединительная лента PLASTGUARD двусторонняя',kind:'pcs',unit:'шт',th:[{t:'1 пог.м',pack:1,dims:[0.10,0.10,0.02]}]});if(!hp('ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м'))P.push({name:'ПВХ металл PLASTFOIL FERROPLAST серый 1×2 м',kind:'pcs',unit:'шт',th:[{t:'1 шт',pack:1,dims:[1.00,0.10,0.10]}]})}}catch(e){}
+try{if(typeof P!=='undefined'){for(var vz=P.length-1;vz>=0;vz--){if(/пароизоляц/i.test(P[vz].name||''))P.splice(vz,1)}P.push({name:'Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м',kind:'roll',unit:'м²',th:[{t:'300 м²',area:300,rw:57,rd:0.45,len:1.5}]})}}catch(e){}
 var st=document.createElement('style');
 st.textContent='table{table-layout:auto!important;width:100%!important}col{width:auto!important}th,td{text-align:center!important;white-space:normal!important;word-break:break-word;vertical-align:middle!important}.out{text-align:center!important;white-space:normal!important}.packout{text-align:center!important}select,input{text-align:center!important}th:first-child,td:first-child{width:36px!important}th:nth-child(2),td:nth-child(2){width:40px!important}th:nth-child(3),td:nth-child(3){min-width:150px!important}th:nth-child(4),td:nth-child(4){min-width:110px!important}';
 document.head.appendChild(st);
@@ -253,6 +255,7 @@ var ofp=window.findProduct;
 if(typeof ofp==='function'){
 window.findProduct=function(name){
 var s=String(name||'').toLowerCase().replace(/[х×]/g,'x').replace(/\s+/g,' ');
+if(/пароизоляц|полурукав/.test(s))return ofp('Пленка полимерная пароизоляционная ПЛАСТФОИЛ полурукав, 200 мкм, (1,5х2)х100 м');
 if(/дюбель/.test(s)&&/proplug/.test(s)&&/8\s*x\s*40/.test(s))return ofp('Дюбель распорный PROPLUG 8×40 (1000 шт/уп)');
 if(/прижимн/.test(s)&&/алюминиев/.test(s)&&/рейк/.test(s)&&/2000/.test(s))return ofp('Прижимная алюминиевая рейка 2000×1,8×25 мм');
 if(/краев/.test(s)&&/алюминиев/.test(s)&&/рейк/.test(s)&&/2000/.test(s))return ofp('Краевая алюминиевая рейка 2000×1,8×25 мм');
