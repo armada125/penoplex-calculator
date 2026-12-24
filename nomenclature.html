@@ -14,6 +14,7 @@
 .srcbar{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 10px}.srcbar label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#111;cursor:pointer}.srcbar input{width:auto;accent-color:#D05F1E}
 .status{font-size:12px;color:#8f3f0e;min-height:16px;margin-bottom:4px;line-height:1.5}.sum{font-size:12px;color:#333;margin-bottom:10px;font-weight:600}.note{background:#eefaf1;border:1px solid #a8dcb8;color:#186b33;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px;display:none}
 .scroll{overflow-x:auto;border:1px solid #e5e5e5;border-radius:13px;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;min-width:1180px}th{background:#f5f5f5;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.02em;padding:9px 6px;text-align:center;white-space:nowrap;border-bottom:2px solid #D05F1E}td{padding:6px;border-bottom:1px solid #ededed;vertical-align:middle;text-align:center;font-size:12px}td.nm{text-align:left;min-width:300px}td.cm{text-align:left;min-width:300px;line-height:1.45}tr:last-child td{border-bottom:0}
+thead th{position:sticky;top:0;z-index:30;background:#f5f5f5;box-shadow:inset 0 -2px 0 #D05F1E}@media(min-width:821px){.scroll{overflow:visible}}
 tr.unsure-row>td{color:#c0392b}tr.closed>td{background:#f1f8f1}td.unsure-cell{background:#fdecec!important;color:#a01d1d;font-weight:800}td.edited{background:#d8f0d8!important;color:#145214;font-weight:700}.newb{display:inline-block;background:#D05F1E;color:#fff;border-radius:6px;font-size:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;padding:6px 5px;font-size:12px;font-family:inherit;text-align:center;background:#fff;color:#151515}td textarea{text-align:left;min-height:54px;resize:vertical}
 .ovl{position:fixed;inset:0;background:#000000a6;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}.mbox{background:#fff;border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:0 20px 50px #0004}.mbox b{display:block;font-size:16px;margin-bottom:10px}.mbox input{width:100%;border:1.5px solid #ddd;border-radius:10px;padding:11px;font-size:16px;margin-bottom:8px}.merr{color:#c0392b;font-size:12px;min-height:16px;margin-bottom:8px}.mbtn{display:flex;gap:8px}.mbtn .btn{flex:1}
@@ -35,7 +36,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='note' id='editNote'>Режим редактирования: правьте ячейки и комментарии. Изменения сохраняются в этом браузере. Строка считается закрытой, когда заполнены упаковка, Д, Ш, В, нетто и брутто.</div>
 <div class='scroll'><table><thead><tr><th>№</th><th>Номенклатура (как в 1С)</th><th>Упаковка</th><th>Д, м</th><th>Ш, м</th><th>В, м</th><th>Объём, м³</th><th>Нетто, кг</th><th>Брутто, кг</th><th>Комментарии</th></tr></thead><tbody id='rows'></tbody></table></div>
 </div>
-<div class='footer'><div class='ver'>ver. 1.0</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
+<div class='footer'><div class='ver'>ver. 1.1</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <script>
 (function(){
