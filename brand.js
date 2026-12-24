@@ -10,18 +10,12 @@ el.innerHTML='Рабочее место<div class="calc-sub">расчёт · л�
 el.setAttribute('data-brand','1');
 }
 if(document.title&&/калькулятор/i.test(document.title))document.title=document.title.replace(/калькулятор/ig,'Рабочее место');
-var nodes=document.querySelectorAll('th,label,div,span,td');
+var nodes=document.querySelectorAll('th,label');
 for(var j=0;j<nodes.length;j++){
 var n=nodes[j];
 var t=n.textContent||'';
-var vol=t.indexOf('Объём')!==-1||t.indexOf('Объем')!==-1||t.indexOf('объём')!==-1;
-if(!vol)continue;
-if(n.children.length){
-var h=n.innerHTML;
-if(h.indexOf('м²')!==-1||h.indexOf('м2')!==-1)n.innerHTML=h.replace(/м²/g,'м³').replace(/м2/g,'м³');
-}else if(t.indexOf('м²')!==-1||t.indexOf('м2')!==-1){
-n.textContent=t.replace(/м²/g,'м³').replace(/м2/g,'м³');
-}
+if(t.indexOf('Объём')===-1&&t.indexOf('Объем')===-1&&t.indexOf('объём')===-1)continue;
+if(t.indexOf('м²')!==-1||t.indexOf('м2')!==-1)n.textContent=t.replace(/м²/g,'м³').replace(/м2/g,'м³');
 }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
