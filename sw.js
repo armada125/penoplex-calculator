@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v72';
+const CACHE = 'penoplex-v73';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./spec-ocr.js','./spec-parser.js','./version.js','./brand.js','./geo-fix.js','./excel-1c.js'];
 
 function freshRequest(u){
@@ -40,7 +40,7 @@ function injectPatches(html, withTransfer, isRegistry, isConvert) {
   if (withTransfer && html.indexOf('src="transfer.js') === -1) html = addBeforeEnd(html, 'transfer.js?v=2');
   if (!isRegistry && html.indexOf('src="ocr-patch.js') === -1) html = addBeforeEnd(html, 'ocr-patch.js?v=10');
   if (isConvert && html.indexOf('src="spec-ocr.js') === -1) html = addBeforeEnd(html, 'spec-ocr.js?v=2');
-  if (html.indexOf('src="version.js') === -1) html = addBeforeEnd(html, 'version.js?v=6');
+  if (html.indexOf('src="version.js') === -1) html = addBeforeEnd(html, 'version.js?v=7');
   if (html.indexOf('src="brand.js') === -1) html = addBeforeEnd(html, 'brand.js?v=12');
   if (!isRegistry && html.indexOf('src="geo-fix.js') === -1) html = addBeforeEnd(html, 'geo-fix.js?v=1');
   if (!isRegistry && html.indexOf('src="excel-1c.js') === -1) html = addBeforeEnd(html, 'excel-1c.js?v=5');
@@ -51,11 +51,12 @@ function htmlHeaders(res) {
   var h = new Headers(res.headers);
   h.set('Content-Type', 'text/html; charset=utf-8');
   h.set('Cache-Control', 'no-store');
+  h.set('Pragma', 'no-cache');
   return h;
 }
 
 function fresh(req) {
-  try { return fetch(new Request(req.url, { cache: 'no-store', credentials: req.credentials, mode: req.mode, headers: req.headers })); }
+  try { return fetch(new Request(req.url, { cache: 'reload', credentials: req.credentials, mode: req.mode, headers: req.headers })); }
   catch (e) { return fetch(req); }
 }
 
@@ -68,7 +69,7 @@ self.addEventListener('fetch', function (e) {
     var isConvert = /convert\.html(\?|$)/.test(req.url);
     var isHome = /\/(\?|$)|index\.html(\?|$)/.test(req.url);
     var isRegistry = /nomenclature\.html(\?|$)/.test(req.url);
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fresh(req).then(function (res) {
       if (!res || !res.ok) return res;
       return res.arrayBuffer().then(function (buf) {
         var html = new TextDecoder('utf-8').decode(buf);
