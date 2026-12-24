@@ -11,6 +11,7 @@
 *{box-sizing:border-box}body{margin:0;padding:14px 8px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7ef,#f7f7f7 42%,#f7f7f7);color:#151515}.wrap{max-width:100%;margin:auto}header{text-align:center;background:#fff;margin:-14px -8px 20px;padding:22px 8px 14px;border-bottom:1px solid #e1e1e1;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}.brand-img{display:block;margin:0 auto;max-width:250px;max-height:64px;width:auto;height:auto}.calc-title{font-size:20px;font-weight:400;letter-spacing:.02em;color:#151515;margin-top:8px}.back{display:inline-block;margin:0 0 12px;color:#8f3f0e;font-weight:700;font-size:13px;text-decoration:none}
 .card{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:12px;box-shadow:0 7px 22px #0000000b;margin-bottom:14px}.top-title{font-weight:800;color:#111;font-size:16px;margin-bottom:6px}.hint{color:#555;font-size:12px;line-height:1.55;margin-bottom:10px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.btn{border:0;border-radius:11px;padding:11px 18px;font-weight:750;font-size:14px;cursor:pointer;font-family:inherit;background:#eee;color:#111}.btn-main{background:#111;color:#fff}.btn-alt{background:#D05F1E;color:#fff}.btn:disabled{opacity:.5;cursor:default}.chk{font-size:12px;color:#555;display:flex;align-items:center;gap:6px;cursor:pointer}.chk input{width:auto}
+.srcbar{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 10px}.srcbar label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#111;cursor:pointer}.srcbar input{width:auto;accent-color:#D05F1E}
 .status{font-size:12px;color:#8f3f0e;min-height:16px;margin-bottom:4px;line-height:1.5}.sum{font-size:12px;color:#333;margin-bottom:10px;font-weight:600}.note{background:#eefaf1;border:1px solid #a8dcb8;color:#186b33;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px;display:none}
 .scroll{overflow-x:auto;border:1px solid #e5e5e5;border-radius:13px;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;min-width:1180px}th{background:#f5f5f5;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.02em;padding:9px 6px;text-align:center;white-space:nowrap;border-bottom:2px solid #D05F1E}td{padding:6px;border-bottom:1px solid #ededed;vertical-align:middle;text-align:center;font-size:12px}td.nm{text-align:left;min-width:300px}td.cm{text-align:left;min-width:300px;line-height:1.45}tr:last-child td{border-bottom:0}
 tr.unsure-row>td{color:#c0392b}tr.closed>td{background:#f1f8f1}td.unsure-cell{background:#fdecec!important;color:#a01d1d;font-weight:800}td.edited{background:#d8f0d8!important;color:#145214;font-weight:700}.newb{display:inline-block;background:#D05F1E;color:#fff;border-radius:6px;font-size:10px;padding:1px 6px;margin-left:6px;vertical-align:middle}
@@ -27,6 +28,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='card'>
 <div class='top-title'>Номенклатура, требующая подтверждения для блока «Логистика»</div>
 <div class='hint'>Здесь собрана номенклатура из 1С, по которой для блока «Логистика» и других блоков не хватает данных или их нужно подтвердить. Красный текст в строке — позиция требует внимания. Светло-красная заливка ячейки — показатель, которого нет или в котором мы не уверены. В столбце «Комментарии» написано, что именно нужно внести, чтобы программа заполняла данные корректно. Ведутся работы по выяснению актуальной информации по этим позициям.</div>
+<div class='srcbar'><label><input type='checkbox' id='srcPrice' checked>Номенклатура по прайсу</label><label><input type='checkbox' id='srcC1' checked>Номенклатура 1С</label></div>
 <div class='bar'><button class='btn btn-main' id='btnRefresh'>Обновить</button><button class='btn btn-alt' id='btnEdit'>Редактировать</button><label class='chk'><input type='checkbox' id='chkClosed'>Показывать закрытые вручную</label></div>
 <div class='status' id='status'></div>
 <div class='sum' id='sum'></div>
@@ -41,7 +43,7 @@ var SALT='pnx-nom::';
 var HASH='0c2e2221b2745c276cef1fe61815aedbf68a1f992ed28cee38c4d32dd372602a';
 var EK='penoplexNomEdits',SK='penoplexNomSeen';
 var $=function(id){return document.getElementById(id)};
-var conv=[],logi=[],rows=[],allCount=0,edits={},newKeys={},editMode=false,showClosed=false;
+var conv=[],logi=[],rows=[],all=[],edits={},newKeys={},editMode=false,showClosed=false;
 try{edits=JSON.parse(localStorage.getItem(EK)||'{}')||{}}catch(e){edits={}}
 function saveEdits(){try{localStorage.setItem(EK,JSON.stringify(edits))}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;')}
@@ -102,15 +104,14 @@ r.comment=msg.join(' ');
 r.problem=!!(Object.keys(r.fl).length||Object.keys(r.ms).length);
 return r}
 function computeRows(){
-var out=[];allCount=0;
+var out=[];
 conv.forEach(function(cp){
 var nm=String(cp.name).split('PLASTIFOIL').join('PLASTFOIL');
 var ths=cp.th&&cp.th.length?cp.th:[{t:'—'}];
 ths.forEach(function(ct){
-allCount++;
 var tl=typeof ct.t==='number'?ct.t+' мм':String(ct.t);
 var label=ths.length>1?nm+' — '+tl:nm;
-out.push(build(label,nm,ct,tl));
+var r=build(label,nm,ct,tl);r.sp=!!cp.p;r.sc=!!cp.c;out.push(r);
 });
 });
 return out}
@@ -120,6 +121,7 @@ var get=function(u){return fetch(u+'?v='+ts,{cache:'no-store'}).then(function(r)
 return Promise.all([get('convert.html'),get('logistics.html')]).then(function(a){conv=extract(a[0],'const PRODUCTS=[','let rowCounter','PRODUCTS');logi=extract(a[1],'const P=[','function dimsOf','P')})}
 var DEC={L:3,W:3,H:3,vol:4,net:2,gross:2};
 function isClosed(r){var e=edits[r.key];return !!(e&&e.pack&&e.L&&e.W&&e.H&&e.net&&e.gross)}
+function srcOk(r){return ($('srcPrice').checked&&r.sp)||($('srcC1').checked&&r.sc)}
 function cell(i,r,f){
 var e=edits[r.key],ev=e?e[f]:null,has=ev!=null&&ev!=='';
 var raw=r.v[f],isNum=typeof raw==='number';
@@ -133,21 +135,22 @@ function commentCell(i,r){var e=edits[r.key],has=e&&e.comment!=null&&e.comment!=
 if(editMode)return `<td class='cm'><textarea data-i='${i}' data-f='comment'>${esc(t)}</textarea></td>`;
 return `<td class='cm${has?' edited':''}'>${esc(t)}</td>`}
 function render(){
-var vis=[],closedN=0;
-rows.forEach(function(r,i){var cl=isClosed(r);if(cl)closedN++;if(!cl||showClosed)vis.push(i)});
+var vis=[],closedN=0,probN=0;
+rows.forEach(function(r,i){if(!srcOk(r))return;probN++;var cl=isClosed(r);if(cl)closedN++;if(!cl||showClosed)vis.push(i)});
 var h='';
 vis.forEach(function(i,n){var r=rows[i],cl=isClosed(r);
 h+=`<tr class='${cl?'closed':'unsure-row'}'><td>${n+1}</td><td class='nm'>${esc(r.name)}${newKeys[r.key]?`<span class='newb'>новая</span>`:''}</td>`+cell(i,r,'pack')+cell(i,r,'L')+cell(i,r,'W')+cell(i,r,'H')+cell(i,r,'vol')+cell(i,r,'net')+cell(i,r,'gross')+commentCell(i,r)+`</tr>`;
 });
 $('rows').innerHTML=h||`<tr><td colspan='10'>Позиций, требующих подтверждения, не найдено</td></tr>`;
-$('sum').textContent='Позиций в справочнике 1С: '+allCount+'. Требуют подтверждения: '+(rows.length-closedN)+'. Закрыто вручную: '+closedN+'.';
+$('sum').textContent='Позиций в выбранных источниках: '+all.filter(srcOk).length+'. Требуют подтверждения: '+(probN-closedN)+'. Закрыто вручную: '+closedN+'.';
 $('editNote').style.display=editMode?'block':'none';
 $('btnEdit').textContent=editMode?'Завершить редактирование':'Редактировать'}
 function refresh(user){
 var btn=$('btnRefresh'),st=$('status');
 btn.disabled=true;st.textContent='Проверка номенклатуры…';
 load().then(function(){
-rows=computeRows().filter(function(r){return r.problem});
+all=computeRows();
+rows=all.filter(function(r){return r.problem});
 var seen=null;try{seen=JSON.parse(localStorage.getItem(SK))}catch(e){seen=null}
 var nw={},cnt=0;
 if(user&&seen){var set={};seen.forEach(function(k){set[k]=1});rows.forEach(function(r){if(!set[r.key]){nw[r.key]=1;cnt++}})}
@@ -171,6 +174,7 @@ inp.focus()}
 $('btnRefresh').onclick=function(){refresh(true)};
 $('btnEdit').onclick=function(){if(editMode){editMode=false;render()}else{askPass(function(){editMode=true;render()})}};
 $('chkClosed').onchange=function(){showClosed=this.checked;render()};
+['srcPrice','srcC1'].forEach(function(id){$(id).onchange=function(){if(!$('srcPrice').checked&&!$('srcC1').checked)this.checked=true;render()}});
 $('rows').addEventListener('input',function(ev){
 if(!editMode)return;
 var t=ev.target,i=t.getAttribute('data-i'),f=t.getAttribute('data-f');
