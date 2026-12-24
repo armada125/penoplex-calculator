@@ -26,6 +26,13 @@ function nz(s){s=String(s||'').toLowerCase().replace(/ё/g,'е');return s.replac
 function toks(s){return nz(s).split(/[^a-zа-я0-9]+/).filter(Boolean)}
 function numList(s){var m=String(s||'').replace(/(\d)\s*[×xх]\s*(?=\d)/g,'$1x').match(/\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return parseFloat(x.replace(',','.'))})}
 
+if(typeof PRODUCTS!=='undefined'&&PRODUCTS&&PRODUCTS.length){
+  for(var pi=PRODUCTS.length-1;pi>=0;pi--){
+    var pn=String(PRODUCTS[pi]&&PRODUCTS[pi].name||'');
+    if(/уклон/i.test(pn)&&/кровл/i.test(pn))PRODUCTS.splice(pi,1);
+  }
+}
+
 var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
 var NOISE=[
   /жилой/i,
@@ -122,13 +129,18 @@ function findSlopeProduct(name){
   var parts=key.split('-');
   var letter=parts[0]==='а'?'[аa]':'[вb]';
   var re=new RegExp(letter+'[\\s.\\-–—]*'+parts[1]+'(?![0-9])');
+  var found=null;
   for(var i=0;i<PRODUCTS.length;i++){
     var p=PRODUCTS[i];
-    if(!p||!/уклон/i.test(String(p.name||'')))continue;
-    var n=String(p.name).toLowerCase().replace(/ё/g,'е');
-    if(re.test(n))return p;
+    var pn=String(p&&p.name||'');
+    if(!/уклон/i.test(pn)||/кровл/i.test(pn))continue;
+    var n=pn.toLowerCase().replace(/ё/g,'е');
+    if(re.test(n)){
+      if(/основа/i.test(n))return p;
+      if(!found)found=p;
+    }
   }
-  return null;
+  return found;
 }
 
 function typelessMembrane(name){
