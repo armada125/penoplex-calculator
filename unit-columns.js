@@ -46,9 +46,16 @@ el.innerHTML='Рабочее место<div class="calc-sub">расчёт · л�
 el.setAttribute('data-brand','1');
 }
 }
+function convTable(){
+var all=document.querySelectorAll('table');
+for(var i=0;i<all.length;i++){
+var h=all[i].querySelector('thead');
+if(h&&/кратно\s+упаковкам/i.test(h.textContent||''))return all[i];
+}
+return null;
+}
 function addConv(){
-var isConv=document.getElementById('ocrFile')||document.querySelector('.ocr');
-var tbl=document.getElementById('tbl')||(isConv?document.querySelector('.card table'):null);
+var tbl=convTable();
 if(!tbl)return;
 var head=tbl.querySelector('thead tr');
 if(!head)return;
