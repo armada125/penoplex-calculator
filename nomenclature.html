@@ -10,7 +10,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;padding:14px 8px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7ef,#f7f7f7 42%,#f7f7f7);color:#151515}.wrap{max-width:100%;margin:auto}header{text-align:center;background:#fff;margin:-14px -8px 20px;padding:22px 8px 14px;border-bottom:1px solid #e1e1e1;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}.brand-img{display:block;margin:0 auto;max-width:250px;max-height:64px;width:auto;height:auto}.calc-title{font-size:20px;font-weight:400;letter-spacing:.02em;color:#151515;margin-top:8px}.back{display:inline-block;margin:0 0 12px;color:#8f3f0e;font-weight:700;font-size:13px;text-decoration:none}
 .card{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:12px;box-shadow:0 7px 22px #0000000b;margin-bottom:14px}.top-title{font-weight:800;color:#111;font-size:16px;margin-bottom:6px}.hint{color:#555;font-size:12px;line-height:1.55;margin-bottom:10px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.btn{border:0;border-radius:11px;padding:11px 18px;font-weight:750;font-size:14px;cursor:pointer;font-family:inherit;background:#eee;color:#111}.btn-main{background:#111;color:#fff}.btn-alt{background:#D05F1E;color:#fff}.btn:disabled{opacity:.5;cursor:default}.chk{font-size:12px;color:#555;display:flex;align-items:center;gap:6px;cursor:pointer}.chk input{width:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.btn{border:0;border-radius:11px;padding:11px 18px;font-weight:750;font-size:14px;cursor:pointer;font-family:inherit;background:#eee;color:#111}.btn-main{background:#111;color:#fff}.btn-alt{background:#D05F1E;color:#fff}.btn-ico{display:inline-flex;align-items:center;gap:7px}.btn-ico svg{width:17px;height:17px;flex:none}.btn:disabled{opacity:.5;cursor:default}.chk{font-size:12px;color:#555;display:flex;align-items:center;gap:6px;cursor:pointer}.chk input{width:auto}
 .srcbar{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 10px}.srcbar label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#111;cursor:pointer}.srcbar input{width:auto;accent-color:#D05F1E}
 .status{font-size:12px;color:#8f3f0e;min-height:16px;margin-bottom:4px;line-height:1.5}.sum{font-size:12px;color:#333;margin-bottom:10px;font-weight:600}.note{background:#eefaf1;border:1px solid #a8dcb8;color:#186b33;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px;display:none}
 .scroll{overflow-x:auto;border:1px solid #e5e5e5;border-radius:13px;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;min-width:1180px}th{background:#f5f5f5;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.02em;padding:9px 6px;text-align:center;white-space:nowrap;border-bottom:2px solid #D05F1E}td{padding:6px;border-bottom:1px solid #ededed;vertical-align:middle;text-align:center;font-size:12px}td.nm{text-align:left;min-width:300px}td.cm{text-align:left;min-width:300px;line-height:1.45}tr:last-child td{border-bottom:0}
@@ -20,6 +20,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 .ovl{position:fixed;inset:0;background:#000000a6;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}.mbox{background:#fff;border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:0 20px 50px #0004}.mbox b{display:block;font-size:16px;margin-bottom:10px}.mbox input{width:100%;border:1.5px solid #ddd;border-radius:10px;padding:11px;font-size:16px;margin-bottom:8px}.merr{color:#c0392b;font-size:12px;min-height:16px;margin-bottom:8px}.mbtn{display:flex;gap:8px}.mbtn .btn{flex:1}
 .footer{display:flex;justify-content:space-between;align-items:flex-end;text-align:left;color:#222;font-size:9px;font-weight:300;line-height:1.5;margin-top:14px}.footer .by{text-align:right}
 @media(max-width:620px){.brand-img{max-width:210px;max-height:54px}.calc-title{font-size:18px}}
+@media print{@page{size:A4 landscape;margin:8mm}body{background:#fff;padding:0}header,.back,.srcbar,.bar,.status,.sum,.hint,.note,.footer{display:none!important}.card{border:0;box-shadow:none;padding:0;margin:0;border-radius:0}.scroll{overflow:visible!important;border:0;border-radius:0}table{min-width:0!important;width:100%!important}th,td{font-size:8px!important;padding:2px 3px!important}th{white-space:normal!important}td.nm,td.cm{min-width:0!important}thead{display:table-header-group}tr{page-break-inside:avoid}td.unsure-cell{background:#fdecec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -30,13 +31,13 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='top-title'>Номенклатура, требующая подтверждения для блока «Логистика»</div>
 <div class='hint'>Здесь собрана номенклатура из 1С, по которой для блока «Логистика» и других блоков не хватает данных или их нужно подтвердить. Красный текст в строке — позиция требует внимания. Светло-красная заливка ячейки — показатель, которого нет или в котором мы не уверены. В столбце «Комментарии» написано, что именно нужно внести, чтобы программа заполняла данные корректно. Ведутся работы по выяснению актуальной информации по этим позициям.</div>
 <div class='srcbar'><label><input type='checkbox' id='srcPrice' checked>Номенклатура по прайсу</label><label><input type='checkbox' id='srcC1' checked>Номенклатура 1С</label></div>
-<div class='bar'><button class='btn btn-main' id='btnRefresh'>Обновить</button><button class='btn btn-alt' id='btnEdit'>Редактировать</button><label class='chk'><input type='checkbox' id='chkClosed'>Показывать закрытые вручную</label></div>
+<div class='bar'><button class='btn btn-main' id='btnRefresh'>Обновить</button><button class='btn btn-alt' id='btnEdit'>Редактировать</button><label class='chk'><input type='checkbox' id='chkClosed'>Показывать закрытые вручную</label><button class='btn btn-ico' id='btnPrint' title='Распечатать таблицу'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 6 2 18 2 18 9'></polyline><path d='M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'></path><rect x='6' y='14' width='12' height='8'></rect></svg>Печать</button><button class='btn btn-ico' id='btnSave' title='Сохранить в PDF или Excel'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z'></path><polyline points='17 21 17 13 7 13 7 21'></polyline><polyline points='7 3 7 8 15 8'></polyline></svg>Сохранить</button></div>
 <div class='status' id='status'></div>
 <div class='sum' id='sum'></div>
 <div class='note' id='editNote'>Режим редактирования: правьте ячейки и комментарии. Изменения сохраняются в этом браузере. Строка считается закрытой, когда заполнены упаковка, Д, Ш, В, нетто и брутто.</div>
 <div class='scroll'><table><thead><tr><th>№</th><th>Номенклатура (как в 1С)</th><th>Упаковка</th><th>Д, м</th><th>Ш, м</th><th>В, м</th><th>Объём, м³</th><th>Нетто, кг</th><th>Брутто, кг</th><th>Комментарии</th></tr></thead><tbody id='rows'></tbody></table></div>
 </div>
-<div class='footer'><div class='ver'>ver. 1.1</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
+<div class='footer'><div class='ver'>ver. 1.2</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <script>
 (function(){
@@ -172,9 +173,28 @@ function go(){sha(inp.value).then(function(h){if(h===HASH){close();ok()}else{err
 ov.querySelector('#pwOk').onclick=go;ov.querySelector('#pwNo').onclick=close;
 inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();if(e.key==='Escape')close()});
 inp.focus()}
+function fileName(ext){var d=new Date();var p=function(n){return ('0'+n).slice(-2)};return 'reestr-nomenklatury-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.'+ext}
+function exportExcel(){
+var tbl=document.querySelector('.scroll table');
+if(!tbl){return}
+var html='<html><head><meta charset="utf-8"></head><body><table border="1">'+tbl.innerHTML+'</table></body></html>';
+var blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
+var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName('xls');document.body.appendChild(a);a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
+function saveMenu(){
+var ov=document.createElement('div');ov.className='ovl';
+ov.innerHTML=`<div class='mbox'><b>Сохранить реестр</b><div class='hint' style='margin-bottom:12px'>Выберите формат файла. В PDF сохраняется через диалог печати.</div><div class='mbtn' style='flex-direction:column'><button class='btn btn-main' id='svPdf'>Сохранить в PDF</button><button class='btn' id='svXls'>Сохранить в Excel</button><button class='btn' id='svNo'>Отмена</button></div></div>`;
+document.body.appendChild(ov);
+function close(){if(ov.parentNode)ov.parentNode.removeChild(ov)}
+ov.querySelector('#svXls').onclick=function(){close();exportExcel()};
+ov.querySelector('#svPdf').onclick=function(){close();alert('В открывшемся окне печати выберите принтер «Сохранить как PDF» или «Microsoft Print to PDF».');setTimeout(function(){window.print()},200)};
+ov.querySelector('#svNo').onclick=close;
+ov.addEventListener('click',function(e){if(e.target===ov)close()})}
 $('btnRefresh').onclick=function(){refresh(true)};
 $('btnEdit').onclick=function(){if(editMode){editMode=false;render()}else{askPass(function(){editMode=true;render()})}};
 $('chkClosed').onchange=function(){showClosed=this.checked;render()};
+$('btnPrint').onclick=function(){window.print()};
+$('btnSave').onclick=saveMenu;
 ['srcPrice','srcC1'].forEach(function(id){$(id).onchange=function(){if(!$('srcPrice').checked&&!$('srcC1').checked)this.checked=true;render()}});
 $('rows').addEventListener('input',function(ev){
 if(!editMode)return;
