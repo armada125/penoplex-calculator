@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Что нового — ПЕНОПЛЭКС</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 40px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fff7ef,#f7f7f7 42%,#f7f7f7);color:#151515}
+.wrap{max-width:900px;margin:auto}
+h1{font-size:22px;margin:0 0 6px;color:#111}
+.lead{color:#777;font-size:13px;margin:0 0 20px}
+.back{display:inline-block;margin:0 0 16px;color:#8f3f0e;font-weight:700;font-size:13px;text-decoration:none}
+.card{background:#fff;border:1px solid #e1e1e1;border-radius:16px;padding:16px;box-shadow:0 7px 22px #0000000b;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;border-left:4px solid #D05F1E;padding-left:9px;color:#111}
+.card ul{margin:0;padding-left:18px}
+.card li{font-size:13px;line-height:1.6;margin-bottom:6px}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:#8f3f0e;background:#fff1e6;border-radius:20px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.done{color:#1a7f37;font-weight:700}
+.plan{color:#8a4b00;font-weight:700}
+.footer{color:#999;font-size:11px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← На главную</a>
+<h1>Что нового</h1>
+<p class="lead">Изменения в распознавании спецификаций и расчёте кратно упаковкам.</p>
+
+<div class="card">
+<h2>Распознавание PDF <span class="tag">готово</span></h2>
+<ul>
+<li>Появился общий модуль правил <b>recognition.js</b>: один код для конвертера и логистики.</li>
+<li>Толщина теперь подбирается строго: только точное совпадение со справочником.</li>
+<li>Если толщины нет в списке позиции, строка уходит в «Не удалось распознать», а не считается по первой попавшейся.</li>
+<li>Мембраны и уклоны с толщиной в названии («1,2 мм», «10–30 мм») обрабатываются теми же правилами.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Конвертер <span class="tag">в работе</span></h2>
+<ul>
+<li>Найдена причина ошибки с ОСНОВОЙ 150 мм: пустая толщина подставляла первый вариант справочника, то есть 20 мм.</li>
+<li>Исправление подготовлено: проверка «толщина не найдена» выполняется до добавления строки в расчёт.</li>
+<li>Корректные 40, 50 и 100 мм при этом остаются на месте.</li>
+<li>Зелёная пометка и удаление строк отключены — конвертер работает как до экспериментов.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Логистика <span class="tag">готово</span></h2>
+<ul>
+<li>Неизвестная толщина попадает в «Не удалось распознать».</li>
+<li>Мембрана PLASTFOIL без типа и толщины тоже требует ручной проверки.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Справочник <span class="tag">готово</span></h2>
+<ul>
+<li>PROPLUG 4,8×200 — подобрана упаковка 100 шт.</li>
+<li>PLASTIFOIL Geo 2 мм распознаётся как Geo.</li>
+<li>Пена монтажная без бренда, дюбель кровельный винтовой 90В и минераловатные плиты из ЖК «Депо» в справочник не добавляются — только вручную.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Проверка качества <span class="tag">готово</span></h2>
+<ul>
+<li>Набор контрольных случаев вырос до 28, включая ЖК «Депо».</li>
+<li>Отдельно проверяются ОСНОВА 150 мм (должна быть нераспознанной), 50 и 100 мм (должны считаться верно).</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Скорость сайта <span class="tag">план</span></h2>
+<ul>
+<li>Библиотеки чтения PDF и распознавания будут загружаться с defer, чтобы не задерживать отрисовку.</li>
+<li>Движок OCR подключится только для сканов, а не для каждого файла.</li>
+<li>Логотип перенесём в репозиторий — уйдёт зависимость от внешнего хостинга.</li>
+<li>Версия кэша поднимется до v64 после правок.</li>
+</ul>
+</div>
+
+<p class="footer">ПЕНОПЛЭКС · калькулятор кратно упаковкам</p>
+</div>
+</body>
+</html>
