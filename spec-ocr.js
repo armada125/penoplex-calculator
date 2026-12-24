@@ -97,9 +97,37 @@ function thicknessIndex(p,name){
   if(!p||!Array.isArray(p.th))return -1;
   if(p.th.length===1)return 0;
   var nums=numList(name).filter(function(n){return n>1});
-  var opts=p.th.map(function(x){var m=String(x.t).match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):NaN});
-  for(var i=nums.length-1;i>=0;i--){for(var j=0;j<opts.length;j++){if(Math.abs(nums[i]-opts[j])<1e-6)return j}}
+  var opts=p.th.map(function(x){var m=String(x.t).match(/\d+(?:[.,]\d+)?/g);return m?m.map(function(v){return parseFloat(v.replace(',','.'))}):[]});
+  for(var i=nums.length-1;i>=0;i--){
+    for(var j=0;j<opts.length;j++){
+      for(var q=0;q<opts[j].length;q++){if(Math.abs(nums[i]-opts[j][q])<1e-6)return j}
+    }
+  }
   return -1;
+}
+
+var SLOPE_RE=/(?:уклон\w*)[^a-zа-я0-9]*([abав])[\s.\-–—]*([12])/i;
+var SLOPE_RE2=/\b([abав])[\s.\-–—]*([12])\b/i;
+function slopeKey(name){
+  var s=String(name||'').toLowerCase().replace(/ё/g,'е');
+  if(s.indexOf('уклон')===-1)return null;
+  var m=SLOPE_RE.exec(s)||SLOPE_RE2.exec(s);
+  if(!m)return null;
+  var L=m[1],D=m[2];
+  if(L==='a'||L==='а')L='а';else if(L==='b'||L==='в')L='в';else return null;
+  return L+'-'+D;
+}
+function findSlopeProduct(name){
+  var key=slopeKey(name);
+  if(!key||typeof PRODUCTS==='undefined')return null;
+  var parts=key.split('-');
+  for(var i=0;i<PRODUCTS.length;i++){
+    var p=PRODUCTS[i];
+    if(!p||!/уклон/i.test(String(p.name||'')))continue;
+    var n=String(p.name).toLowerCase().replace(/ё/g,'е');
+    if(n.indexOf(parts[0]+'-'+parts[1])!==-1||n.indexOf(parts[0]+' '+parts[1])!==-1)return p;
+  }
+  return null;
 }
 
 function typelessMembrane(name){
@@ -200,6 +228,13 @@ async function handle(file){
       if(isNoise(it.name))continue;
       if(typelessMembrane(it.name)){
         bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не указан тип мембраны (Classic, Geo, Art)'});
+        continue;
+      }
+      var sp=findSlopeProduct(it.name);
+      if(sp){
+        var si=(typeof PRODUCTS!=='undefined')?PRODUCTS.indexOf(sp):-1;
+        if(fillRow(sp,si,it.qty)>=0)added++;
+        else bad.push({name:it.name,unit:it.unit,qty:it.qty,reason:'не удалось заполнить строку в таблице'});
         continue;
       }
       var p=findProduct(it.name);
