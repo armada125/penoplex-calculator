@@ -3,9 +3,12 @@ if(window.__excel1cPatch)return;
 window.__excel1cPatch=1;
 function unitFor(name,fallback){
 var n=String(name||'').toLowerCase().replace(/ё/g,'е');
+if(/ferroplast|пвх\s*металл/.test(n))return 'шт';
+if(/plastfoil|мембран/.test(n))return 'м2';
+if(/соединительн.*лент|лента.*plastguard/.test(n))return 'пог.м';
 if(/рейк|профил|планк/.test(n))return 'пог.м';
 if(/саморез|дюбель|анкер|шайб|винт|шуруп|креп|насадк|подставк|стяжк|удлинит|фиксатор|воронк|аэратор|трап|огражд|клей|пена|герметик|очистител|скотч|активатор|комплект|лента/.test(n))return 'шт';
-if(/мембран|геотекст|пароизоляц|пленк|стеклохолст|ткань|подложк|ацпл|цсп|плита|полотно/.test(n))return 'м2';
+if(/геотекст|пароизоляц|пленк|стеклохолст|ткань|подложк|ацпл|цсп|плита|полотно/.test(n))return 'м2';
 if(/пеноплэкс|теплекс|утеплител/.test(n))return 'м3';
 var u=String(fallback||'').replace(/м³/g,'м3').replace(/м²/g,'м2').replace(/уп\.?/g,'шт');
 if(u==='м3'||u==='м2'||u==='шт'||u==='пог.м')return u;

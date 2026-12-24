@@ -1,4 +1,4 @@
-const CACHE = 'penoplex-v41';
+const CACHE = 'penoplex-v42';
 const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./brand.js','./excel-1c.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
@@ -28,7 +28,7 @@ function injectPatches(html, withTransfer) {
     html = html.replace('</body>', '<script src="brand.js?v=2"></script></body>');
   }
   if (html.indexOf('excel-1c.js') === -1 && html.indexOf('</body>') !== -1) {
-    html = html.replace('</body>', '<script src="excel-1c.js?v=2"></script></body>');
+    html = html.replace('</body>', '<script src="excel-1c.js?v=3"></script></body>');
   }
   return html;
 }
@@ -41,7 +41,6 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     var isConvert = /convert\.html(\?|$)/.test(req.url);
     var isHome = /\/(\?|$)|index\.html(\?|$)/.test(req.url);
-    var isLogistics = /logistics\.html(\?|$)/.test(req.url);
     e.respondWith(
       fetch(req).then(function (res) {
         if (!res || !res.ok) return res;
