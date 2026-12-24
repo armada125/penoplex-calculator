@@ -39,6 +39,9 @@ const STOP_LINE = [
 const NUM_RE = /-?\d+(?:[\s\u00a0]?\d{3})*(?:[.,]\d+)?/g;
 const MM_RE = /^мм\.?$/i;
 
+/** Строка «наименование … шт 12» — единица и количество в одной строке. */
+const INLINE_RE = /^(.*?[A-Za-zА-Яа-яЁё].*?)\s+(шт\.?|м\s*2|м²|м\s*3|м³|рул\.?|уп\.?|пог\.?\s*м\.?|л\.?)\s+([\d\s.,]+)$/i;
+
 /** Максимум строк, просматриваемых после наименования (пирог, единица, числа по секциям). */
 const SCAN_LIMIT = 16;
 
@@ -53,12 +56,13 @@ export function parseUnit(line){
   return null;
 }
 
-/** Индекс строки-заголовка «Спецификация». Повторы в колонтитулах не сбивают разбор. */
+/** Индекс строки-заголовка «Спецификация». Сравнение по началу строки, без регулярок с \b (кириллица). */
 export function findSpecStart(lines){
+  const HEAD = 'спецификация';
   for (let i = 0; i < lines.length; i++) {
-    const s = lines[i].toLowerCase().replace(/[^a-zа-яё0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
+    const s = lines[i].toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
     if (!s) continue;
-    if (/^спецификация\b/.test(s)) return i;
+    if (s.indexOf(HEAD) === 0) return i;
   }
   return -1;
 }
@@ -84,6 +88,18 @@ function isNameLike(line){
   return true;
 }
 
+function inlineRow(line){
+  const m = INLINE_RE.exec(String(line || '').trim());
+  if (!m) return null;
+  const name = m[1].replace(/\s+/g, ' ').trim();
+  if (!isNameLike(name)) return null;
+  const unit = parseUnit(m[2]);
+  if (!unit) return null;
+  const ns = numbersOf(m[3]);
+  if (!ns.length) return null;
+  return { name, unit, qty: ns[ns.length - 1] };
+}
+
 /**
  * Возвращает массив строк заказа: {name, unit, qty}.
  * Читается только таблица после «Спецификация»; количество — последнее число строки,
@@ -101,6 +117,12 @@ export function parseSpecification(input, opts){
     if (!line) continue;
     if (STOP_LINE.some(re => re.test(line))) break;
     if (!isNameLike(line)) continue;
+
+    const inl = inlineRow(line);
+    if (inl) {
+      rows.push(inl);
+      continue;
+    }
 
     let name = line;
     let unit = null;
