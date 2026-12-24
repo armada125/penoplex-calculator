@@ -37,7 +37,7 @@ td input,td textarea{width:100%;border:1.5px solid #ddd;border-radius:8px;paddin
 <div class='note' id='editNote'>Режим редактирования: правьте ячейки и комментарии. Изменения сохраняются в этом браузере. Строка считается закрытой, когда заполнены упаковка, Д, Ш, В, нетто и брутто.</div>
 <div class='scroll'><table><thead><tr><th>№</th><th>Номенклатура (как в 1С)</th><th>Упаковка</th><th>Д, м</th><th>Ш, м</th><th>В, м</th><th>Объём, м³</th><th>Нетто, кг</th><th>Брутто, кг</th><th>Комментарии</th></tr></thead><tbody id='rows'></tbody></table></div>
 </div>
-<div class='footer'><div class='ver'>ver. 1.4</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
+<div class='footer'><div class='ver'>ver. 1.5</div><div class='by'>by Dmitriy Ivanov<br>2026</div></div>
 </div>
 <script>
 (function(){
@@ -125,11 +125,16 @@ var GEO_FIX=[
 {d:500,eco:true,area:100,name:'Геотекстиль TERRAISOL ЭКО 500 гр/м2 (100 м2), 2х50 м'},
 {d:150,eco:false,area:100,name:'Геотекстиль TERRAISOL 150 гр/м2 (100 м2), 2х50 м'}
 ];
+var VAPOR_FIX='Пароизоляционная пленка 200 мкм (рукав 1500 мм) 300 м2';
 function fixGeo(){
 for(var i=conv.length-1;i>=0;i--){
 if(conv[i]&&/геотекстиль|геотек|полотно нетканое/i.test(conv[i].name||''))conv.splice(i,1);
 }
 GEO_FIX.forEach(function(e){conv.push({name:e.name,unit:'м²',th:[{t:'—',area:e.area}],p:true})});
+for(var v=conv.length-1;v>=0;v--){
+if(conv[v]&&/пароизоляц/i.test(conv[v].name||''))conv.splice(v,1);
+}
+conv.push({name:VAPOR_FIX,unit:'м²',th:[{t:'—',area:300}],p:true});
 }
 function extract(txt,s,e,name){var i=txt.indexOf(s);if(i<0)throw new Error('не найдены данные ('+name+')');var j=txt.indexOf(e,i);if(j<0)throw new Error('не найдены данные ('+name+')');return new Function(txt.slice(i,j)+';return '+name+';')()}
 function load(){var ts=Date.now();
