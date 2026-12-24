@@ -1,5 +1,5 @@
-const CACHE = 'penoplex-v34';
-const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./more-vody.mp3'];
+const CACHE = 'penoplex-v35';
+const PRECACHE = ['./','./index.html','./penoplex.html','./convert.html','./instruction.html','./logistics.html','./nomenclature.html','./ocr-patch.js','./unit-columns.js','./more-vody.mp3'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -22,7 +22,10 @@ function injectPatches(html, withTransfer) {
     html = html.replace('</body>', '<script src="transfer.js?v=2"></script></body>');
   }
   if (html.indexOf('ocr-patch.js') === -1 && html.indexOf('</body>') !== -1) {
-    html = html.replace('</body>', '<script src="ocr-patch.js?v=5"></script></body>');
+    html = html.replace('</body>', '<script src="ocr-patch.js?v=6"></script></body>');
+  }
+  if (html.indexOf('unit-columns.js') === -1 && html.indexOf('</body>') !== -1) {
+    html = html.replace('</body>', '<script src="unit-columns.js?v=1"></script></body>');
   }
   return html;
 }
@@ -54,7 +57,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url)) {
+  if (/transfer\.js(\?|$)/.test(req.url) || /ocr-patch\.js(\?|$)/.test(req.url) || /unit-columns\.js(\?|$)/.test(req.url)) {
     e.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
@@ -74,7 +77,7 @@ self.addEventListener('fetch', function (e) {
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      }).catch(function () { return cached; });
+      }).catch(function () { return cached; })
     })
   );
 });
