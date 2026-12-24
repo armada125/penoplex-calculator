@@ -15,6 +15,8 @@ var OB=window.Blob;
 window.Blob=function(parts,opts){
 if(opts&&opts.type&&String(opts.type).indexOf('text/csv')!==-1&&parts&&parts.length){
 var txt=String(parts[0]||'');
+var bom=txt.charCodeAt(0)===65279?'\ufeff':'';
+if(bom)txt=txt.slice(1);
 var rows=txt.split(/\r?\n/);
 if(rows.length&&/Номенклатура;/.test(rows[0])){
 rows[0]='Номенклатура;Количество;Ед.изм.;Толщина';
@@ -26,7 +28,7 @@ rows[i]=c.join(';');
 }
 txt=rows.join('\r\n');
 }
-parts=[txt];
+parts=[bom+txt];
 }
 return new OB(parts,opts);
 };
