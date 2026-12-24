@@ -59,19 +59,18 @@ var tbl=convTable();
 if(!tbl)return;
 var head=tbl.querySelector('thead tr');
 if(!head)return;
-var oldH=head.querySelectorAll('.unit-head');
-for(var a=0;a<oldH.length;a++)oldH[a].parentNode.removeChild(oldH[a]);
-var oldC=tbl.querySelectorAll('.unit-cell');
-for(var b=0;b<oldC.length;b++)oldC[b].parentNode.removeChild(oldC[b]);
+if(!head.querySelector('.unit-head')){
 var th=document.createElement('th');th.className='unit-head';th.textContent='Ед. изм.';
 head.appendChild(th);
+}
 var rows=tbl.querySelectorAll('tbody tr');
 for(var i=0;i<rows.length;i++){
 var tr=rows[i];
 var inp=tr.querySelector('.prodtxt')||tr.querySelector('.prod');
-var td=document.createElement('td');td.className='out unit-cell';
-td.textContent=convUnit(inp?inp.value:'');
-tr.appendChild(td);
+var v=convUnit(inp?inp.value:'');
+var c=tr.querySelector('.unit-cell');
+if(!c){c=document.createElement('td');c.className='out unit-cell';tr.appendChild(c)}
+if(c.textContent!==v)c.textContent=v;
 }
 }
 function addLogi(){
@@ -86,22 +85,17 @@ head.insertBefore(th,ths[at+1]||null);
 }
 var rows=document.querySelectorAll('#rows tr');
 for(var j=0;j<rows.length;j++){
-var tr=rows[j];if(tr.querySelector('.unit-cell'))continue;
+var tr=rows[j];
 var inp=tr.querySelector('.prod');
-var td=document.createElement('td');td.className='unit-cell';
-td.textContent=logiUnit(inp?inp.value:'');
-var ref=tr.children[3]||null;
-tr.insertBefore(td,ref);
-}
-for(var q=0;q<rows.length;q++){
-var rr=rows[q],cc=rr.querySelector('.unit-cell');if(!cc)continue;
-var nn=rr.querySelector('.prod');
-var vv=logiUnit(nn?nn.value:'');
-if(cc.textContent!==vv)cc.textContent=vv;
+var vv=logiUnit(inp?inp.value:'');
+var c=tr.querySelector('.unit-cell');
+if(!c){c=document.createElement('td');c.className='unit-cell';tr.insertBefore(c,tr.children[3]||null)}
+if(c.textContent!==vv)c.textContent=vv;
 }
 }
-function tick(){style();brand();addConv();addLogi()}
+var busy=false;
+function tick(){if(busy)return;busy=true;style();brand();addConv();addLogi();busy=false}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
-setInterval(tick,700);
-if(window.MutationObserver){new MutationObserver(tick).observe(document.body,{childList:true,subtree:true})}
+setInterval(tick,900);
+if(window.MutationObserver){new MutationObserver(function(){setTimeout(tick,0)}).observe(document.body,{childList:true,subtree:true})}
 })();
