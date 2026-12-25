@@ -33,16 +33,40 @@ function renameNom(){
     if(p&&typeof p.name==='string')p.name=p.name.replace(/PLASTIFOIL/g,'PLASTFOIL');
   }
 }
-function dropKrovlya(){
+
+var SLOPE_RE=/(?:уклон\w*)[^a-zа-я0-9]*([abав])[\s.\-–—]*([12])/i;
+var SLOPE_RE2=/\b([abав])[\s.\-–—]*([12])\b/i;
+function slopeKey(name){
+  var s=String(name||'').toLowerCase().replace(/ё/g,'е');
+  if(s.indexOf('уклон')===-1)return null;
+  var m=SLOPE_RE.exec(s)||SLOPE_RE2.exec(s);
+  if(!m)return null;
+  var L=m[1],D=m[2];
+  if(L==='a'||L==='а')L='а';else if(L==='b'||L==='в')L='в';else return null;
+  return L+'-'+D;
+}
+
+function normalizeSlopes(){
   if(typeof PRODUCTS==='undefined'||!PRODUCTS)return;
-  for(var pi=PRODUCTS.length-1;pi>=0;pi--){
-    var pn=String(PRODUCTS[pi]&&PRODUCTS[pi].name||'');
-    if(/уклон/i.test(pn)&&/кровл/i.test(pn))PRODUCTS.splice(pi,1);
+  var seen={};
+  for(var i=PRODUCTS.length-1;i>=0;i--){
+    var p=PRODUCTS[i];
+    if(!p)continue;
+    var pn=String(p.name||'');
+    if(pn.toLowerCase().replace(/ё/g,'е').indexOf('уклон')===-1)continue;
+    var key=slopeKey(pn);
+    if(/кровл/i.test(pn)){
+      if(!key){PRODUCTS.splice(i,1);continue}
+      p.name='ПЕНОПЛЭКС Основа Уклон '+(key.charAt(0)==='а'?'A':'B')+'-'+key.charAt(2);
+    }
+    if(!key)continue;
+    if(seen[key]){PRODUCTS.splice(i,1);continue}
+    seen[key]=1;
   }
 }
 
 renameNom();
-dropKrovlya();
+normalizeSlopes();
 
 var PRODUCT_HINT=/пеноплекс|пеноплэкс|plastfoil|plastifoil|plastguard|мембран|утеплител|геотекстил|стеклохолст|профил|воронк|аэратор|дюбел|саморез|рейк|лент|клей|герметик|пленк|праймер|очистител|трап|скотч|тест|test|плит[аы]|рулон/i;
 var NOISE=[
@@ -123,33 +147,16 @@ function thicknessIndex(p,name){
   return -1;
 }
 
-var SLOPE_RE=/(?:уклон\w*)[^a-zа-я0-9]*([abав])[\s.\-–—]*([12])/i;
-var SLOPE_RE2=/\b([abав])[\s.\-–—]*([12])\b/i;
-function slopeKey(name){
-  var s=String(name||'').toLowerCase().replace(/ё/g,'е');
-  if(s.indexOf('уклон')===-1)return null;
-  var m=SLOPE_RE.exec(s)||SLOPE_RE2.exec(s);
-  if(!m)return null;
-  var L=m[1],D=m[2];
-  if(L==='a'||L==='а')L='а';else if(L==='b'||L==='в')L='в';else return null;
-  return L+'-'+D;
-}
 function findSlopeProduct(name){
   if(typeof PRODUCTS==='undefined')return null;
   var key=slopeKey(name);
-  if(!key){
-    if(String(name||'').toLowerCase().indexOf('уклон')===-1)return null;
-    for(var i=0;i<PRODUCTS.length;i++){
-      var p=PRODUCTS[i],pn=String(p&&p.name||'').toLowerCase().replace(/ё/g,'е');
-      if(/уклон/.test(pn)&&/основа/.test(pn)&&!/кровл/.test(pn))return p;
-    }
-    return null;
-  }
-  var target=key.replace('-','');
+  if(!key)return null;
   for(var i=0;i<PRODUCTS.length;i++){
     var p=PRODUCTS[i];
-    var pn=nz(String(p&&p.name||'')).replace(/[^a-zа-я0-9]/g,'');
-    if(pn===target)return p;
+    if(!p)continue;
+    var pn=String(p.name||'');
+    if(/кровл/i.test(pn))continue;
+    if(slopeKey(pn)===key)return p;
   }
   return null;
 }
@@ -244,7 +251,7 @@ async function handle(file){
     say('Чтение PDF…');
     var lines=await readLines(file);
     renameNom();
-    dropKrovlya();
+    normalizeSlopes();
     INDEX=null;
     var mod=await import('./spec-parser.js?v=7');
     var items=mod.parseSpecification(lines);
